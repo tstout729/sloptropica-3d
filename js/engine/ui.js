@@ -523,7 +523,7 @@
     let by = y + 70;
     const gap = 56;
     UI.button(ctx, { x: bx, y: by, w: bw, h: 44 }, { label: "Resume", color: "#7ec850", onClick: () => scene.closePanel() }); by += gap;
-    UI.button(ctx, { x: bx, y: by, w: bw, h: 44 }, { label: S.isMuted() ? "Sound: Off" : "Sound: On", icon: S.isMuted() ? "muted" : "sound", onClick: () => S.setMuted(!S.isMuted()) }); by += gap;
+    UI.button(ctx, { x: bx, y: by, w: bw, h: 44 }, { label: S.isMuted() ? "Sound: Off" : "Sound: On", onClick: () => S.setMuted(!S.isMuted()) }); by += gap;
     UI.button(ctx, { x: bx, y: by, w: bw, h: 44 }, { label: "Quest Log", onClick: () => { scene.ui = "quest"; } }); by += gap;
     UI.button(ctx, { x: bx, y: by, w: bw, h: 44 }, { label: "Travel Map", icon: "map", onClick: () => { scene.closePanel(); scene.exitToMap(); } }); by += gap;
     UI.button(ctx, { x: bx, y: by, w: bw, h: 44 }, { label: "Save & Title", color: "#ffce4a", onClick: () => { S.save(); scene.toTitle(); } });

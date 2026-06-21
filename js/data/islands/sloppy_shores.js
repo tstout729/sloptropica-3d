@@ -160,7 +160,7 @@
       // ---------------- Captain Brine — quest giver / ender ----------------
       {
         id: "brine", name: "Captain Brine", x: 2440, facing: -1,
-        avatar: { skin: "#d8a878", hair: "#dddddd", hairStyle: 6, shirt: "#1f5a8a", shirtStyle: 3, pants: "#2b2118", face: 0, hat: 2, hatColor: "#1f5a8a" },
+        avatar: { skin: "#d8a878", hair: "#dddddd", hairStyle: 3, shirt: "#1f5a8a", shirtStyle: 3, pants: "#2b2118", face: 0, hat: 2, hatColor: "#1f5a8a" },
         radius: 84,
         indicator: (s) => s.questDone(ID) ? null : (s.questStep(ID) >= 1 ? "?" : "!"),
         talk: function (api) {
@@ -280,7 +280,7 @@
       // ---------------- Gnarls — chill surfer (wanders, gives hints) ----------------
       {
         id: "gnarls", name: 'Surfer "Gnarls"', x: 1000, facing: -1,
-        avatar: { skin: "#caa06a", hair: "#e8c25a", hairStyle: 6, shirt: "#2fbf9e", shirtStyle: 4, pants: "#3a4a6b", face: 5, hat: 0 },
+        avatar: { skin: "#caa06a", hair: "#e8c25a", hairStyle: 3, shirt: "#2fbf9e", shirtStyle: 4, pants: "#3a4a6b", face: 5, hat: 0 },
         radius: 72,
         wander: { min: 940, max: 1280, speed: 26 },
         talk: function (api) {
@@ -319,7 +319,7 @@
       // ---------------- Gull-obsessed weirdo ----------------
       {
         id: "feathers", name: "Gull Greg", x: 1660, facing: -1,
-        avatar: { skin: "#d8a878", hair: "#cccccc", hairStyle: 8, shirt: "#fff7e6", shirtStyle: 1, pants: "#8a8f99", face: 2, hat: 1, hatColor: "#7ec850" },
+        avatar: { skin: "#d8a878", hair: "#cccccc", hairStyle: 7, shirt: "#fff7e6", shirtStyle: 1, pants: "#8a8f99", face: 2, hat: 1, hatColor: "#7ec850" },
         radius: 70,
         dialogue: [
           { text: "Shh. Don't turn around. There's a gull behind you. There is always a gull behind you.", face: 2 },

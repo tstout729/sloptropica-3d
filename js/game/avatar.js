@@ -10,7 +10,7 @@
 
   const C = SLOP.color;
 
-  const HAIR_STYLES = 10; // 0..9  (0 = none/bald)
+  const HAIR_STYLES = 9; // 0..8  (0 = none/bald)
   const FACE_STYLES = 6;  // expressions
   const SHIRT_STYLES = 5;
   const HAT_STYLES = 5;   // 0 = none
@@ -407,16 +407,7 @@
         ctx.beginPath(); ctx.arc(0, cy - 1, r + 0.5, Math.PI * 1.0, Math.PI * 2.0); ctx.fill();
         ctx.beginPath(); ctx.ellipse(-r - 1, cy + 2, 4, 9, 0.3, 0, Math.PI * 2); ctx.fill();
         break;
-      case 6: // long flowing
-        ctx.beginPath();
-        ctx.arc(0, cy - 1, r + 2, Math.PI * 0.7, Math.PI * 2.3, false);
-        ctx.lineTo(r + 1, cy + r * 1.6);
-        ctx.lineTo(-r - 1, cy + r * 1.6);
-        ctx.fill();
-        ctx.fillStyle = m.skin;
-        ctx.beginPath(); ctx.ellipse(0, cy + 1, r * 0.8, r * 0.88, 0, 0, Math.PI * 2); ctx.fill();
-        break;
-      case 7: // mohawk
+      case 6: // mohawk
         ctx.beginPath();
         ctx.moveTo(-2.5, cy - r * 0.4);
         ctx.lineTo(0, cy - r * 1.6);
@@ -424,7 +415,7 @@
         ctx.fill();
         ctx.beginPath(); ctx.arc(0, cy - 1, r, Math.PI * 1.1, Math.PI * 1.9); ctx.lineWidth = 2; ctx.stroke();
         break;
-      case 8: // side part swoop
+      case 7: // side part swoop
         ctx.beginPath();
         ctx.moveTo(-r, cy - 2);
         ctx.quadraticCurveTo(-r, cy - r * 1.4, r * 0.4, cy - r * 1.2);
@@ -432,7 +423,7 @@
         ctx.quadraticCurveTo(0, cy - r * 0.6, -r, cy - 2);
         ctx.fill();
         break;
-      case 9: // buzzcut (thin)
+      case 8: // buzzcut (thin)
         ctx.fillStyle = SLOP.color.rgba(hc, 0.85);
         ctx.beginPath(); ctx.arc(0, cy - 1, r, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
         break;

@@ -89,8 +89,6 @@
       } else {
         UI.button(ctx, { x: bx, y: by, w: bw, h: 56 }, { label: "Play", color: "#7ec850", size: 24, onClick: () => this.startNew() }); by += 70;
       }
-      // small row: mute
-      UI.button(ctx, { x: W / 2 - 24, y: by, w: 48, h: 44 }, { icon: SLOP.State.isMuted() ? "muted" : "sound", iconColor: "#2b2118", onClick: () => SLOP.State.setMuted(!SLOP.State.isMuted()) });
     }
 
     D.text(ctx, "v" + SLOP.VERSION + " · arrow keys to move, E to talk", W / 2, H - 12, { size: 12, align: "center", baseline: "bottom", fill: C.rgba("#2c4a18", 0.7) });

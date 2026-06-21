@@ -228,7 +228,7 @@
       // ---------- TAG: graffiti artist tagging the walls ----------
       {
         id: "tag", name: "Tag", x: 1080, facing: 1, scale: 1.05,
-        avatar: { skin: "#eab38a", hair: "#7c5cbf", hairStyle: 7, shirt: "#e84d5b", shirtStyle: 0, pants: "#2b2118", face: 5, hat: 0 },
+        avatar: { skin: "#eab38a", hair: "#7c5cbf", hairStyle: 6, shirt: "#e84d5b", shirtStyle: 0, pants: "#2b2118", face: 5, hat: 0 },
         dialogue: [
           { text: "Yo. Don't step on the drop cloth. I'm turning this dead grey wall into something worth looking at.", face: 5 },
           "Only thing I paint with is the glow goo. Not a choice, really. It's the only paint down here.",
@@ -240,7 +240,7 @@
       // ---------- MARGE: terrified surface-tourist ----------
       {
         id: "marge", name: "Tourist Marge", x: 1290, facing: -1, scale: 1.0,
-        avatar: { skin: "#f8d2a8", hair: "#d9a441", hairStyle: 6, shirt: "#4a90d9", shirtStyle: 1, pants: "#b5503a", face: 3, hat: 4, hatColor: "#ffce4a" },
+        avatar: { skin: "#f8d2a8", hair: "#d9a441", hairStyle: 3, shirt: "#4a90d9", shirtStyle: 1, pants: "#b5503a", face: 3, hat: 4, hatColor: "#ffce4a" },
         dialogue: [
           { text: "The brochure called this 'Neon Sewer, A Glowing Experience'. The brochure left out the smell.", face: 3 },
           "I dropped my lunch in the goo an hour ago. If you find a glowing sandwich, it might be mine. I don't want it back.",
@@ -252,7 +252,7 @@
       // ---------- BOLT: junction guard, runs the whack minigame ----------
       {
         id: "bolt", name: "Junction Bolt", x: 1880, facing: -1, radius: 90,
-        avatar: { skin: "#b5793a", hair: "#2b2118", hairStyle: 9, shirt: "#ffce4a", shirtStyle: 2, pants: "#3a3f4a", face: 4, hat: 1, hatColor: "#e84d5b" },
+        avatar: { skin: "#b5793a", hair: "#2b2118", hairStyle: 8, shirt: "#ffce4a", shirtStyle: 2, pants: "#3a3f4a", face: 4, hat: 1, hatColor: "#e84d5b" },
         indicator: (s) => {
           if (s.questDone(ID)) return null;
           return s.questStep(ID) === 2 ? "!" : null;
@@ -296,7 +296,7 @@
       // ---------- GRIZ: conspiracy-theorist sewer hermit ----------
       {
         id: "griz", name: "Hermit Griz", x: 2360, facing: 1, scale: 1.08,
-        avatar: { skin: "#c98a5e", hair: "#cfd6df", hairStyle: 6, shirt: "#5a4a26", shirtStyle: 3, pants: "#3a3f4a", face: 4, hat: 0 },
+        avatar: { skin: "#c98a5e", hair: "#cfd6df", hairStyle: 3, shirt: "#5a4a26", shirtStyle: 3, pants: "#3a3f4a", face: 4, hat: 0 },
         dialogue: [
           { text: "Psst. You really think the grid blew by accident? Come on. Use your head, dry one.", face: 4 },
           "The rats, the goo, the flickering, it's all one big plan. Don't ask me whose. I'm still working that part out.",

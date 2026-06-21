@@ -1,6 +1,6 @@
 /* ============================================================
-   Sloptropica — island: MOUNT GOOP
-   "The Great Goopcano" — climb a pudding volcano, collect 3
+   Sloptropica — island: MOUNT GUNK
+   "The Great Gunkcano" — climb a pudding volcano, collect 3
    Cooling Crystals, calm the vent, save the slops.
    ============================================================ */
 (function (SLOP) {
@@ -12,7 +12,7 @@
   function crystalCollected(a) {
     if (a.has("crystal_1") && a.has("crystal_2") && a.has("crystal_3")) {
       a.advance(2);
-      a.toast("That's all 3 crystals. Get back to Prof. Goopstein.", "#aee3ff");
+      a.toast("That's all 3 crystals. Get back to Prof. Gunkstein.", "#aee3ff");
     } else {
       a.toast("Crystal grabbed. Two more out there somewhere.", "#aee3ff");
     }
@@ -20,7 +20,7 @@
 
   SLOP.defineIsland({
     id: ID,
-    name: "Mount Goop",
+    name: "Mount Gunk",
     subtitle: "A volcano. Made of pudding. Yes, really.",
     medalColor: "#86c232",
     music: "goop",
@@ -49,7 +49,7 @@
       { x: 920, y: 392, w: 90, h: 16, color: "#7a5a3a" },     // over pit 1
       { x: 1590, y: 392, w: 80, h: 16, color: "#7a5a3a" },    // over pit 2
 
-      // --- the ASCENT: ledges & mushroom-cap platforms climbing the goopcano ---
+      // --- the ASCENT: ledges & mushroom-cap platforms climbing the gunkcano ---
       // player ~50px tall; every rise here <= 105px, gaps <= 120px
       { x: 1900, y: 400, w: 110, h: 16, color: "#8a6a3a" },   // foot of the climb (gap from ground)
       { x: 2050, y: 320, w: 100, h: 16, color: "#9a7a4a" },   // rise 80
@@ -63,9 +63,9 @@
       // ===== BACKGROUND =====
       { type: "cloud", x: 240, y: 80, w: 100, color: "#e8d0ee", layer: "back" },
       { type: "cloud", x: 1500, y: 70, w: 120, color: "#e8d0ee", layer: "back" },
-      { type: "house", x: 380, y: 440, w: 170, h: 140, color: "#cdb0e0", roof: "#5a8a2a", label: "GOOPSTEIN LAB", layer: "back" },
+      { type: "house", x: 380, y: 440, w: 170, h: 140, color: "#cdb0e0", roof: "#5a8a2a", label: "GUNKSTEIN LAB", layer: "back" },
       { type: "shop", x: 700, y: 440, w: 150, h: 110, color: "#e0c0d8", label: "SHROOM MART", layer: "back" },
-      // the goopcano cone looming in the back
+      // the gunkcano cone looming in the back
       { type: "mushroom", x: 2300, y: 440, h: 360, color: "#7c5cbf", layer: "back" },
       { type: "slopTree", x: 1200, y: 440, h: 130, color: "#86c232", layer: "back" },
       { type: "slopTree", x: 2600, y: 440, h: 150, color: "#9a6acc", layer: "back" },
@@ -93,10 +93,10 @@
       { type: "grass", x: 200, y: 440 }, { type: "grass", x: 1280, y: 440 }, { type: "grass", x: 1760, y: 440 },
       { type: "bush", x: 1240, y: 440, w: 44, color: "#5a8a2a" },
       // warning signage near the pits and base of the climb
-      { type: "sign", x: 880, y: 440, label: "GOOP PIT!" },
+      { type: "sign", x: 880, y: 440, label: "GUNK PIT!" },
       { type: "sign", x: 1640, y: 440, label: "DON'T SLIP" },
       { type: "sign", x: 1850, y: 440, label: "CLIMB UP" },
-      { type: "banner", x: 700, y: 150, w: 180, color: "#86c232", label: "MOUNT GOOP" },
+      { type: "banner", x: 700, y: 150, w: 180, color: "#86c232", label: "MOUNT GUNK" },
 
       // ===== GOOP IN THE PITS (visual-only hazard look) =====
       { type: "gooPool", x: 960, y: 470, w: 120, color: "#86c232" },
@@ -115,7 +115,7 @@
       {
         id: "crystal_1", x: 1955, y: 360, name: "Cooling Crystal",
         icon: "gem", color: "#aee3ff",
-        desc: "Cold as a refrigerated slug. One of the three the Prof needs to chill the goopcano.",
+        desc: "Cold as a refrigerated slug. One of the three the Prof needs to chill the gunkcano.",
         available: (s) => s.questStep(ID) >= 1,
         onCollect: crystalCollected,
       },
@@ -144,15 +144,15 @@
     ],
 
     catalog: {
-      goop_jar: { name: "Goop Jar", icon: "potion", color: "#86c232", desc: "A jar of goop. The farmer swears it's a delicacy. The farmer eats a lot of goop." },
+      goop_jar: { name: "Gunk Jar", icon: "potion", color: "#86c232", desc: "A jar of gunk. The farmer swears it's a delicacy. The farmer eats a lot of gunk." },
     },
 
     npcs: [
       // ---------- PROFESSOR GOOPSTEIN — quest giver, runs minigame, ender ----------
       {
-        id: "goopstein", name: "Prof. Goopstein", x: 300, facing: 1,
+        id: "goopstein", name: "Prof. Gunkstein", x: 300, facing: 1,
         radius: 84,
-        avatar: { skin: "#e0c8a0", hair: "#e8e8e8", hairStyle: 7, shirt: "#5a8a2a", shirtStyle: 3, pants: "#3a3a3a", face: 0, hat: 2, hatColor: "#86c232" },
+        avatar: { skin: "#e0c8a0", hair: "#e8e8e8", hairStyle: 6, shirt: "#5a8a2a", shirtStyle: 3, pants: "#3a3a3a", face: 0, hat: 2, hatColor: "#86c232" },
         indicator: (s) => s.questDone(ID) ? null : (s.questStep(ID) === 2 ? "?" : "!"),
         talk: function (api) {
           if (api.questDone()) return [
@@ -163,11 +163,11 @@
           // safety net: if the player holds all 3 crystals but the step lagged, advance now
           if (s < 2 && api.has("crystal_1") && api.has("crystal_2") && api.has("crystal_3")) { api.advance(2); s = 2; }
           if (s === 0) return [
-            { text: "Quick, quick, no time! Goopstein. Professor. Volcanoes are my whole thing.", face: 0 },
-            "See the Goopcano up there? It is about to blow. Chocolate, butterscotch, all of it.",
+            { text: "Quick, quick, no time! Gunkstein. Professor. Volcanoes are my whole thing.", face: 0 },
+            "See the Gunkcano up there? It is about to blow. Chocolate, butterscotch, all of it.",
             { text: "I can cool it down. I need THREE Cooling Crystals off the slopes first. Can you climb?", face: 0 },
-            { text: "Yes! Good! They sit on the ledges and mushroom caps. Whatever you do, avoid the goop pits!", face: 1, do: (a) => a.advance(1) },
-            "Head east, hop the platforms. Fall in the goop and you just pop back down here. Go go go!",
+            { text: "Yes! Good! They sit on the ledges and mushroom caps. Whatever you do, avoid the gunk pits!", face: 1, do: (a) => a.advance(1) },
+            "Head east, hop the platforms. Fall in the gunk and you just pop back down here. Go go go!",
           ];
           if (s === 1) return [
             { text: "Three of them! Two on the way up, one near the summit. Keep climbing!", face: 0 },
@@ -176,20 +176,20 @@
           if (s === 3) return [
             { text: "You sealed it?! The gurgling stopped! You magnificent slop, you did it!", face: 1 },
             "The whole mountain owes you. Take this. Your Island Medallion. You earned it.",
-            { text: "Quietest goopcano in the chain now. All you. Bravo!", do: (a) => { a.award(); } },
+            { text: "Quietest gunkcano in the chain now. All you. Bravo!", do: (a) => { a.award(); } },
           ];
           // s === 2: has the crystals, run the vent code minigame
           return [
             { text: "All three! You wonderful slop! Right, now for the VENT CODE.", face: 1 },
-            "Watch how the goopcano burps, then burp it back at the vent. Five blasts. Don't blink.",
+            "Watch how the gunkcano burps, then burp it back at the vent. Five blasts. Don't blink.",
             {
               choices: [
                 {
                   label: "Run the Vent Code", end: true,
                   do: (a) => a.startMinigame("memory", {
                     title: "Vent Code", length: 5, lives: 3,
-                    onWin: (b) => { b.advance(3); b.toast("The goopcano lets out one last happy gurgle...", "#86c232"); },
-                    onLose: (b) => b.toast("Wrong! The goopcano burps at you, offended. Try again.", "#e84d5b"),
+                    onWin: (b) => { b.advance(3); b.toast("The gunkcano lets out one last happy gurgle...", "#86c232"); },
+                    onLose: (b) => b.toast("Wrong! The gunkcano burps at you, offended. Try again.", "#e84d5b"),
                   }),
                 },
                 { label: "Give me a minute.", end: true },
@@ -206,14 +206,14 @@
         talk: function (api) {
           if (api.has("goop_jar")) return ["Enjoy that jar. Real good on toast. Real good straight from the jar too, no judgment."];
           return [
-            { text: "Mornin' to ya. Just out here harvestin' the finest free-range goop on the whole mountain.", face: 4 },
+            { text: "Mornin' to ya. Just out here harvestin' the finest free-range gunk on the whole mountain.", face: 4 },
             "Everyone hollers that a pudding volcano's dangerous. I call it a renewable resource.",
             {
               choices: [
                 {
-                  label: "Can I have a goop sample?",
-                  do: (a) => { if (a.give("goop_jar")) a.toast("Got Goop Jar!", "#86c232"); },
-                  then: ["Here ya go. One Goop Jar. Don't drink it all at once. Or do. I'm a farmer, not a cop."],
+                  label: "Can I have a gunk sample?",
+                  do: (a) => { if (a.give("goop_jar")) a.toast("Got Gunk Jar!", "#86c232"); },
+                  then: ["Here ya go. One Gunk Jar. Don't drink it all at once. Or do. I'm a farmer, not a cop."],
                 },
                 { label: "Renewable, huh?", then: ["She blows, I scoop, she blows again. Round and round goes the slop."] },
               ],
@@ -243,7 +243,7 @@
       // ---------- PANICKING VILLAGER ----------
       {
         id: "panic_pat", name: "Panicky Pat", x: 1130, facing: 1, scale: 1.0,
-        avatar: { skin: "#f0c098", hair: "#3a3a3a", hairStyle: 9, shirt: "#4a90d9", shirtStyle: 0, pants: "#7c5cbf", face: 2, hat: 0 },
+        avatar: { skin: "#f0c098", hair: "#3a3a3a", hairStyle: 8, shirt: "#4a90d9", shirtStyle: 0, pants: "#7c5cbf", face: 2, hat: 0 },
         indicator: (s) => s.questDone(ID) ? null : "!",
         talk: function (api) {
           if (api.step() >= 2) return ["You have the crystals?! GO! GO! Calm it down before it gets on my good shoes!"];
@@ -258,7 +258,7 @@
       // ---------- DAREDEVIL GOOP SURFER ----------
       {
         id: "surfer_sludge", name: "Sludge the Surfer", x: 1740, facing: -1,
-        avatar: { skin: "#caa070", hair: "#ffce4a", hairStyle: 6, shirt: "#ffce4a", shirtStyle: 4, pants: "#e84d5b", face: 1, hat: 0 },
+        avatar: { skin: "#caa070", hair: "#ffce4a", hairStyle: 3, shirt: "#ffce4a", shirtStyle: 4, pants: "#e84d5b", face: 1, hat: 0 },
         talk: function (api) {
           return [
             { text: "Bro. Brooo. You ever surfed warm pudding lava? Changes you, man. Changes your whole soul.", face: 1 },
@@ -294,12 +294,12 @@
 
     quest: {
       id: "mount_goop",
-      name: "The Great Goopcano",
+      name: "The Great Gunkcano",
       steps: [
-        "Talk to Professor Goopstein",
-        "Climb the goopcano and collect 3 Cooling Crystals",
+        "Talk to Professor Gunkstein",
+        "Climb the gunkcano and collect 3 Cooling Crystals",
         "Enter the vent code at the summit",
-        "Return to Professor Goopstein",
+        "Return to Professor Gunkstein",
       ],
     },
   });

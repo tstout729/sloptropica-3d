@@ -87,7 +87,7 @@
       },
       {
         id: "mayor", name: "Mayor Slopworth", x: 470, facing: 1,
-        avatar: { skin: "#eab38a", hair: "#dddddd", hairStyle: 8, shirt: "#7c5cbf", shirtStyle: 3, pants: "#2b2118", face: 0, hat: 3, hatColor: "#ffce4a" },
+        avatar: { skin: "#eab38a", hair: "#dddddd", hairStyle: 7, shirt: "#7c5cbf", shirtStyle: 3, pants: "#2b2118", face: 0, hat: 3, hatColor: "#ffce4a" },
         radius: 80,
         indicator: (s) => s.questDone(ID) ? null : (s.questStep(ID) === 2 ? "?" : "!"),
         talk: function (api) {
@@ -112,7 +112,7 @@
       },
       {
         id: "stylist", name: "Stylist Sequins", x: 700, facing: -1,
-        avatar: { skin: "#eab38a", hair: "#ff6fb5", hairStyle: 6, shirt: "#7c5cbf", shirtStyle: 3, pants: "#3a3f4a", face: 5, hat: 4, hatColor: "#ffce4a" },
+        avatar: { skin: "#eab38a", hair: "#ff6fb5", hairStyle: 3, shirt: "#7c5cbf", shirtStyle: 3, pants: "#3a3f4a", face: 5, hat: 4, hatColor: "#ffce4a" },
         indicator: () => "?",
         talk: function (api) {
           return [

@@ -106,7 +106,6 @@
 
     // buttons
     UI.button(ctx, { x: 20, y: H - 52, w: 150, h: 40 }, { label: "◂ Title", color: "#fff7e6", onClick: () => { SLOP.State.save(); this.game.setScene(new SLOP.TitleScene()); } });
-    UI.button(ctx, { x: W - 70, y: H - 52, w: 50, h: 40 }, { icon: SLOP.State.isMuted() ? "muted" : "sound", onClick: () => SLOP.State.setMuted(!SLOP.State.isMuted()) });
     // medallion tally
     ctx.fillStyle = C.rgba("#2b2118", 0.8); D.roundRect(ctx, W / 2 - 90, H - 50, 180, 34, 10); ctx.fill();
     UI.drawIcon(ctx, "medallion", W / 2 - 66, H - 33, 22);
