@@ -1,0 +1,80 @@
+/* Render Sloptropica in real Chrome and screenshot key scenes for visual QA.
+   Usage: node tools/shot.js   (writes PNGs to tools/shots/) */
+"use strict";
+const path = require("path");
+const fs = require("fs");
+const { chromium } = require("playwright");
+
+const ROOT = path.resolve(__dirname, "..");
+const OUT = path.join(__dirname, "shots");
+fs.mkdirSync(OUT, { recursive: true });
+const url = "file://" + path.join(ROOT, "index.html");
+
+(async () => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  const page = await browser.newPage({ viewport: { width: 1000, height: 600, deviceScaleFactor: 2 } });
+  const logs = [];
+  page.on("console", m => logs.push(m.type() + ": " + m.text()));
+  page.on("pageerror", e => logs.push("PAGEERROR: " + e.message));
+
+  await page.goto(url);
+  await page.waitForFunction(() => window.SLOP && window.SLOP.Game && window.SLOP.Game.scene, null, { timeout: 8000 });
+  await page.waitForTimeout(700);
+
+  async function shot(name) {
+    await page.waitForTimeout(450);
+    await page.locator("#game").screenshot({ path: path.join(OUT, name + ".png") });
+    console.log("shot:", name);
+  }
+
+  await shot("01-title");
+
+  // character creator
+  await page.evaluate(() => window.SLOP.Game.setScene(new window.SLOP.CreatorScene()));
+  await shot("02-creator");
+
+  // start a game and visit each island in a real running frame
+  await page.evaluate(() => {
+    const S = window.SLOP;
+    S.State.newGame("Screenshot", S.Avatar.randomize(S.rand));
+    // unlock everything so all islands render
+    ["sloppy_shores", "mount_goop", "neon_sewer"].forEach(id => S.State.awardMedallion(id));
+  });
+
+  const islands = ["home", "sloppy_shores", "mount_goop", "neon_sewer"];
+  for (let i = 0; i < islands.length; i++) {
+    await page.evaluate((id) => window.SLOP.Game.setScene(new window.SLOP.WorldScene(id, "default")), islands[i]);
+    await page.waitForTimeout(600);
+    await shot("0" + (3 + i) + "-" + islands[i]);
+  }
+
+  // map
+  await page.evaluate(() => window.SLOP.Game.setScene(new window.SLOP.MapScene()));
+  await shot("07-map");
+
+  // a dialogue on home
+  await page.evaluate(() => {
+    const G = window.SLOP.Game;
+    G.setScene(new window.SLOP.WorldScene("home", "default"));
+  });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    const sc = window.SLOP.Game.scene;
+    const npc = sc.npcs.find(n => n.id === "mayor") || sc.npcs[0];
+    sc.trigger({ kind: "npc", npc });
+  });
+  await shot("08-dialogue");
+
+  // a minigame
+  await page.evaluate(() => {
+    const sc = window.SLOP.Game.scene;
+    if (sc.dialogue) sc.dialogue = null;
+    sc.startMinigame("catch", { title: "Crab Catch", target: 8, time: 30 });
+  });
+  await shot("09-minigame");
+
+  console.log("\n--- page console (errors only) ---");
+  logs.filter(l => /error|ERROR|PAGEERROR/.test(l)).slice(0, 20).forEach(l => console.log(l));
+  console.log("done. shots in tools/shots/");
+  await browser.close();
+})().catch(e => { console.error("shot failed:", e.message); process.exit(1); });
