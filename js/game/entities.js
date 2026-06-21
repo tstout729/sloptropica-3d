@@ -68,6 +68,7 @@
     const wasGround = this.onGround;
     const col = Physics.moveBody(this, solids, dt);
     this.onGround = col.ground;
+    this._groundPlatform = col.ground ? col.platform : null; // for moving-platform carry
     if (this.onGround) this.coyote = P.COYOTE;
     if (!wasGround && this.onGround && this.vy === 0) {
       SLOP.Audio.play("land");

@@ -29,7 +29,17 @@ function surfacesOf(scene) {
   const out = [];
   for (const s of scene.solids) {
     if (s.type === "wall") continue;
-    out.push({ x0: s.x, x1: s.x + s.w, y: s.y, type: s.type, solid: s });
+    if (s.mover) {
+      // a moving platform is reachable across its whole travel — sample 3 positions
+      const amp = s.range / 2;
+      for (const off of [-amp, 0, amp]) {
+        const x = s.axis === "x" ? s.x0 + off : s.x0;
+        const y = s.axis === "y" ? s.y0 + off : s.y0;
+        out.push({ x0: x, x1: x + s.w, y, type: "platform", solid: s });
+      }
+    } else {
+      out.push({ x0: s.x, x1: s.x + s.w, y: s.y, type: s.type, solid: s });
+    }
   }
   return out;
 }

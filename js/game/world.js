@@ -94,6 +94,23 @@
     });
     this.exits = (island.exits || []).map(e => Object.assign({}, e));
 
+    // ---- moving platforms / hazards / checkpoints (platforming features) ----
+    this.movers = (island.movers || []).map(m => {
+      const amp = (m.range || 120) / 2;
+      const off0 = Math.sin((m.phase || 0) * Math.PI * 2) * amp;
+      const ax = m.axis || "x";
+      const s = {
+        x0: m.x, y0: m.y, axis: ax, range: m.range || 120, speed: m.speed || 45, phase: m.phase || 0,
+        x: m.x + (ax === "x" ? off0 : 0), y: m.y + (ax === "y" ? off0 : 0),
+        w: m.w, h: m.h || 16, oneway: m.oneway != null ? m.oneway : true,
+        type: "platform", color: m.color || "#cf8a4a", mover: true, _dx: 0, _dy: 0,
+      };
+      this.solids.push(s);
+      return s;
+    });
+    this.hazards = (island.hazards || []).map(h => Object.assign({ type: "spike" }, h));
+    this.checkpoints = (island.checkpoints || []).map(c => ({ x: c.x, y: c.y != null ? c.y : this.groundYAt(c.x), reached: false }));
+
     // ---- player ----
     const sp = (island.spawns && island.spawns[this.spawnKey]) || (island.spawns && island.spawns.default) || island.spawn || { x: 120 };
     const spx = sp.x != null ? sp.x : 120;
@@ -155,6 +172,24 @@
   WorldScene.prototype.toast = function (msg, color) { this.toasts.push(new UI.Toast(msg, color)); };
   WorldScene.prototype.flash = function (a, color) { this._flash = a; this._flashColor = color || "#fff"; };
   WorldScene.prototype.closePanel = function () { SLOP.Audio.play("back"); this.ui = null; };
+
+  // advance moving platforms and carry a rider standing on one
+  WorldScene.prototype.updateMovers = function (dt) {
+    for (const mv of this.movers) {
+      const amp = mv.range / 2;
+      const ang = this.t * (mv.speed / Math.max(8, amp)) + mv.phase * Math.PI * 2;
+      const off = Math.sin(ang) * amp;
+      const nx = mv.axis === "x" ? mv.x0 + off : mv.x0;
+      const ny = mv.axis === "y" ? mv.y0 + off : mv.y0;
+      mv._dx = nx - mv.x; mv._dy = ny - mv.y;
+      mv.x = nx; mv.y = ny;
+    }
+    const gp = this.player._groundPlatform;
+    if (gp && gp.mover && this.player.onGround) {
+      this.player.x += gp._dx;
+      this.player.y += gp._dy;
+    }
+  };
 
   /* ---------------- transitions (deferred) ---------------- */
   WorldScene.prototype.exitToMap = function () { this._next = () => { SLOP.State.save(); this.game.setScene(new SLOP.MapScene()); }; };
@@ -226,9 +261,26 @@
 
     // ---- normal world ----
     this.paused = false;
+
+    // moving platforms first, carrying any rider, then run player physics
+    this.updateMovers(dt);
     this.player.update(dt, this);
     for (const npc of this.npcs) npc.update(dt, this);
     for (const it of this.items) it.update(dt);
+
+    // hazards: touching a spike/goo sends you back to the last checkpoint
+    if (this.hazards.length) {
+      const hb = { x: this.player.x, y: this.player.y, w: this.player.w, h: this.player.h };
+      for (const hz of this.hazards) { if (SLOP.util.aabb(hb, hz)) { this.player.respawn(this); break; } }
+    }
+    // checkpoints: standing near one banks it as your respawn point
+    for (const cp of this.checkpoints) {
+      if (!cp.reached && Math.abs(this.player.centerX() - cp.x) < 36 && Math.abs(this.player.feetY() - cp.y) < 100) {
+        cp.reached = true; this.player.setSpawn(cp.x, cp.y);
+        SLOP.Audio.play("coin"); this.toast("Checkpoint reached!", "#7ec850");
+        this.particles.burst(cp.x, cp.y - 30, { count: 14, color: ["#7ec850", "#ffce4a"], speed: 110, life: 0.6, shape: "star", g: 120 });
+      }
+    }
 
     // auto-pickup items
     const pb = this.player;
@@ -341,6 +393,10 @@
     // mid decor
     for (const d of this.decorMid) SLOP.Sprites.draw(ctx, d, { t: this.t });
 
+    // hazards + checkpoints (platforming)
+    if (this.hazards.length) this.drawHazards(ctx);
+    if (this.checkpoints.length) this.drawCheckpoints(ctx);
+
     // exits (visual markers)
     for (const ex of this.exits) this.drawExit(ctx, ex);
 
@@ -451,6 +507,47 @@
         ctx.strokeStyle = C.shade(col, -0.35); ctx.lineWidth = 1.5;
         for (let px = s.x + 14; px < s.x + s.w; px += 18) { ctx.beginPath(); ctx.moveTo(px, s.y + 2); ctx.lineTo(px, s.y + Math.max(14, s.h) - 2); ctx.stroke(); }
       }
+    }
+  };
+
+  WorldScene.prototype.drawHazards = function (ctx) {
+    const t = this.t;
+    for (const hz of this.hazards) {
+      if (hz.type === "goo" || hz.type === "lava") {
+        const col = hz.color || (hz.type === "lava" ? "#ff7a3c" : "#86c232");
+        ctx.fillStyle = C.rgba(col, 0.95);
+        ctx.beginPath(); ctx.moveTo(hz.x, hz.y + 6);
+        for (let i = 0; i <= 12; i++) { const px = hz.x + hz.w * i / 12; ctx.lineTo(px, hz.y + Math.sin(t * 3 + i) * 3); }
+        ctx.lineTo(hz.x + hz.w, hz.y + hz.h); ctx.lineTo(hz.x, hz.y + hz.h); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = C.shade(col, 0.25);
+        for (let i = 0; i < 4; i++) { const bx = hz.x + ((t * 18 + i * 40) % hz.w); D.circle(ctx, bx, hz.y + 4 + Math.sin(t * 4 + i) * 2, 2 + (i % 2)); ctx.fill(); }
+      } else { // spikes
+        const col = hz.color || "#9aa6b2";
+        const n = Math.max(2, Math.floor(hz.w / 16)), sw = hz.w / n;
+        ctx.strokeStyle = C.shade(col, -0.3); ctx.lineWidth = 1.5;
+        for (let i = 0; i < n; i++) {
+          const x0 = hz.x + i * sw;
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.moveTo(x0, hz.y + hz.h); ctx.lineTo(x0 + sw / 2, hz.y); ctx.lineTo(x0 + sw, hz.y + hz.h); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = C.shade(col, 0.3);
+          ctx.beginPath(); ctx.moveTo(x0 + sw * 0.42, hz.y + hz.h * 0.55); ctx.lineTo(x0 + sw / 2, hz.y + hz.h * 0.15); ctx.lineTo(x0 + sw * 0.5, hz.y + hz.h * 0.55); ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = C.shade(col, -0.2); ctx.fillRect(hz.x, hz.y + hz.h - 3, hz.w, 3);
+      }
+    }
+  };
+
+  WorldScene.prototype.drawCheckpoints = function (ctx) {
+    const t = this.t;
+    for (const cp of this.checkpoints) {
+      ctx.strokeStyle = "#5a5f6a"; ctx.lineWidth = 4; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cp.x, cp.y); ctx.lineTo(cp.x, cp.y - 56); ctx.stroke();
+      if (cp.reached) { ctx.save(); ctx.globalAlpha = 0.3 + Math.sin(t * 3) * 0.1; ctx.fillStyle = "#7ec850"; D.circle(ctx, cp.x, cp.y - 50, 16); ctx.fill(); ctx.restore(); }
+      const col = cp.reached ? "#7ec850" : "#9aa0aa";
+      const wav = cp.reached ? Math.sin(t * 6) * 3 : 0;
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(cp.x, cp.y - 56); ctx.lineTo(cp.x + 26 + wav, cp.y - 50); ctx.lineTo(cp.x, cp.y - 44); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#3a3f4a"; D.circle(ctx, cp.x, cp.y - 58, 3); ctx.fill();
     }
   };
 

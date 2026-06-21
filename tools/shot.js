@@ -73,6 +73,24 @@ const url = "file://" + path.join(ROOT, "index.html");
   });
   await shot("09-minigame");
 
+  // ---- the Slop Gauntlet: capture start, mover crossing, and summit ----
+  async function gauntletAt(x, y, name) {
+    await page.evaluate((p) => {
+      const G = window.SLOP.Game;
+      if (!G.scene.island || G.scene.island.id !== "slop_gauntlet") G.setScene(new window.SLOP.WorldScene("slop_gauntlet", "default"));
+      const sc = G.scene;
+      sc.player.teleport(p.x, p.y);
+      sc.camera.follow(sc.player.centerX(), sc.player.feetY() - 20);
+      sc.camera.snap();
+      sc._intro = 0;
+    }, { x, y });
+    await shot(name);
+  }
+  await gauntletAt(160, 558, "12-gauntlet-start");
+  await gauntletAt(2480, 460, "13-gauntlet-movers");
+  await gauntletAt(3300, 150, "14-gauntlet-climb");
+  await gauntletAt(3780, 64, "15-gauntlet-summit");
+
   // eye-tracking proof: move the real mouse to opposite corners and shoot
   await page.evaluate(() => { const sc = window.SLOP.Game.scene; if (sc.dialogue) sc.dialogue = null; if (sc.minigame) sc.minigame = null; });
   await page.mouse.move(120, 120);

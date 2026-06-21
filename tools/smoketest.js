@@ -119,7 +119,7 @@ const FILES = [
   "js/game/state.js", "js/engine/physics.js", "js/game/dialogue.js", "js/engine/ui.js",
   "js/game/entities.js", "js/engine/minigames.js", "js/game/world.js",
   "js/data/islands/home.js", "js/data/islands/sloppy_shores.js", "js/data/islands/mount_goop.js",
-  "js/data/islands/neon_sewer.js", "js/data/islands/registry.js",
+  "js/data/islands/neon_sewer.js", "js/data/islands/slop_gauntlet.js", "js/data/islands/registry.js",
   "js/scenes/title.js", "js/scenes/creator.js", "js/scenes/map.js", "js/main.js",
 ];
 
