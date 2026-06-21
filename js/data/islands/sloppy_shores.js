@@ -128,7 +128,7 @@
       {
         id: "tide_shell_a", x: 1466, y: 250,
         name: "Tide Shell", icon: "shell", color: "#a6e3ff",
-        desc: "A shell that hums when the moon's out. Still damp. Definitely magic.",
+        desc: "A shell that hums when the moon's out. Smells like the ocean. Definitely magic.",
       },
       // the Lost Flip-Flop world pickup (needed for the fetch)
       {
@@ -182,7 +182,7 @@
           const got = (api.has("tide_shell_a") ? 1 : 0) + (api.has("tide_shell_b") ? 1 : 0) + (api.has("tide_shell_c") ? 1 : 0);
           if (got >= 3) return [
             {
-              text: "Three shells! Damp an' glowin', just as I left 'em. Hand 'em over, lad!", face: 2,
+              text: "Three shells! Hummin' an' glowin', just as I left 'em. Hand 'em over, lad!", face: 2,
               do: (a) => { a.take("tide_shell_a"); a.take("tide_shell_b"); a.take("tide_shell_c"); a.advance(2); }
             },
             "Now watch this.",
@@ -190,7 +190,7 @@
           ];
           return [
             { text: got + " shells of three. Keep haulin', ye're close.", face: 3 },
-            "West palm rocks for one. Coral's crab game for another. An' that tourist with the one sandal'll cough up the last if ye help her.",
+            "West palm rocks for one. Coral's crab game for another. An' that tourist with the one sandal'll hand over the last if ye help her.",
           ];
         },
       },
@@ -218,7 +218,7 @@
           return [
             { text: "Tide Shell? Yeah, one's been rattlin' around my bait bucket for weeks.", face: 1 },
             "Tell ya what. Beat my CRAB CATCH an' the shell's yours, free of charge.",
-            "Snag the fallin' fish an' grub. Stay off the green slop blobs, they bite back.",
+            "Catch the fallin' fish an' grub. Dodge the green slop blobs, they cost ya a life.",
             {
               choices: [
                 {

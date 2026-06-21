@@ -144,7 +144,7 @@
     ],
 
     catalog: {
-      goop_jar: { name: "Gunk Jar", icon: "potion", color: "#86c232", desc: "A jar of gunk. The farmer swears it's a delicacy. The farmer eats a lot of gunk." },
+      goop_jar: { name: "Jar of Pickles", icon: "potion", color: "#86c232", desc: "A jar of crunchy green pickles. The farmer grows them in volcano soil. They taste like fizzy cucumbers." },
     },
 
     npcs: [
@@ -204,18 +204,18 @@
         id: "farmer_glop", name: "Farmer Glop", x: 620, facing: -1,
         avatar: { skin: "#c8a070", hair: "#7a4a2a", hairStyle: 3, shirt: "#caa472", shirtStyle: 1, pants: "#5a8a2a", face: 4, hat: 4, hatColor: "#caa472" },
         talk: function (api) {
-          if (api.has("goop_jar")) return ["Enjoy that jar. Real good on toast. Real good straight from the jar too, no judgment."];
+          if (api.has("goop_jar")) return ["Enjoy them pickles. Real good on a sandwich. Crunchy as gravel, in a good way."];
           return [
-            { text: "Mornin' to ya. Just out here harvestin' the finest free-range gunk on the whole mountain.", face: 4 },
-            "Everyone hollers that a pudding volcano's dangerous. I call it a renewable resource.",
+            { text: "Mornin' to ya. Just out here growin' the finest pickles on the whole mountain.", face: 4 },
+            "Everyone hollers that a pudding volcano's dangerous. I call it real good garden soil.",
             {
               choices: [
                 {
-                  label: "Can I have a gunk sample?",
-                  do: (a) => { if (a.give("goop_jar")) a.toast("Got Gunk Jar!", "#86c232"); },
-                  then: ["Here ya go. One Gunk Jar. Don't drink it all at once. Or do. I'm a farmer, not a cop."],
+                  label: "Can I have a pickle?",
+                  do: (a) => { if (a.give("goop_jar")) a.toast("Got Jar of Pickles!", "#86c232"); },
+                  then: ["Here ya go. One Jar of Pickles. Share 'em with a friend, or don't. I'm a farmer, not a cop."],
                 },
-                { label: "Renewable, huh?", then: ["She blows, I scoop, she blows again. Round and round goes the slop."] },
+                { label: "Good soil, huh?", then: ["Mountain rumbles, the dirt turns over, the pickles grow back. Round and round goes the garden."] },
               ],
             },
           ];
@@ -232,7 +232,7 @@
             "Them big caps up the slope hold a body's weight just fine. Stand on 'em, climb on up.",
             {
               choices: [
-                { label: "Mostly edible?", then: ["Aye, the 'mostly' is pullin' a real heavy load there. Eat at yer own risk."] },
+                { label: "Mostly edible?", then: ["Aye, that 'mostly' is doin' a lot of work there. Eat at yer own risk."] },
                 { label: "Thanks for the tip!", then: ["Climb safe. And if ya find a Petrified Marshmallow, that ain't mine. Probably ain't."] },
               ],
             },

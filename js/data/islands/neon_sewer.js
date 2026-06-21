@@ -139,7 +139,7 @@
       },
       {
         id: "battery_b", x: 1940, y: 251, icon: "battery", color: "#7ec850",
-        name: "Glow Battery", desc: "Still warm. The label says 'DO NOT LICK'. You think about it for a second. Two of three.",
+        name: "Glow Battery", desc: "Still warm. The label says 'DO NOT EAT'. Good advice, honestly. Two of three.",
         available: (s) => s.questStep(ID) >= 1,
       },
       {
@@ -181,7 +181,7 @@
             { text: "A volunteer. Good. I'm Pip. I keep the lights down here from going out.", face: 1 },
             "Right now they keep going out. Grid's overloaded. Breakers trip, rats move in, it gets worse.",
             "Three Glow Batteries shook loose and rolled east, onto the pipe ledges.",
-            { text: "Hop the pipes over the goo pits and grab all three. Fall in and the goo just spits you back at the start. No injury. Some embarrassment.", face: 0, do: (a) => a.advance(1) },
+            { text: "Hop the pipes over the goo pits and grab all three. Fall in and the goo just bounces you back to the start. No injury. Some embarrassment.", face: 0, do: (a) => a.advance(1) },
             "That's the whole pitch. Off you go.",
           ];
           if (s === 1) {
@@ -197,7 +197,7 @@
             ];
           }
           if (s === 2) return [
-            { text: "Rats first. Bolt's at the junction east. Bonk the green ones. The yellow ones are just scared, leave them.", face: 0 },
+            { text: "Rats first. Bolt's at the junction east. Bop the green ones. The yellow ones are just scared, leave them.", face: 0 },
           ];
           if (s === 3) return [
             { text: "Junction's clear and the batteries are in. One thing left. Flip the main breaker.", face: 1 },
@@ -219,7 +219,7 @@
         avatar: { skin: "#86c232", hair: "#5e7a2e", hairStyle: 4, shirt: "#7c5cbf", shirtStyle: 4, pants: "#3a4a6b", face: 2, hat: 0 },
         dialogue: [
           { text: "Oh! A dry one! You have corners. I think your corners are really nice.", face: 2 },
-          "I live in the goo. It's warm and it hums a little. You get used to the zaps.",
+          "I live down here in the goo pools. They glow and buzz a little. You get used to the zaps.",
           "If you fall in a pit, don't be scared. The goo kind of sneezes you back to the start. It doesn't hurt.",
           { text: "Tiny thing though. The batteries glow green. I also glow green. Please don't pick me up.", face: 1 },
         ],
@@ -232,7 +232,7 @@
         dialogue: [
           { text: "Yo. Don't step on the drop cloth. I'm turning this dead grey wall into something worth looking at.", face: 5 },
           "Only thing I paint with is the glow goo. Not a choice, really. It's the only paint down here.",
-          "Grabbing batteries, huh. Word of warning, don't lick one. They taste like a 9-volt. I learned that the hard way.",
+          "Grabbing batteries, huh. Word of warning, don't taste one. They zap your tongue like a 9-volt. I learned that the hard way.",
           { text: "Real tip though: hit the high purple pipe before each green one. You'll make it.", face: 1 },
         ],
       },
@@ -245,7 +245,7 @@
           { text: "The brochure called this 'Neon Sewer, A Glowing Experience'. The brochure left out the smell.", face: 3 },
           "I dropped my lunch in the goo an hour ago. If you find a glowing sandwich, it might be mine. I don't want it back.",
           { text: "Actually you know what, keep the sandwich. I just want to go home now. Please.", face: 3 },
-          "Which way is up? I genuinely can't tell anymore. Everything down here looks like a wet wire.",
+          "Which way is up? I genuinely can't tell anymore. Everything down here looks like a tangled wire.",
         ],
       },
 
@@ -267,12 +267,12 @@
           // step === 2: launch whack
           return [
             { text: "You're the one Pip sent for the rats? Good. They've turned my wiring into chewed spaghetti.", face: 4 },
-            "Here's Rat Patrol. Bonk the green ones. Leave the yellow ones alone, those are just frightened, they don't chew.",
+            "Here's Rat Patrol. Bop the green ones. Leave the yellow ones alone, those are just frightened, they don't chew.",
             { text: "Get 12 in 25 seconds and the junction's yours. Set?", face: 0 },
             {
               choices: [
                 {
-                  label: "Hand me the bonker.",
+                  label: "Hand me the mallet.",
                   end: true,
                   do: (a) => a.startMinigame("whack", {
                     title: "Rat Patrol",

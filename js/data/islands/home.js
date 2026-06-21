@@ -80,7 +80,7 @@
         dialogue: [
           { text: "Hi hi hi! Ooh, a brand new slop! Welcome welcome welcome to Sloptropica!", face: 1 },
           "Okay okay, walking first! The ◀ ▶ ARROW KEYS scoot you around. A and D work too!",
-          "To jump, smack SPACE or the ▲ key. Hold it down and you jump even higher, wheee!",
+          "To jump, tap SPACE or the ▲ key. Hold it down and you jump even higher, wheee!",
           "Wanna chat? Press E. Wanna grab a shiny? Just bump right into it!",
           "Top of the screen has your Backpack, the Map, and Pause. Go go go, have fun!",
         ],
@@ -116,7 +116,7 @@
         indicator: () => "?",
         talk: function (api) {
           return [
-            { text: "Daaarling! Step into the Slop Closet. Oh, I am simply itching to redo you.", face: 1 },
+            { text: "Daaarling! Step into the Slop Closet. Oh, I am simply itching to give you a whole new look.", face: 1 },
             {
               choices: [
                 { label: "Make me gorgeous!", do: (a) => a.run(() => SLOP.Game.setScene(new SLOP.CreatorScene({ edit: true, returnTo: "home" }))) },

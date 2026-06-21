@@ -216,10 +216,10 @@
   });
 
   /* ====================================================================
-     WHACK — bonk the critters popping from pipes
+     WHACK — bop the critters popping up from the tubes
      ==================================================================== */
   Minigames.register("whack", function (opts, scene) {
-    const mg = base(opts, scene, opts.title || "Whack-a-Slop");
+    const mg = base(opts, scene, opts.title || "Bop-a-Slop");
     const target = opts.target || 12;
     const time = opts.time || 25;
     let holes, score, timeLeft, spawnT, misses;
@@ -251,7 +251,7 @@
     mg.draw = function (ctx) {
       const area = frame(ctx, mg.title); mg._area = area;
       closeBtn(ctx, area.x, area.y, area.w, mg);
-      hud(ctx, area.x, area.y, area.w, "Bonked: " + score + "/" + target, "⏱ " + Math.ceil(timeLeft));
+      hud(ctx, area.x, area.y, area.w, "Bopped: " + score + "/" + target, "⏱ " + Math.ceil(timeLeft));
       const cols = 4, rows = 2;
       const gw = area.w - 120, gh = area.h - 150;
       const cw = gw / cols, ch = gh / rows;
@@ -283,7 +283,7 @@
         }
       }
       if (mg._pop) { mg._pop.t += 1 / 60; if (mg._pop.t < 0.4) { D.text(ctx, mg._pop.bad ? "-1" : "+1", mg._pop.x, mg._pop.y - mg._pop.t * 40, { size: 20, align: "center", fill: mg._pop.bad ? "#e84d5b" : "#7ec850", outline: "#2b2118", outlineW: 3 }); } else mg._pop = null; }
-      D.text(ctx, "Bonk the green slops. Leave the yellow ones alone.", area.x + area.w / 2, area.y + area.h - 8, { size: 13, align: "center", fill: "#bcd4ff" });
+      D.text(ctx, "Tap the green slops. Leave the yellow ones alone.", area.x + area.w / 2, area.y + area.h - 8, { size: 13, align: "center", fill: "#bcd4ff" });
       resultOverlay(ctx, mg);
     };
     return mg;
