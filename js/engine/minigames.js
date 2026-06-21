@@ -37,7 +37,7 @@
     const W = ctx.canvas.width, H = ctx.canvas.height;
     ctx.fillStyle = C.rgba("#000", 0.5); ctx.fillRect(0, 0, W, H);
     const win = mg.result === "win";
-    D.text(ctx, win ? "SUCCESS!" : "Try Again!", W / 2, H / 2 - 30, { size: 46, align: "center", baseline: "middle", fill: win ? "#7ec850" : "#e84d5b", outline: "#2b2118", outlineW: 6 });
+    D.text(ctx, win ? "NICE!" : "So close.", W / 2, H / 2 - 30, { size: 46, align: "center", baseline: "middle", fill: win ? "#7ec850" : "#e84d5b", outline: "#2b2118", outlineW: 6 });
     const r1 = { x: W / 2 - 150, y: H / 2 + 20, w: 140, h: 48 };
     const r2 = { x: W / 2 + 10, y: H / 2 + 20, w: 140, h: 48 };
     if (win) {
@@ -124,8 +124,8 @@
       mg._area = area;
       closeBtn(ctx, area.x, area.y, area.w, mg);
       hud(ctx, area.x, area.y, area.w, "Lives: " + "♥".repeat(Math.max(0, lives)),
-        phase === "show" ? "Watch…" : "Repeat the slops!");
-      D.text(ctx, phase === "show" ? "Memorize the pattern" : "Click them in order (" + inI + "/" + seq.length + ")",
+        phase === "show" ? "Watch…" : "Now you go!");
+      D.text(ctx, phase === "show" ? "Watch which pads light up" : "Tap them back in order (" + inI + "/" + seq.length + ")",
         area.x + area.w / 2, area.y + 60, { size: 16, align: "center", fill: "#bcd4ff" });
 
       if (mg._flashT) { mg._flashT -= 1 / 60; if (mg._flashT <= 0) { mg._flashT = 0; if (phase === "input") flash = -1; } }
@@ -209,7 +209,7 @@
       D.roundRect(ctx, bx - 44, by, 88, 34, { tl: 4, tr: 4, br: 16, bl: 16 }); ctx.fill(); ctx.stroke();
       for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(bx + i * 12, by); ctx.lineTo(bx + i * 12, by + 30); ctx.stroke(); }
       if (mg._pop) { mg._pop.t += 1 / 60; if (mg._pop.t < 0.4) { D.text(ctx, mg._pop.bad ? "-1" : "+1", mg._pop.x, mg._pop.y - mg._pop.t * 40, { size: 20, align: "center", fill: mg._pop.bad ? "#e84d5b" : "#7ec850", outline: "#2b2118", outlineW: 3 }); } }
-      D.text(ctx, "← → or drag to move the basket. Catch food, avoid green slop!", area.x + area.w / 2, area.y + area.h - 8, { size: 13, align: "center", fill: "#bcd4ff" });
+      D.text(ctx, "Arrow keys or drag to slide the basket. Grab food, dodge the green slop.", area.x + area.w / 2, area.y + area.h - 8, { size: 13, align: "center", fill: "#bcd4ff" });
       resultOverlay(ctx, mg);
     };
     return mg;
@@ -219,7 +219,7 @@
      WHACK — bonk the critters popping from pipes
      ==================================================================== */
   Minigames.register("whack", function (opts, scene) {
-    const mg = base(opts, scene, opts.title || "Whack-a-Slob");
+    const mg = base(opts, scene, opts.title || "Whack-a-Slop");
     const target = opts.target || 12;
     const time = opts.time || 25;
     let holes, score, timeLeft, spawnT, misses;
@@ -283,7 +283,7 @@
         }
       }
       if (mg._pop) { mg._pop.t += 1 / 60; if (mg._pop.t < 0.4) { D.text(ctx, mg._pop.bad ? "-1" : "+1", mg._pop.x, mg._pop.y - mg._pop.t * 40, { size: 20, align: "center", fill: mg._pop.bad ? "#e84d5b" : "#7ec850", outline: "#2b2118", outlineW: 3 }); } else mg._pop = null; }
-      D.text(ctx, "Bonk the green slobs! Avoid the yellow ones.", area.x + area.w / 2, area.y + area.h - 8, { size: 13, align: "center", fill: "#bcd4ff" });
+      D.text(ctx, "Bonk the green slops. Leave the yellow ones alone.", area.x + area.w / 2, area.y + area.h - 8, { size: 13, align: "center", fill: "#bcd4ff" });
       resultOverlay(ctx, mg);
     };
     return mg;

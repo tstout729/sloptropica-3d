@@ -16,13 +16,13 @@ Sloptropica is a fully vibe-coded thing inspired by poptropica.
 | Pause | Esc / P | top-right pause button |
 | Advance dialogue | Space / E / click | tap |
 
-Fall in a pit? No worries — your slob just pops right back. There's no way to "die."
+Fall in a pit? No worries — your slop just pops right back. There's no way to "die."
 
 ---
 
 ## 🗺️ The Islands
 
-1. **Slob Street** — the tutorial home town. Learn the ropes, find the Mayor's
+1. **Slop Street** — the tutorial home town. Learn the ropes, find the Mayor's
    missing grandkid, earn your first medallion, and board the blimp.
 2. **Sloppy Shores** — a sunny beach with a dark lighthouse. Relight it by
    recovering the magic Tide Shells (features the *Crab Catch* minigame).
@@ -30,7 +30,7 @@ Fall in a pit? No worries — your slob just pops right back. There's no way to 
    Cooling Crystals, and crack the vent code (features the *Memory* minigame).
    *Requires the Sloppy Shores medallion.*
 4. **Neon Sewer** — a glow-in-the-dark underworld with a haywire power grid and far
-   too many slob-rats (features the *Whack* minigame).
+   too many slop-rats (features the *Whack* minigame).
    *Requires the Mount Goop medallion.*
 
 Progress saves automatically to your browser (`localStorage`). Pick **Continue** on

@@ -8,8 +8,8 @@
 
   SLOP.defineIsland({
     id: ID,
-    name: "Slob Street",
-    subtitle: "Where every adventure begins",
+    name: "Slop Street",
+    subtitle: "Home sweet slop",
     medalColor: "#7ec850",
     music: "home",
     width: 2600,
@@ -67,9 +67,9 @@
     ],
 
     items: [
-      { id: "glow_berry", x: 360, name: "Glow Berry", icon: "gem", color: "#7ec850", desc: "It hums faintly and smells like lime soda." },
-      { id: "rubber_duck", x: 615, y: 300, name: "Rubber Duck", icon: "fish", color: "#ffce4a", desc: "A loyal bath-time companion. Squeaks ominously." },
-      { id: "old_boot", x: 1500, name: "Old Boot", icon: "shell", color: "#8a5a2a", desc: "One boot. The eternal mystery of where the other went." },
+      { id: "glow_berry", x: 360, name: "Glow Berry", icon: "gem", color: "#7ec850", desc: "Warm to the touch and smells like flat lime soda." },
+      { id: "rubber_duck", x: 615, y: 300, name: "Rubber Duck", icon: "fish", color: "#ffce4a", desc: "Bath buddy for life. The squeak is a little threatening." },
+      { id: "old_boot", x: 1500, name: "Old Boot", icon: "shell", color: "#8a5a2a", desc: "One boot. Nobody knows where the other one wandered off to." },
     ],
 
     npcs: [
@@ -78,35 +78,35 @@
         avatar: { skin: "#b5e0a0", hair: "#3aa86b", hairStyle: 2, shirt: "#42b8a4", shirtStyle: 1, pants: "#3a4a6b", face: 1, hat: 4, hatColor: "#e84d5b" },
         indicator: () => "?",
         dialogue: [
-          { text: "Hi hi hi! Fresh slob in town? Welcome to Sloptropica!", face: 1 },
-          "Walk with the ◀ ▶ ARROW KEYS (or A and D).",
-          "Jump with SPACE or the ▲ key. Hold it longer to jump higher!",
-          "Chat with folks by pressing E. Grab shinies by walking into them.",
-          "Up top you'll find your Backpack, the travel Map, and Pause. Have fun!",
+          { text: "Hi hi hi! Ooh, a brand new slop! Welcome welcome welcome to Sloptropica!", face: 1 },
+          "Okay okay, walking first! The ◀ ▶ ARROW KEYS scoot you around. A and D work too!",
+          "To jump, smack SPACE or the ▲ key. Hold it down and you jump even higher, wheee!",
+          "Wanna chat? Press E. Wanna grab a shiny? Just bump right into it!",
+          "Top of the screen has your Backpack, the Map, and Pause. Go go go, have fun!",
         ],
       },
       {
-        id: "mayor", name: "Mayor Slobworth", x: 470, facing: 1,
+        id: "mayor", name: "Mayor Slopworth", x: 470, facing: 1,
         avatar: { skin: "#eab38a", hair: "#dddddd", hairStyle: 8, shirt: "#7c5cbf", shirtStyle: 3, pants: "#2b2118", face: 0, hat: 3, hatColor: "#ffce4a" },
         radius: 80,
         indicator: (s) => s.questDone(ID) ? null : (s.questStep(ID) === 2 ? "?" : "!"),
         talk: function (api) {
-          if (api.questDone()) return ["Welcome home, " + api.playerName + "! Off adventuring again? The map's up top whenever you're ready."];
+          if (api.questDone()) return ["Welcome on home, " + api.playerName + "! Itchin' to roam again, are ya? Map's right up top when the mood takes you."];
           const s = api.step();
           if (s === 0) return [
-            { text: "Well howdy! I'm Mayor Slobworth, and this fine town is Slob Street.", face: 0 },
-            "Trouble is, my grandkid Lil' Sloppy oozed off again. Last seen way out EAST.",
-            { text: "Find Sloppy for me and I'll make you an honorary slob!", face: 1, do: (a) => a.advance(1) },
-            "Head right →, hop the gap, and keep going. Press E to chat when you find 'em.",
+            { text: "Well now, howdy. Mayor Slopworth, that's me, and this little patch is Slop Street.", face: 0 },
+            "Thing is, my grandkid Lil' Sloppy went and oozed off again. Last I heard, way out EAST.",
+            { text: "Bring that young'un home and I'll pin an honorary slop badge on ya myself.", face: 1, do: (a) => a.advance(1) },
+            "Just head on right →, hop that gap, keep walkin'. Press E to talk once you spot 'em.",
           ];
           if (s === 1) return [
-            { text: "Sloppy's somewhere east, past the trees and the gap. Go on, slob!", face: 0 },
+            { text: "Sloppy's out east somewhere, past the trees and that ol' gap. Go on now.", face: 0 },
           ];
           // s === 2
           return [
-            { text: "You found Sloppy?! Oh, thank the slop!", face: 1 },
-            "You're a real Sloptropican now. Here — your very first Island Medallion!",
-            { text: "Take the blimp east to explore other islands. Adventure awaits!", do: (a) => { a.award(); } },
+            { text: "You found my Sloppy? Oh, thank the slop, thank the slop!", face: 1 },
+            "Reckon that makes you a true Sloptropican. Here ya go: your first Island Medallion.",
+            { text: "Take the blimp east and go see the other islands. World's a big ol' place.", do: (a) => { a.award(); } },
           ];
         },
       },
@@ -116,11 +116,11 @@
         indicator: () => "?",
         talk: function (api) {
           return [
-            { text: "Darling! Welcome to the Slop Closet. Feeling like a fresh look?", face: 1 },
+            { text: "Daaarling! Step into the Slop Closet. Oh, I am simply itching to redo you.", face: 1 },
             {
               choices: [
-                { label: "Give me a makeover!", do: (a) => a.run(() => SLOP.Game.setScene(new SLOP.CreatorScene({ edit: true, returnTo: "home" }))) },
-                { label: "I'm fabulous already", end: true },
+                { label: "Make me gorgeous!", do: (a) => a.run(() => SLOP.Game.setScene(new SLOP.CreatorScene({ edit: true, returnTo: "home" }))) },
+                { label: "Honey, I was born fabulous", end: true },
               ],
             },
           ];
@@ -130,8 +130,8 @@
         id: "drip", name: "Lil' Drip", x: 1240, facing: -1, scale: 0.95,
         avatar: { skin: "#c98a5e", hair: "#2b2118", hairStyle: 2, shirt: "#e84d5b", shirtStyle: 0, pants: "#3aa86b", face: 1, hat: 1, hatColor: "#4a90d9" },
         dialogue: [
-          "Psst. You lookin' for Sloppy? Keep going east, past the purple house.",
-          "Careful of the gap back there — if you fall, you just pop right back. No biggie!",
+          "Psst. You're after Sloppy, huh? Keep goin' east, way past the purple house.",
+          "And that gap back there? Don't even worry. You fall in, you just pop right back out. It's fine.",
         ],
       },
       {
@@ -140,13 +140,13 @@
         radius: 70,
         indicator: (s) => (s.questStep(ID) === 1 ? "!" : null),
         talk: function (api) {
-          if (api.step() >= 2 || api.questDone()) return ["Heehee! Thanks for finding me. Tell Gramps I'm having fun out here!"];
+          if (api.step() >= 2 || api.questDone()) return ["Heehee, you found me! Tell Gramps I'm having the best time out here, okay?"];
           if (api.step() === 1) return [
             { text: "You spot Lil' Sloppy poking at a beetle in the ferns.", by: "me", face: 2 },
-            { text: "Oh! Hi! Did Gramps send you? I was just exploring!", face: 1 },
-            { text: "Race ya back! ...okay, you go ahead. Tell him you found me!", do: (a) => a.advance(2) },
+            { text: "Oh! Hiii! Did Gramps send you? I was just lookin' at stuff!", face: 1 },
+            { text: "Race ya home! ...okay okay, you go first. Tell him you found me!", do: (a) => a.advance(2) },
           ];
-          return ["A little slob hums to themselves, far from town. Maybe someone's looking for them?"];
+          return ["A little slop hums to themselves, way out past town. Bet somebody's worried sick."];
         },
       },
     ],
@@ -159,7 +159,7 @@
       id: "home_welcome",
       name: "Welcome to Sloptropica",
       steps: [
-        "Talk to Mayor Slobworth",
+        "Talk to Mayor Slopworth",
         "Find Lil' Sloppy out east",
         "Return to the Mayor",
       ],

@@ -52,7 +52,7 @@
     if (!this.unlocked(island)) {
       const need = island.requires.map(r => (SLOP.Islands.get(r) || {}).name || r).join(", ");
       SLOP.Audio.play("error");
-      this._toast = { msg: "Locked! First earn: " + need, t: 2.4 };
+      this._toast = { msg: "Locked. Earn this first: " + need, t: 2.4 };
       return;
     }
     SLOP.Audio.play("portal");
@@ -97,7 +97,7 @@
     if (this.hover) {
       const isl = this.hover;
       const locked = !this.unlocked(isl);
-      const lines = [isl.name, locked ? "🔒 Locked" : (SLOP.State.hasMedallion(isl.id) ? "★ Completed" : (SLOP.State.hasVisited(isl.id) ? "In progress" : "Not visited"))];
+      const lines = [isl.name, locked ? "🔒 Locked" : (SLOP.State.hasMedallion(isl.id) ? "★ Done" : (SLOP.State.hasVisited(isl.id) ? "Still working on it" : "Never been"))];
       const bx = M.clamp(Input.pointer.x + 14, 0, W - 200), by = M.clamp(Input.pointer.y - 10, 60, H - 80);
       ctx.fillStyle = C.rgba("#2b2118", 0.92); D.roundRect(ctx, bx, by, 200, 56, 10); ctx.fill();
       D.text(ctx, lines[0], bx + 12, by + 22, { size: 16, fill: "#fff7e6" });
@@ -112,7 +112,7 @@
     UI.drawIcon(ctx, "medallion", W / 2 - 66, H - 33, 22);
     D.text(ctx, SLOP.State.medallionCount() + " / " + this.islands.length + " medallions", W / 2 - 48, H - 33, { size: 15, baseline: "middle", fill: "#fff7e6" });
 
-    D.text(ctx, "Click an island to sail there", W / 2, 66, { size: 14, align: "center", fill: C.rgba("#1b4a6b", 0.9) });
+    D.text(ctx, "Pick an island and the blimp flies you over", W / 2, 66, { size: 14, align: "center", fill: C.rgba("#1b4a6b", 0.9) });
 
     if (this._toast) {
       this._toast.t -= 1 / 60;

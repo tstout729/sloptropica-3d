@@ -46,6 +46,9 @@
 
   Input.init = function (canvas) {
     Input._canvas = canvas;
+    // start the cursor at center so idle eyes look forward before the first move
+    Input.pointer.x = canvas.width / 2;
+    Input.pointer.y = canvas.height / 2;
 
     window.addEventListener("keydown", (e) => {
       const actions = codeToActions[e.code];

@@ -71,21 +71,21 @@
     ctx.fillStyle = D.linearGradient(ctx, 0, -40, 0, 40, [[0, "#bdf08a"], [1, "#7ec850"]]);
     ctx.fillText("SLOPTROPICA", 0, 0);
     ctx.restore();
-    D.text(ctx, "a sloppy single-player adventure", W / 2, 210 + bob, { size: 18, align: "center", baseline: "middle", fill: "#2c4a18", weight: 600 });
+    D.text(ctx, "one player, several islands, lots of slop", W / 2, 210 + bob, { size: 18, align: "center", baseline: "middle", fill: "#2c4a18", weight: 600 });
 
     // buttons
     const bw = 280, bx = W / 2 - bw / 2;
     let by = 280;
     if (this.confirm) {
       D.panel(ctx, W / 2 - 220, by - 10, 440, 150, { r: 18 });
-      D.text(ctx, "Start a new slob?", W / 2, by + 30, { size: 22, align: "center", fill: "#2b2118" });
-      D.text(ctx, "This erases your current save.", W / 2, by + 58, { size: 15, align: "center", fill: "#9a6a4a" });
+      D.text(ctx, "Start a fresh slop?", W / 2, by + 30, { size: 22, align: "center", fill: "#2b2118" });
+      D.text(ctx, "Heads up: this wipes your current save.", W / 2, by + 58, { size: 15, align: "center", fill: "#9a6a4a" });
       UI.button(ctx, { x: W / 2 - 150, y: by + 78, w: 140, h: 46 }, { label: "Erase & Go", color: "#e84d5b", textColor: "#fff", onClick: () => this.startNew() });
       UI.button(ctx, { x: W / 2 + 10, y: by + 78, w: 140, h: 46 }, { label: "Cancel", onClick: () => { this.confirm = false; } });
     } else {
       if (this.hasSave) {
         UI.button(ctx, { x: bx, y: by, w: bw, h: 52 }, { label: "Continue", color: "#7ec850", size: 22, onClick: () => this.continueGame() }); by += 64;
-        UI.button(ctx, { x: bx, y: by, w: bw, h: 48 }, { label: "New Slob", color: "#ffce4a", onClick: () => { this.confirm = true; } }); by += 60;
+        UI.button(ctx, { x: bx, y: by, w: bw, h: 48 }, { label: "New Slop", color: "#ffce4a", onClick: () => { this.confirm = true; } }); by += 60;
       } else {
         UI.button(ctx, { x: bx, y: by, w: bw, h: 56 }, { label: "Play", color: "#7ec850", size: 24, onClick: () => this.startNew() }); by += 70;
       }
@@ -93,7 +93,7 @@
       UI.button(ctx, { x: W / 2 - 24, y: by, w: 48, h: 44 }, { icon: SLOP.State.isMuted() ? "muted" : "sound", iconColor: "#2b2118", onClick: () => SLOP.State.setMuted(!SLOP.State.isMuted()) });
     }
 
-    D.text(ctx, "v" + SLOP.VERSION + " · made from scratch · arrow keys + E", W / 2, H - 12, { size: 12, align: "center", baseline: "bottom", fill: C.rgba("#2c4a18", 0.7) });
+    D.text(ctx, "v" + SLOP.VERSION + " · arrow keys to move, E to talk", W / 2, H - 12, { size: 12, align: "center", baseline: "bottom", fill: C.rgba("#2c4a18", 0.7) });
   };
 
   TitleScene.prototype.startNew = function () { this.game.setScene(new SLOP.CreatorScene()); };

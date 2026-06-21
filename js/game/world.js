@@ -180,7 +180,7 @@
     this._celebrate = 5;
     SLOP.Audio.playMusic("win");
     SLOP.Audio.play("medallion");
-    this.toast("Island Medallion earned!", "#ffce4a");
+    this.toast("Medallion in the bag!", "#ffce4a");
     const self = this;
     setTimeout0(() => { if (self.game.scene === self) SLOP.Audio.playMusic(self.island.music || "home"); }, 5200);
     if (this.island.onAward) try { this.island.onAward(this); } catch (e) { console.error(e); }
@@ -293,7 +293,7 @@
       SLOP.Audio.play("blip");
     } else if (target.kind === "exit") {
       const ex = target.exit;
-      if (ex.requires && !ex.requires(SLOP.State)) { this.toast(ex.lockedMsg || "It's locked.", "#e84d5b"); SLOP.Audio.play("error"); return; }
+      if (ex.requires && !ex.requires(SLOP.State)) { this.toast(ex.lockedMsg || "Locked tight. Not yet.", "#e84d5b"); SLOP.Audio.play("error"); return; }
       SLOP.Audio.play("portal");
       if (ex.to === "map") this.exitToMap(); else this.travelTo(ex.to, ex.spawn || "default");
     }
@@ -492,7 +492,7 @@
     const cy = 150;
     SLOP.Sprites.medallion(ctx, this.W / 2, cy, 46, this.island.medalColor || "#ffce4a");
     D.text(ctx, "MEDALLION EARNED!", this.W / 2, cy + 76, { size: 30, align: "center", baseline: "middle", fill: "#ffce4a", outline: "#2b2118", outlineW: 6 });
-    D.text(ctx, this.island.name + " complete", this.W / 2, cy + 108, { size: 16, align: "center", baseline: "middle", fill: "#fff7e6", outline: "#2b2118", outlineW: 3 });
+    D.text(ctx, "You cleaned up " + this.island.name, this.W / 2, cy + 108, { size: 16, align: "center", baseline: "middle", fill: "#fff7e6", outline: "#2b2118", outlineW: 3 });
     ctx.restore();
   };
 

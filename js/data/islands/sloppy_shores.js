@@ -128,32 +128,32 @@
       {
         id: "tide_shell_a", x: 1466, y: 250,
         name: "Tide Shell", icon: "shell", color: "#a6e3ff",
-        desc: "A shell that hums with the pull of the moon. Faintly damp. Aggressively magical.",
+        desc: "A shell that hums when the moon's out. Still damp. Definitely magic.",
       },
       // the Lost Flip-Flop world pickup (needed for the fetch)
       {
         id: "flip_flop", x: 2360, y: 290,
         name: "Lost Flip-Flop", icon: "leaf", color: "#e84d5b",
-        desc: "A single rubber flip-flop. Its twin is out there somewhere, living its best life.",
+        desc: "One lonely rubber flip-flop. Its twin is out there somewhere, having a great time without it.",
       },
       // funny extras
       {
         id: "soggy_map", x: 1180,
         name: "Soggy Map", icon: "map", color: "#cdb98a",
-        desc: "A treasure map, now mostly a wet rectangle. The X has dissolved into vibes.",
+        desc: "A treasure map, now mostly a wet rectangle. The X washed off ages ago.",
       },
       {
         id: "coconut", x: 990, y: 340,
         name: "Coconut", icon: "gem", color: "#8a5a2a",
-        desc: "A whole coconut. Surprisingly heavy. Refuses to open without a struggle.",
+        desc: "A whole coconut. Heavier than it looks, and it will not open for anything.",
       },
     ],
 
     catalog: {
       // Tide Shell B — handed over by Coral after winning Crab Catch
-      tide_shell_b: { name: "Tide Shell", icon: "shell", color: "#a6e3ff", desc: "Coral fished this one out of the slop tide. Smells like victory and seaweed." },
+      tide_shell_b: { name: "Tide Shell", icon: "shell", color: "#a6e3ff", desc: "Coral pulled this one out of the bait bucket. Smells faintly of seaweed and crab." },
       // Tide Shell C — handed over by the tourist after the flip-flop fetch
-      tide_shell_c: { name: "Tide Shell", icon: "shell", color: "#a6e3ff", desc: "A reward for selfless flip-flop retrieval. Glows a soft, grateful blue." },
+      tide_shell_c: { name: "Tide Shell", icon: "shell", color: "#a6e3ff", desc: "Sunny's thank-you for the flip-flop rescue. Glows a soft blue." },
     },
 
     npcs: [
@@ -166,31 +166,31 @@
         talk: function (api) {
           if (api.questDone()) {
             return [
-              { text: "She's shinin' bright again, " + api.playerName + "! The whole coast thanks ye.", face: 1 },
-              "Sail safe. And if the tide turns sour, ye know where I keep the shells.",
+              { text: "She's burnin' bright again, " + api.playerName + ". The whole coast owes ye one.", face: 1 },
+              "Sail safe, ye hear? An' if the tide goes foul, ye know where I keep me shells.",
             ];
           }
           const s = api.step();
           if (s === 0) return [
-            { text: "Arrr — careful, the boardwalk's floodin' an' my lighthouse went dark.", face: 3 },
-            "Name's Captain Brine. That lamp up top runs on three magic TIDE SHELLS.",
-            "Lost all three in last night's slop-storm. Without 'em, ships'll run aground on the slop reef!",
-            { text: "Bring me THREE Tide Shells an' I'll relight her. Can ye do it, slob?", face: 0, do: (a) => a.advance(1) },
-            "One's washed up out west on the high palm rocks. Coral the crab vendor's got another. Ask around for the third!",
+            { text: "Arrr, mind yer step. Boardwalk's floodin' an' me lighthouse has gone black.", face: 3 },
+            "Brine's the name. That lamp up top runs on three magic TIDE SHELLS, see.",
+            "Slop-storm took the lot of 'em last night. No light, an' the ships pile up on the reef.",
+            { text: "Fetch me THREE Tide Shells an' I'll fire her up again. Ye game, slop?", face: 0, do: (a) => a.advance(1) },
+            "One washed up west on the high palm rocks. Coral the crab's got a second. Third one's anybody's guess, so ask about.",
           ];
           // s === 1: collecting
           const got = (api.has("tide_shell_a") ? 1 : 0) + (api.has("tide_shell_b") ? 1 : 0) + (api.has("tide_shell_c") ? 1 : 0);
           if (got >= 3) return [
             {
-              text: "Three shells! Three glorious, damp, glowin' shells! Hand 'em over!", face: 2,
+              text: "Three shells! Damp an' glowin', just as I left 'em. Hand 'em over, lad!", face: 2,
               do: (a) => { a.take("tide_shell_a"); a.take("tide_shell_b"); a.take("tide_shell_c"); a.advance(2); }
             },
-            "Watch this...",
-            { text: "*CLUNK* — and there's LIGHT! The Tide Turner shines once more!", face: 1, do: (a) => { a.award(); } },
+            "Now watch this.",
+            { text: "*CLUNK*... an' there she is! The Tide Turner burns again!", face: 1, do: (a) => { a.award(); } },
           ];
           return [
-            { text: "Ye've got " + got + " of 3 shells. Keep at it!", face: 3 },
-            "Reminder: one's on the palm rocks west, one from Coral's crab game, an' one if ye help that poor flip-flop-less tourist.",
+            { text: got + " shells of three. Keep haulin', ye're close.", face: 3 },
+            "West palm rocks for one. Coral's crab game for another. An' that tourist with the one sandal'll cough up the last if ye help her.",
           ];
         },
       },
@@ -204,37 +204,37 @@
         talk: function (api) {
           if (api.has("tide_shell_b")) {
             return [
-              { text: "Pinch pinch! Already gave ya my shell, champ. Tell Brine I said hi.", face: 1 },
-              "Want a free game anyway? ...no? Suit yourself. Crab life is busy.",
+              { text: "Pinch pinch! Already handed ya the shell, hotshot. Tell Brine he owes me.", face: 1 },
+              "Free rematch? No? Fine. I got bait to sell anyway.",
             ];
           }
           if (api.step() < 1) {
             return [
-              { text: "Welcome to BAIT & SLOP! I'm Coral. I am, in fact, a crab.", face: 1 },
-              "Come back when Captain Brine gives you a proper reason to need my goods.",
+              { text: "Welcome to BAIT & SLOP! Coral's the name. Yeah, I'm a crab. We runnin' a business or starin'?", face: 1 },
+              "Come back when ol' Brine actually gives ya a reason to need my stuff.",
             ];
           }
           // quest active, no shell yet -> offer minigame
           return [
-            { text: "A Tide Shell, eh? Sure, I got one snagged in my bait bucket.", face: 1 },
-            "But a crab's gotta have FUN. Beat my CRAB CATCH and it's yours!",
-            "Catch the fallin' fish 'n' grub. DODGE the green slop blobs — they're gross AND rude.",
+            { text: "Tide Shell? Yeah, one's been rattlin' around my bait bucket for weeks.", face: 1 },
+            "Tell ya what. Beat my CRAB CATCH an' the shell's yours, free of charge.",
+            "Snag the fallin' fish an' grub. Stay off the green slop blobs, they bite back.",
             {
               choices: [
                 {
-                  label: "Let's play Crab Catch!",
+                  label: "Deal. Let's play.",
                   end: true,
                   do: (a) => a.startMinigame("catch", {
                     title: "Crab Catch", target: 8, time: 30, lives: 3,
                     onWin: (b) => {
                       b.give("tide_shell_b");
-                      b.toast("Coral hands you a Tide Shell!", "#4a90d9");
+                      b.toast("Coral slides you a Tide Shell!", "#4a90d9");
                       b.sfx("success");
                     },
-                    onLose: (b) => b.toast("Coral: 'Skittered too slow! Try again.'", "#e84d5b"),
+                    onLose: (b) => b.toast("Coral: 'Too slow, hotshot. Go again.'", "#e84d5b"),
                   }),
                 },
-                { label: "Maybe later, crab.", end: true, do: (a) => a.toast("Coral: 'I'll be here. Pinching.'", "#caa05a") },
+                { label: "Maybe later, crab.", end: true, do: (a) => a.toast("Coral: 'I'll be right here. Pinchin'.'", "#caa05a") },
               ],
             },
           ];
@@ -250,29 +250,29 @@
         talk: function (api) {
           if (api.has("tide_shell_c")) {
             return [
-              { text: "Two flip-flops! I am once again a complete person. Thank you!", face: 1 },
-              "Now I can finally walk to the snack shack without hopping. Bliss.",
+              { text: "Both flip-flops! Oh, thank you, I feel whole again!", face: 1 },
+              "I can finally walk to the snack shack instead of hopping the whole way. You have no idea.",
             ];
           }
           if (api.step() < 1) {
             return [
-              { text: "Ohhh my sandals... a wave took one of my flip-flops!", face: 3 },
-              "I'd help you with shell stuff but I am emotionally devastated about footwear.",
+              { text: "Ohhh no, my sandal... a wave just swiped one of my flip-flops!", face: 3 },
+              "I'd love to help with shell stuff, but I genuinely cannot think about anything but my missing footwear right now.",
             ];
           }
           if (api.has("flip_flop")) {
             return [
               {
-                text: "Is that... MY FLIP-FLOP?! You absolute hero!", face: 2,
+                text: "Wait... is that MY flip-flop?! You wonderful person!", face: 2,
                 do: (a) => { a.take("flip_flop"); a.give("tide_shell_c"); a.toast("Sunny gives you a Tide Shell!", "#4a90d9"); a.sfx("success"); }
               },
-              "Here — I found this glowy shell wedged under my beach towel. You clearly deserve it more than my towel does.",
+              "Here, take this glowy shell. It was stuck under my beach towel and honestly you've earned it.",
             ];
           }
           return [
-            { text: "A wave stole one of my flip-flops! I think it floated EAST, toward the lighthouse.", face: 3 },
-            "Find my Lost Flip-Flop an' bring it back, and I'll give you a weird shell I found. Deal?",
-            "It's red. It's rubber. It's deeply important to me.",
+            { text: "A wave stole one of my flip-flops! I think it drifted east, toward the lighthouse.", face: 3 },
+            "Bring back my Lost Flip-Flop and I'll give you this weird shell I found. Please?",
+            "It's red, it's rubber, and it means the world to me.",
           ];
         },
       },
@@ -286,20 +286,20 @@
         talk: function (api) {
           if (api.questDone()) {
             return [
-              { text: "Lighthouse is lit, dude. The vibes have, like, fully returned.", face: 5 },
-              "Catch you on the next swell, my slobby friend.",
+              { text: "Lighthouse is glowin' again, dude. The whole beach feels, like, way calmer now.", face: 5 },
+              "Catch you on the next swell, sloppy friend.",
             ];
           }
           if (api.step() < 1) {
             return [
-              { text: "Whoa. New face. Welcome to the Shores, dude. It's, like, mostly sand.", face: 5 },
-              "Talk to the salty captain by the lighthouse if you want, like, a quest or whatever.",
+              { text: "Whoa, new face. Welcome to the Shores. It's, like, ninety percent sand, dude.", face: 5 },
+              "There's a salty old captain down by the lighthouse. He'll hook you up with a quest or somethin'.",
             ];
           }
           return [
-            { text: "Three shells, huh? Heavy. But not, like, emotionally.", face: 5 },
-            "Pro tip: the west shell's chillin' up high on the palm rocks. Jump the steppers, don't fear the tide pools — you just bob back up, no biggie.",
-            "Coral runs a sick catch game. And that sad tourist? Total flip-flop situation.",
+            { text: "Three shells, huh. That's a lot. Like, physically, not emotionally.", face: 5 },
+            "The west one's chillin' up on the palm rocks. Hop the steppers, dude, and don't sweat the tide pools, you just bob right back up.",
+            "Coral's got a sick catch game goin'. And that bummed-out tourist? Yeah, she's got a whole flip-flop thing.",
           ];
         },
       },
@@ -310,9 +310,9 @@
         avatar: { skin: "#e8b888", hair: "#8a5a2a", hairStyle: 2, shirt: "#7ec850", shirtStyle: 0, pants: "#4a90d9", face: 1, hat: 4, hatColor: "#ff7fb0" },
         radius: 64,
         dialogue: [
-          { text: "I'm building the BIGGEST sandcastle. It has a moat. The moat is also sand.", face: 1 },
-          "Did you know crabs can't say sorry? Coral pinched my castle an' just walked away. SIDEWAYS.",
-          "If you find a shell, don't put it on my castle. That's MY shell spot. I just haven't found a shell yet.",
+          { text: "I'm makin' the biggest sandcastle EVER. It has a moat. The moat is also sand.", face: 1 },
+          "Coral pinched a hole in my castle and then walked away SIDEWAYS. Crabs never say sorry.",
+          "If you find a shell, don't put it on my castle. That spot is for MY shell. I don't have one yet but I will.",
         ],
       },
 
@@ -322,9 +322,9 @@
         avatar: { skin: "#d8a878", hair: "#cccccc", hairStyle: 8, shirt: "#fff7e6", shirtStyle: 1, pants: "#8a8f99", face: 2, hat: 1, hatColor: "#7ec850" },
         radius: 70,
         dialogue: [
-          { text: "Shhh. Don't move. There's a seagull behind you. There's ALWAYS a seagull behind you.", face: 2 },
-          "I've named 47 of them. That one's Kevin. He owes me a fry.",
-          { text: "If a gull steals your shell, it's not theft. It's a TOLL. Respect the gull.", face: 1 },
+          { text: "Shh. Don't turn around. There's a gull behind you. There is always a gull behind you.", face: 2 },
+          "I've named forty-seven of 'em so far. That one's Kevin. He still owes me a fry.",
+          { text: "When a gull takes your shell, that's not stealing. That's a toll. You pay the gull.", face: 1 },
         ],
       },
     ],

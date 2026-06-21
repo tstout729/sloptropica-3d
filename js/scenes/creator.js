@@ -60,7 +60,7 @@
     ctx.fillRect(0, 0, W, H);
     for (let i = 0; i < 30; i++) { const x = (i * 137 + this.t * 10) % W, y = (i * 89) % H; ctx.fillStyle = C.rgba("#fff", 0.15); D.star(ctx, x, y, 4, 3, 1); ctx.fill(); }
 
-    D.text(ctx, this.edit ? "Change Your Look" : "Create Your Slob", W / 2, 50, { size: 34, align: "center", baseline: "middle", fill: "#fff7e6", outline: "#3a2a5a", outlineW: 6 });
+    D.text(ctx, this.edit ? "Change Your Look" : "Create Your Slop", W / 2, 50, { size: 34, align: "center", baseline: "middle", fill: "#fff7e6", outline: "#3a2a5a", outlineW: 6 });
 
     // ---- preview panel (left) ----
     const pp = { x: 40, y: 90, w: 320, h: 380 };
@@ -73,7 +73,7 @@
     ctx.fillStyle = "#fff"; D.roundRect(ctx, nf.x, nf.y, nf.w, nf.h, 10); ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = "#7c5cbf"; ctx.stroke();
     const shown = this.name + (this.cursorOn ? "|" : "");
-    D.text(ctx, shown || "type a name…", nf.x + 14, nf.y + nf.h / 2, { size: 18, baseline: "middle", fill: this.name ? "#2b2118" : "#b0a0c0" });
+    D.text(ctx, shown || "name your slop", nf.x + 14, nf.y + nf.h / 2, { size: 18, baseline: "middle", fill: this.name ? "#2b2118" : "#b0a0c0" });
 
     // ---- options panel (right) ----
     const ox = 400, oy = 100, ow = W - ox - 40;
@@ -95,7 +95,7 @@
 
     // back
     UI.button(ctx, { x: 40, y: H - 50, w: 120, h: 38 }, { label: "◂ Back", color: "#fff7e6", onClick: () => this.leave() });
-    D.text(ctx, this.edit ? "Tweak your slob, then Save" : "Type a name, then press Start", W - 40, H - 30, { size: 14, align: "right", fill: C.rgba("#fff", 0.85) });
+    D.text(ctx, this.edit ? "Tweak your slop, then save" : "Give it a name, then hit Start", W - 40, H - 30, { size: 14, align: "right", fill: C.rgba("#fff", 0.85) });
   };
 
   CreatorScene.prototype.row = function (ctx, x, y, w, label, onPrev, onNext, val) {

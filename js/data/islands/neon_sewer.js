@@ -1,7 +1,7 @@
 /* ============================================================
    Sloptropica — island: NEON SEWER
    A dark underground sewer that glows neon. Pipes, dripping goo,
-   slob-rats, and an overloading power grid. Quest: "Power Down".
+   slop-rats, and an overloading power grid. Quest: "Power Down".
    ============================================================ */
 (function (SLOP) {
   "use strict";
@@ -10,7 +10,7 @@
   SLOP.defineIsland({
     id: ID,
     name: "Neon Sewer",
-    subtitle: "Mind the goo. Mind the rats. Mind the voltage.",
+    subtitle: "Watch your step. The goo bites back.",
     medalColor: "#7c5cbf",
     music: "sewer",
     width: 2800,
@@ -134,23 +134,23 @@
       // 3 Glow Batteries up on pipe-platforms (gate so they appear once the quest starts)
       {
         id: "battery_a", x: 1040, y: 326, icon: "battery", color: "#7ec850",
-        name: "Glow Battery", desc: "Warm, faintly buzzing, smells of lime and ozone. One of three.",
+        name: "Glow Battery", desc: "Warm and faintly buzzing. Smells like lime soda left near a fire. One of three.",
         available: (s) => s.questStep(ID) >= 1,
       },
       {
         id: "battery_b", x: 1940, y: 251, icon: "battery", color: "#7ec850",
-        name: "Glow Battery", desc: "Still warm. The label says 'DO NOT LICK'. You consider it. Two of three.",
+        name: "Glow Battery", desc: "Still warm. The label says 'DO NOT LICK'. You think about it for a second. Two of three.",
         available: (s) => s.questStep(ID) >= 1,
       },
       {
         id: "battery_c", x: 2460, y: 316, icon: "battery", color: "#7ec850",
-        name: "Glow Battery", desc: "Hums a low, ominous power chord. The last of three.",
+        name: "Glow Battery", desc: "Hums one long low note that you feel in your teeth. The last of three.",
         available: (s) => s.questStep(ID) >= 1,
       },
       // funny floater
       {
         id: "mystery_sandwich", x: 1260, y: 250, icon: "food", color: "#e0a85a",
-        name: "Mystery Sandwich", desc: "Found floating in the goo. Suspiciously toasted. Glows a little. You keep it.",
+        name: "Mystery Sandwich", desc: "Was floating in the goo. Somehow toasted, and glowing a bit. You keep it anyway.",
       },
     ],
 
@@ -173,42 +173,42 @@
         },
         talk: function (api) {
           if (api.questDone()) return [
-            { text: "Grid's stable, lights are humming sweet. You're a certified slob-electrician now!", face: 1 },
-            "Take the blimp up top whenever you wanna surface. Mind the goo on the way out.",
+            { text: "Grid reads stable. Lights are steady. Nice work.", face: 1 },
+            "Blimp's up top when you want to leave. Try not to track goo into it.",
           ];
           const s = api.step();
           if (s === 0) return [
-            { text: "Oh thank the watts, a volunteer! I'm Pip. I keep the sewer's neon grid alive.", face: 1 },
-            "Problem is, the whole grid's OVERLOADING. Lights flickering, breakers tripping, slob-rats everywhere.",
-            "Three Glow Batteries popped out of their slots and rolled off onto the pipe-ledges east of here.",
-            { text: "Hop the pipes over the goo pits and grab all THREE. Fall in and you'll just pop back — no harm, just shame.", face: 0, do: (a) => a.advance(1) },
-            "Go on, watt are you waiting for? Ha. Get it. Watt.",
+            { text: "A volunteer. Good. I'm Pip. I keep the lights down here from going out.", face: 1 },
+            "Right now they keep going out. Grid's overloaded. Breakers trip, rats move in, it gets worse.",
+            "Three Glow Batteries shook loose and rolled east, onto the pipe ledges.",
+            { text: "Hop the pipes over the goo pits and grab all three. Fall in and the goo just spits you back at the start. No injury. Some embarrassment.", face: 0, do: (a) => a.advance(1) },
+            "That's the whole pitch. Off you go.",
           ];
           if (s === 1) {
             const got = (api.has("battery_a") ? 1 : 0) + (api.has("battery_b") ? 1 : 0) + (api.has("battery_c") ? 1 : 0);
             if (got >= 3) return [
-              { text: "All three batteries! You're shockingly good at this.", face: 1 },
-              "Next: the junction east is CRAWLING with slob-rats chewing the wires. Talk to Bolt — he runs Rat Patrol.",
-              { text: "Clear the junction, then I'll get you to the breaker.", do: (a) => a.advance(2) },
+              { text: "All three. Good. Batteries are back in their slots.", face: 1 },
+              "Now the junction east is full of rats chewing the wires. Bolt's down there running Rat Patrol. Go see him.",
+              { text: "Clear the junction and I'll point you at the breaker.", do: (a) => a.advance(2) },
             ];
             return [
-              { text: "Need all THREE Glow Batteries — they glow green, can't miss 'em.", face: 0 },
-              "You've got " + got + " so far. Keep hopping the pipe-ledges east. Watch the goo.",
+              { text: "I need all three Glow Batteries. They glow green. Hard to miss.", face: 0 },
+              "You've got " + got + " so far. Keep heading east along the pipe ledges. Mind the goo.",
             ];
           }
           if (s === 2) return [
-            { text: "Rats first! Bolt's at the junction east. Bonk the green ones, leave the yellow scaredy-rats alone.", face: 0 },
+            { text: "Rats first. Bolt's at the junction east. Bonk the green ones. The yellow ones are just scared, leave them.", face: 0 },
           ];
           if (s === 3) return [
-            { text: "Junction's clear, batteries are in — last thing: FLIP THE MAIN BREAKER.", face: 1 },
-            "Take this Grid Keycard. The breaker panel's at the far east end, past the last goo pit.",
-            { text: "Swipe the card at the panel and yank that big handle. Then come back and tell me!", do: (a) => { a.give("keycard"); a.toast("Got Grid Keycard!", "#7c5cbf"); } },
+            { text: "Junction's clear and the batteries are in. One thing left. Flip the main breaker.", face: 1 },
+            "Take this Grid Keycard. The panel's at the far east end, past the last goo pit.",
+            { text: "Swipe the card, pull the big handle, then come back and tell me it worked.", do: (a) => { a.give("keycard"); a.toast("Got Grid Keycard!", "#7c5cbf"); } },
           ];
           // s === 4: report back -> award
           return [
-            { text: "You flipped it?! The grid just... settled. Listen to that hum. Beautiful.", face: 1 },
-            "No more flicker, no more rats, no more goo geysers. You saved the whole sector, slob.",
-            { text: "Here — the Neon Sewer Medallion. You've earned every glowing volt of it.", do: (a) => { a.award(); } },
+            { text: "You did it. The grid just dropped right back to normal. Listen to that. Quiet.", face: 1 },
+            "Lights are steady, the rats cleared out, the goo stopped erupting. You fixed the whole sector.",
+            { text: "Here. The Neon Sewer Medallion. You earned it.", do: (a) => { a.award(); } },
           ];
         },
       },
@@ -218,10 +218,10 @@
         id: "splotch", name: "Splotch", x: 640, facing: -1, scale: 1.0,
         avatar: { skin: "#86c232", hair: "#5e7a2e", hairStyle: 4, shirt: "#7c5cbf", shirtStyle: 4, pants: "#3a4a6b", face: 2, hat: 0 },
         dialogue: [
-          { text: "Oh! A dry one! You've got, like, corners. I love your corners.", face: 2 },
-          "I live in the goo. It's cozy. Warm. Occasionally electric. Builds character.",
-          "If you fall in a pit, don't panic — the goo just sneezes you back to the start. Rude, but harmless.",
-          { text: "Word of advice: the batteries glow green. So do I. Please don't pick me up.", face: 1 },
+          { text: "Oh! A dry one! You have corners. I think your corners are really nice.", face: 2 },
+          "I live in the goo. It's warm and it hums a little. You get used to the zaps.",
+          "If you fall in a pit, don't be scared. The goo kind of sneezes you back to the start. It doesn't hurt.",
+          { text: "Tiny thing though. The batteries glow green. I also glow green. Please don't pick me up.", face: 1 },
         ],
       },
 
@@ -230,10 +230,10 @@
         id: "tag", name: "Tag", x: 1080, facing: 1, scale: 1.05,
         avatar: { skin: "#eab38a", hair: "#7c5cbf", hairStyle: 7, shirt: "#e84d5b", shirtStyle: 0, pants: "#2b2118", face: 5, hat: 0 },
         dialogue: [
-          { text: "Yo. Don't mind me, just turning this grey pipe-wall into a NEON MASTERPIECE.", face: 5 },
-          "I only paint with the glow stuff. Sustainable art. Also it's the only paint down here.",
-          "You collecting batteries? Bold. They taste like a 9-volt and regret. I'd know.",
-          { text: "Tip: jump the HIGH purple pipe before each green one. Trust the corners, dry one.", face: 1 },
+          { text: "Yo. Don't step on the drop cloth. I'm turning this dead grey wall into something worth looking at.", face: 5 },
+          "Only thing I paint with is the glow goo. Not a choice, really. It's the only paint down here.",
+          "Grabbing batteries, huh. Word of warning, don't lick one. They taste like a 9-volt. I learned that the hard way.",
+          { text: "Real tip though: hit the high purple pipe before each green one. You'll make it.", face: 1 },
         ],
       },
 
@@ -242,10 +242,10 @@
         id: "marge", name: "Tourist Marge", x: 1290, facing: -1, scale: 1.0,
         avatar: { skin: "#f8d2a8", hair: "#d9a441", hairStyle: 6, shirt: "#4a90d9", shirtStyle: 1, pants: "#b5503a", face: 3, hat: 4, hatColor: "#ffce4a" },
         dialogue: [
-          { text: "The map said 'Neon Sewer — A Glowing Experience'. It did NOT mention the SMELL.", face: 3 },
-          "I dropped my sandwich in the goo an hour ago. If you find a glowing sandwich... it's mine. Probably.",
-          { text: "Actually, keep it. I've made peace with the sandwich. I just want to go home.", face: 3 },
-          "Which way is UP? Everything down here is up. Or down. I've lost the concept entirely.",
+          { text: "The brochure called this 'Neon Sewer, A Glowing Experience'. The brochure left out the smell.", face: 3 },
+          "I dropped my lunch in the goo an hour ago. If you find a glowing sandwich, it might be mine. I don't want it back.",
+          { text: "Actually you know what, keep the sandwich. I just want to go home now. Please.", face: 3 },
+          "Which way is up? I genuinely can't tell anymore. Everything down here looks like a wet wire.",
         ],
       },
 
@@ -259,20 +259,20 @@
         },
         talk: function (api) {
           if (api.questDone() || api.step() > 2) return [
-            { text: "Junction's quiet now. A guard can finally enjoy a nice cup of drip-water in peace.", face: 1 },
+            { text: "Junction's quiet. First time in weeks I've gotten to sit down. Thanks for that.", face: 1 },
           ];
           if (api.step() < 2) return [
-            { text: "Junction's off-limits till Pip clears it. Go fetch those batteries first, kid.", face: 4 },
+            { text: "Junction's closed till Pip says otherwise. Go sort out his batteries first, kid.", face: 4 },
           ];
           // step === 2: launch whack
           return [
-            { text: "You're the rat-wrangler? Good. They're chewing my wires into spaghetti.", face: 4 },
-            "Rules of RAT PATROL: bonk the GREEN slob-rats. Leave the YELLOW ones — they're just scared, not chewers.",
-            { text: "Bonk 12 in 25 seconds and the junction's yours. Ready?", face: 0 },
+            { text: "You're the one Pip sent for the rats? Good. They've turned my wiring into chewed spaghetti.", face: 4 },
+            "Here's Rat Patrol. Bonk the green ones. Leave the yellow ones alone, those are just frightened, they don't chew.",
+            { text: "Get 12 in 25 seconds and the junction's yours. Set?", face: 0 },
             {
               choices: [
                 {
-                  label: "Let's bonk some rats!",
+                  label: "Hand me the bonker.",
                   end: true,
                   do: (a) => a.startMinigame("whack", {
                     title: "Rat Patrol",
@@ -280,13 +280,13 @@
                     time: 25,
                     onWin: (b) => {
                       b.advance(3);
-                      b.toast("Junction cleared! Talk to Pip.", "#86c232");
+                      b.toast("Junction cleared. Go see Pip.", "#86c232");
                       b.sfx("success");
                     },
-                    onLose: (b) => b.toast("The rats regroup. Try again!", "#e84d5b"),
+                    onLose: (b) => b.toast("They got away. Go again.", "#e84d5b"),
                   }),
                 },
-                { label: "Give me a sec.", end: true },
+                { label: "Give me a minute.", end: true },
               ],
             },
           ];
@@ -298,10 +298,10 @@
         id: "griz", name: "Hermit Griz", x: 2360, facing: 1, scale: 1.08,
         avatar: { skin: "#c98a5e", hair: "#cfd6df", hairStyle: 6, shirt: "#5a4a26", shirtStyle: 3, pants: "#3a3f4a", face: 4, hat: 0 },
         dialogue: [
-          { text: "Psst. You think the grid 'overloaded' by ACCIDENT? Wake up, dry one.", face: 4 },
-          "The rats. The goo. The flickering. It's all CONNECTED. By wires. Which is, admittedly, how grids work.",
-          { text: "They don't want you flipping that breaker. 'They' being... the dark. And the rats. Mostly the rats.", face: 4 },
-          { text: "Flip it anyway. Spite is a renewable energy source.", face: 1 },
+          { text: "Psst. You really think the grid blew by accident? Come on. Use your head, dry one.", face: 4 },
+          "The rats, the goo, the flickering, it's all one big plan. Don't ask me whose. I'm still working that part out.",
+          { text: "They don't want that breaker flipped. Who's 'they', you ask. The dark. The rats. Possibly my landlord.", face: 4 },
+          { text: "Flip it anyway. Best thing you can do to spite the lot of them.", face: 1 },
         ],
       },
 
@@ -315,21 +315,21 @@
         },
         talk: function (api) {
           if (api.questDone() || api.step() > 3) return [
-            "The breaker hums steadily. A little sticker on it reads: 'GREAT JOB :)'.",
+            "The breaker hums along, steady now. Someone stuck a little 'GREAT JOB :)' sticker on the front.",
           ];
           if (api.step() < 3) return [
-            "A massive sealed breaker panel. The card-reader blinks red. It's not ready for you yet.",
+            "A big sealed breaker panel. The card reader's blinking red. Not ready for you yet.",
           ];
           // step 3
           if (!api.has("keycard")) return [
-            "The reader blinks red and beeps smugly. You need the Grid Keycard from Pip.",
+            "The reader blinks red and beeps at you. You'll need the Grid Keycard from Pip.",
           ];
           return [
-            { text: "You swipe the Grid Keycard. The reader blinks GREEN. The big handle unlocks with a clunk.", by: "me", face: 2 },
-            { text: "You grab the handle and HEAVE...", by: "me" },
+            { text: "You swipe the Grid Keycard. The reader goes green and the big handle unlocks with a clunk.", by: "me", face: 2 },
+            { text: "You take the handle and pull...", by: "me" },
             {
-              text: "KA-CHUNK. The whole sewer surges, then settles into a warm, steady neon glow. Go tell Pip!",
-              do: (a) => { a.take("keycard"); a.advance(4); a.scene.flash(0.4, "#7c5cbf"); a.toast("Breaker flipped! Report to Pip.", "#86c232"); a.sfx("success"); },
+              text: "KA-CHUNK. The whole sewer surges, then settles into a warm, steady glow. Go tell Pip.",
+              do: (a) => { a.take("keycard"); a.advance(4); a.scene.flash(0.4, "#7c5cbf"); a.toast("Breaker's down. Report to Pip.", "#86c232"); a.sfx("success"); },
             },
           ];
         },

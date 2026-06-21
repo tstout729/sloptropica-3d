@@ -446,8 +446,8 @@
     if (scene._invSel == null) scene._invSel = 0;
 
     if (items.length === 0) {
-      D.text(ctx, "Your backpack is empty.", x + w / 2, y + 150, { size: 20, align: "center", fill: "#9a8a6c" });
-      D.text(ctx, "Explore the islands and talk to slobs to collect stuff!", x + w / 2, y + 180, { size: 15, align: "center", fill: "#bcae90" });
+      D.text(ctx, "Nothing in here yet.", x + w / 2, y + 150, { size: 20, align: "center", fill: "#9a8a6c" });
+      D.text(ctx, "Wander around and chat with the slops. Stuff piles up fast.", x + w / 2, y + 180, { size: 15, align: "center", fill: "#bcae90" });
     }
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
@@ -466,7 +466,7 @@
       UI.drawIcon(ctx, sel.icon, x + 56, dy + 32, 40, sel.color);
       D.text(ctx, sel.name, x + 90, dy + 22, { size: 18, fill: "#2b2118" });
       ctx.font = '500 14px "Trebuchet MS", system-ui, sans-serif';
-      const lines = SLOP.util.wrapText(ctx, sel.desc || "A mysterious item.", w - 180);
+      const lines = SLOP.util.wrapText(ctx, sel.desc || "No idea what this does.", w - 180);
       D.text(ctx, lines[0] || "", x + 90, dy + 44, { size: 14, weight: 500, fill: "#6a5a42" });
     }
   };
@@ -482,7 +482,7 @@
     let yy = y + 64;
     if (island && island.quest) {
       const q = island.quest;
-      D.text(ctx, island.name + " — " + q.name, x + 36, yy, { size: 20, fill: "#2b2118" });
+      D.text(ctx, island.name + ": " + q.name, x + 36, yy, { size: 20, fill: "#2b2118" });
       yy += 14;
       const step = S.questStep(island.id);
       const done = S.questDone(island.id);
@@ -500,9 +500,9 @@
         if (current) { ctx.fillStyle = "#e84d5b"; D.circle(ctx, x + 30, yy - 5, 4); ctx.fill(); }
       }
       yy += 36;
-      if (done) D.text(ctx, "★ Island complete! Medallion earned.", x + 40, yy, { size: 16, fill: "#4f8a2e" });
+      if (done) D.text(ctx, "★ Island done. Medallion is yours.", x + 40, yy, { size: 16, fill: "#4f8a2e" });
     } else {
-      D.text(ctx, "No active quest here.", x + 36, yy + 20, { size: 18, fill: "#9a8a6c" });
+      D.text(ctx, "Nothing to do on this island right now.", x + 36, yy + 20, { size: 18, fill: "#9a8a6c" });
     }
 
     // medallions earned

@@ -110,7 +110,7 @@
   /* ============================ NPC ============================ */
   function NPC(cfg) {
     this.id = cfg.id;
-    this.name = cfg.name || "Slob";
+    this.name = cfg.name || "Slop";
     this.x = cfg.x;
     this.y = cfg.y; // baseline (feet); may be set by scene
     this.avatar = SLOP.Avatar.normalize(cfg.avatar || SLOP.Avatar.randomize(SLOP.makeRNG((cfg.id || "x").length * 97 + Math.floor(cfg.x))));

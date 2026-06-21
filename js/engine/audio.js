@@ -44,7 +44,15 @@
   Audio.resume = function () {
     const ctx = ensureCtx();
     if (ctx && ctx.state === "suspended") ctx.resume();
+    const wasStarted = Audio._started;
     Audio._started = true;
+    // A scene may have requested a track before audio was unlocked (playMusic()
+    // bails early with no gesture). Now that we're unlocked, actually start it.
+    if (!wasStarted && Audio._track && !Audio._musicTimer) {
+      const t = Audio._track;
+      Audio._track = null;          // clear so playMusic's same-track guard doesn't skip it
+      Audio.playMusic(t);
+    }
   };
 
   function noteFreq(semitoneFromA4) {

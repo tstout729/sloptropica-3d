@@ -73,6 +73,15 @@ const url = "file://" + path.join(ROOT, "index.html");
   });
   await shot("09-minigame");
 
+  // eye-tracking proof: move the real mouse to opposite corners and shoot
+  await page.evaluate(() => { const sc = window.SLOP.Game.scene; if (sc.dialogue) sc.dialogue = null; if (sc.minigame) sc.minigame = null; });
+  await page.mouse.move(120, 120);
+  await page.waitForTimeout(300);
+  await shot("10-eyes-look-topleft");
+  await page.mouse.move(880, 520);
+  await page.waitForTimeout(300);
+  await shot("11-eyes-look-botright");
+
   console.log("\n--- page console (errors only) ---");
   logs.filter(l => /error|ERROR|PAGEERROR/.test(l)).slice(0, 20).forEach(l => console.log(l));
   console.log("done. shots in tools/shots/");

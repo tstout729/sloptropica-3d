@@ -11,7 +11,7 @@
   function freshState() {
     return {
       version: 1,
-      name: "Slob",
+      name: "Slop",
       avatar: SLOP.Avatar.defaultModel(),
       inventory: [],          // [{id,name,icon,desc,island}]
       flags: {},              // arbitrary string->value
@@ -50,7 +50,7 @@
         if (!d.flags || typeof d.flags !== "object") d.flags = {};
         if (!d.quests || typeof d.quests !== "object") d.quests = {};
         if (typeof d.coins !== "number" || !isFinite(d.coins)) d.coins = 0;
-        if (typeof d.name !== "string" || !d.name) d.name = "Slob";
+        if (typeof d.name !== "string" || !d.name) d.name = "Slop";
         d.avatar = SLOP.Avatar.normalize(d.avatar);
         d.settings = Object.assign({ muted: false }, (s.settings && typeof s.settings === "object") ? s.settings : {});
         this.data = d;

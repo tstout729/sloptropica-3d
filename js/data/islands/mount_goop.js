@@ -1,7 +1,7 @@
 /* ============================================================
    Sloptropica — island: MOUNT GOOP
    "The Great Goopcano" — climb a pudding volcano, collect 3
-   Cooling Crystals, calm the vent, save the slobs.
+   Cooling Crystals, calm the vent, save the slops.
    ============================================================ */
 (function (SLOP) {
   "use strict";
@@ -12,16 +12,16 @@
   function crystalCollected(a) {
     if (a.has("crystal_1") && a.has("crystal_2") && a.has("crystal_3")) {
       a.advance(2);
-      a.toast("All 3 Cooling Crystals! Return to Prof. Goopstein.", "#aee3ff");
+      a.toast("That's all 3 crystals. Get back to Prof. Goopstein.", "#aee3ff");
     } else {
-      a.toast("Crystal collected — keep looking for the others!", "#aee3ff");
+      a.toast("Crystal grabbed. Two more out there somewhere.", "#aee3ff");
     }
   }
 
   SLOP.defineIsland({
     id: ID,
     name: "Mount Goop",
-    subtitle: "The pudding volcano that won't quit",
+    subtitle: "A volcano. Made of pudding. Yes, really.",
     medalColor: "#86c232",
     music: "goop",
     width: 2800,
@@ -115,7 +115,7 @@
       {
         id: "crystal_1", x: 1955, y: 360, name: "Cooling Crystal",
         icon: "gem", color: "#aee3ff",
-        desc: "Cold as a refrigerated slug. One of three needed to chill the goopcano.",
+        desc: "Cold as a refrigerated slug. One of the three the Prof needs to chill the goopcano.",
         available: (s) => s.questStep(ID) >= 1,
         onCollect: crystalCollected,
       },
@@ -123,7 +123,7 @@
       {
         id: "crystal_2", x: 1948, y: 208, name: "Cooling Crystal",
         icon: "gem", color: "#aee3ff",
-        desc: "Hums an icy tune. Definitely two of three. Math is hard up a volcano.",
+        desc: "Hums an icy little tune. That's two. One left, probably. Counting is hard up here.",
         available: (s) => s.questStep(ID) >= 1,
         onCollect: crystalCollected,
       },
@@ -131,7 +131,7 @@
       {
         id: "crystal_3", x: 2285, y: 110, name: "Cooling Crystal",
         icon: "gem", color: "#aee3ff",
-        desc: "The frostiest of the trio. Hold all three and the vent will listen.",
+        desc: "The coldest one yet. Hold all three and the vent will finally listen.",
         available: (s) => s.questStep(ID) >= 1,
         onCollect: crystalCollected,
       },
@@ -139,12 +139,12 @@
       {
         id: "petri_marsh", x: 720, name: "Petrified Marshmallow",
         icon: "mushroom", color: "#f0e0c0",
-        desc: "Toasted by an eruption in 1847. Still technically a snack.",
+        desc: "Toasted hard by the eruption of 1847. Still technically a snack.",
       },
     ],
 
     catalog: {
-      goop_jar: { name: "Goop Jar", icon: "potion", color: "#86c232", desc: "A jar of premium artisanal goop. The farmer insists it's a delicacy." },
+      goop_jar: { name: "Goop Jar", icon: "potion", color: "#86c232", desc: "A jar of goop. The farmer swears it's a delicacy. The farmer eats a lot of goop." },
     },
 
     npcs: [
@@ -156,43 +156,43 @@
         indicator: (s) => s.questDone(ID) ? null : (s.questStep(ID) === 2 ? "?" : "!"),
         talk: function (api) {
           if (api.questDone()) return [
-            { text: "Eruption averted! You, my friend, are officially un-goopable.", face: 1 },
-            "Take the blimp whenever the next volcano starts gurgling.",
+            { text: "No eruption! No lava-pudding! Hahaha! I could kiss a beaker right now!", face: 1 },
+            "Catch the blimp anytime. Some volcano somewhere is always gurgling.",
           ];
           let s = api.step();
           // safety net: if the player holds all 3 crystals but the step lagged, advance now
           if (s < 2 && api.has("crystal_1") && api.has("crystal_2") && api.has("crystal_3")) { api.advance(2); s = 2; }
           if (s === 0) return [
-            { text: "Quick, quick! I'm Professor Goopstein, volcanologist and pudding enthusiast.", face: 0 },
-            "That, up there, is the Goopcano. It's about to BLOW. Chocolate, butterscotch, the works.",
-            { text: "We can cool it — but I need THREE Cooling Crystals from up the slopes. Will you climb?", face: 0 },
-            { text: "Excellent! They're on the ledges and mushroom caps. Mind the goop pits!", face: 1, do: (a) => a.advance(1) },
-            "Hop the platforms east. If you fall in goop you just pop back down here. Off you go!",
+            { text: "Quick, quick, no time! Goopstein. Professor. Volcanoes are my whole thing.", face: 0 },
+            "See the Goopcano up there? It is about to blow. Chocolate, butterscotch, all of it.",
+            { text: "I can cool it down. I need THREE Cooling Crystals off the slopes first. Can you climb?", face: 0 },
+            { text: "Yes! Good! They sit on the ledges and mushroom caps. Whatever you do, avoid the goop pits!", face: 1, do: (a) => a.advance(1) },
+            "Head east, hop the platforms. Fall in the goop and you just pop back down here. Go go go!",
           ];
           if (s === 1) return [
-            { text: "Three crystals, climber! Two are on the climb, one's near the summit.", face: 0 },
-            "The blue glowy gems. Cold to the touch. You'll know them when you see them.",
+            { text: "Three of them! Two on the way up, one near the summit. Keep climbing!", face: 0 },
+            "Blue, glowy, freezing to the touch. Trust me, you cannot miss them.",
           ];
           if (s === 3) return [
-            { text: "You sealed the vent?! The gurgling stopped! You glorious slob!", face: 1 },
-            "Mount Goop owes you its lava-free existence. Here — your Island Medallion!",
-            { text: "Calmest goopcano in the chain, thanks to you. Bravo!", do: (a) => { a.award(); } },
+            { text: "You sealed it?! The gurgling stopped! You magnificent slop, you did it!", face: 1 },
+            "The whole mountain owes you. Take this. Your Island Medallion. You earned it.",
+            { text: "Quietest goopcano in the chain now. All you. Bravo!", do: (a) => { a.award(); } },
           ];
           // s === 2: has the crystals, run the vent code minigame
           return [
-            { text: "All three crystals — magnificent! Now to the VENT CODE.", face: 1 },
-            "Watch the goopcano's burp pattern, then repeat it to seal the vent. Five blasts.",
+            { text: "All three! You wonderful slop! Right, now for the VENT CODE.", face: 1 },
+            "Watch how the goopcano burps, then burp it back at the vent. Five blasts. Don't blink.",
             {
               choices: [
                 {
                   label: "Run the Vent Code", end: true,
                   do: (a) => a.startMinigame("memory", {
                     title: "Vent Code", length: 5, lives: 3,
-                    onWin: (b) => { b.advance(3); b.toast("The goopcano settles with a satisfied gurgle...", "#86c232"); },
-                    onLose: (b) => b.toast("WRONG! The goopcano burps angrily. Try again.", "#e84d5b"),
+                    onWin: (b) => { b.advance(3); b.toast("The goopcano lets out one last happy gurgle...", "#86c232"); },
+                    onLose: (b) => b.toast("Wrong! The goopcano burps at you, offended. Try again.", "#e84d5b"),
                   }),
                 },
-                { label: "Give me a sec.", end: true },
+                { label: "Give me a minute.", end: true },
               ],
             },
           ];
@@ -204,18 +204,18 @@
         id: "farmer_glop", name: "Farmer Glop", x: 620, facing: -1,
         avatar: { skin: "#c8a070", hair: "#7a4a2a", hairStyle: 3, shirt: "#caa472", shirtStyle: 1, pants: "#5a8a2a", face: 4, hat: 4, hatColor: "#caa472" },
         talk: function (api) {
-          if (api.has("goop_jar")) return ["Enjoy that jar! Best on toast, or just straight from the jar like a maniac."];
+          if (api.has("goop_jar")) return ["Enjoy that jar. Real good on toast. Real good straight from the jar too, no judgment."];
           return [
-            { text: "Mornin'! Just out here harvestin' the finest free-range goop on the mountain.", face: 4 },
-            "Folks say a volcano of pudding is dangerous. I say it's a renewable resource!",
+            { text: "Mornin' to ya. Just out here harvestin' the finest free-range goop on the whole mountain.", face: 4 },
+            "Everyone hollers that a pudding volcano's dangerous. I call it a renewable resource.",
             {
               choices: [
                 {
                   label: "Can I have a goop sample?",
                   do: (a) => { if (a.give("goop_jar")) a.toast("Got Goop Jar!", "#86c232"); },
-                  then: ["There ya go — one Goop Jar. Don't drink it all at once. Or do. I'm a farmer, not a cop."],
+                  then: ["Here ya go. One Goop Jar. Don't drink it all at once. Or do. I'm a farmer, not a cop."],
                 },
-                { label: "Renewable, huh?", then: ["Goopcano blows, I collect goop, goopcano blows again. Circle of slop!"] },
+                { label: "Renewable, huh?", then: ["She blows, I scoop, she blows again. Round and round goes the slop."] },
               ],
             },
           ];
@@ -228,12 +228,12 @@
         avatar: { skin: "#d8b088", hair: "#c83a8a", hairStyle: 5, shirt: "#e84d5b", shirtStyle: 2, pants: "#3a4a6b", face: 1, hat: 1, hatColor: "#ffce4a" },
         talk: function (api) {
           return [
-            { text: "Mushrooms! Get yer mushrooms! Stomp-proof, eruption-tested, mostly edible!", face: 1 },
-            "The big caps up the slope? Sturdy enough to stand on. Use 'em to climb, hero.",
+            { text: "Mushrooms! Get yer mushrooms here! Stomp-proof, eruption-tested, mostly edible!", face: 1 },
+            "Them big caps up the slope hold a body's weight just fine. Stand on 'em, climb on up.",
             {
               choices: [
-                { label: "Mostly edible?", then: ["The 'mostly' is doing a lot of heavy lifting, yes. Buyer beware."] },
-                { label: "Thanks for the tip!", then: ["Climb safe! And if you spot a Petrified Marshmallow, that's NOT mine. Probably."] },
+                { label: "Mostly edible?", then: ["Aye, the 'mostly' is pullin' a real heavy load there. Eat at yer own risk."] },
+                { label: "Thanks for the tip!", then: ["Climb safe. And if ya find a Petrified Marshmallow, that ain't mine. Probably ain't."] },
               ],
             },
           ];
@@ -246,11 +246,11 @@
         avatar: { skin: "#f0c098", hair: "#3a3a3a", hairStyle: 9, shirt: "#4a90d9", shirtStyle: 0, pants: "#7c5cbf", face: 2, hat: 0 },
         indicator: (s) => s.questDone(ID) ? null : "!",
         talk: function (api) {
-          if (api.step() >= 2) return ["You got the crystals?! GO GO GO! Calm that goopcano before it ruins my shoes!"];
+          if (api.step() >= 2) return ["You have the crystals?! GO! GO! Calm it down before it gets on my good shoes!"];
           return [
-            { text: "AAAH! The goopcano! It gurgled! Did you hear it gurgle?! IT GURGLED!", face: 2 },
-            "I cannot stress enough how much pudding is about to happen to all of us.",
-            { text: "Please tell me the Professor has a plan. Please. PLEASE.", face: 2 },
+            { text: "AAAH! It gurgled! Did you hear that?! Tell me you heard that! IT GURGLED!", face: 2 },
+            "There is so much pudding about to happen to us. So much pudding. I can't.",
+            { text: "Please say the Professor has a plan. Please. Oh please oh please.", face: 2 },
           ];
         },
       },
@@ -261,12 +261,12 @@
         avatar: { skin: "#caa070", hair: "#ffce4a", hairStyle: 6, shirt: "#ffce4a", shirtStyle: 4, pants: "#e84d5b", face: 1, hat: 0 },
         talk: function (api) {
           return [
-            { text: "Bro. BRO. You ever surfed a lava flow made of warm pudding? It's, like, transcendent.", face: 1 },
-            "Eruption's the best wave of the year. I'm NOT leaving. This is my Everest, dude.",
+            { text: "Bro. Brooo. You ever surfed warm pudding lava? Changes you, man. Changes your whole soul.", face: 1 },
+            "Eruption day's the best wave all year. No way I'm bailing. This is my wave, dude.",
             {
               choices: [
-                { label: "That's incredibly unsafe.", then: ["Unsafe is just spicy safe, my dude. Hang loose. Stay gooey."] },
-                { label: "Any climbing advice?", then: ["Short hops, bro. The ledges zig-zag. Don't overcommit the gnar. You got this."] },
+                { label: "That's incredibly unsafe.", then: ["Unsafe's just safe with some spice on it, bro. Hang loose. Stay gooey."] },
+                { label: "Any climbing advice?", then: ["Little hops, dude. Ledges go all zig-zaggy. Don't send it too hard. You got this."] },
               ],
             },
           ];
@@ -278,11 +278,11 @@
         id: "blobby", name: "Blobby", x: 2090, facing: -1, scale: 0.95,
         avatar: { skin: "#86c232", hair: "#000000", hairStyle: 0, shirt: "#5a8a2a", shirtStyle: 0, pants: "#5a8a2a", face: 2, hat: 0 },
         talk: function (api) {
-          if (api.step() >= 2) return ["(The blob jiggles approvingly. It seems to like the crystals you're holding.)"];
+          if (api.step() >= 2) return ["(The blob jiggles at the crystals. Happy jiggle. Definitely a happy jiggle.)"];
           return [
-            { text: "(A small green blob blinks up at you, deeply surprised to exist.)", by: "me", face: 2 },
-            { text: "...glorp? GLORP! (It is, you realize, just thrilled you stopped to say hi.)", face: 2 },
-            "(One crystal is on the ledge above. The blob points a wobbly pseudopod upward.)",
+            { text: "(A little green blob blinks up at you, looking faintly amazed to be alive.)", by: "me", face: 2 },
+            { text: "...glorp? GLORP! (You get the sense it's just glad you stopped to say hi.)", face: 2 },
+            "(There's a crystal on the ledge above. The blob points up with a wobbly little arm.)",
           ];
         },
       },

@@ -17,6 +17,25 @@
 
   function clampIdx(v, n) { return ((v % n) + n) % n; }
 
+  // Offset (in local avatar units) that points a pupil at the mouse cursor.
+  // Reads the live canvas transform so it works in any scene, zoom, or facing
+  // (m.a carries the facing sign). Returns ZERO when unavailable (headless tests).
+  const ZERO = { x: 0, y: 0 };
+  function pupilLook(ctx, lx, ly, maxOff) {
+    const P = SLOP.Input && SLOP.Input.pointer;
+    if (!P || typeof ctx.getTransform !== "function") return ZERO;
+    let m; try { m = ctx.getTransform(); } catch (e) { return ZERO; }
+    if (!m || typeof m.a !== "number" || !m.a || !m.d) return ZERO;
+    const ex = m.a * lx + m.c * ly + m.e;     // eye position in canvas pixels
+    const ey = m.b * lx + m.d * ly + m.f;
+    const ldx = (P.x - ex) / m.a;             // direction back in local space
+    const ldy = (P.y - ey) / m.d;
+    const len = Math.hypot(ldx, ldy);
+    if (len < 0.001) return ZERO;
+    const off = Math.min(maxOff, len * 0.12);
+    return { x: (ldx / len) * off, y: (ldy / len) * off };
+  }
+
   const Avatar = {
     HAIR_STYLES, FACE_STYLES, SHIRT_STYLES, HAT_STYLES,
 
@@ -286,12 +305,21 @@
       ctx.beginPath(); ctx.moveTo(-eyeX - 2, eyeY); ctx.lineTo(-eyeX + 2, eyeY);
       ctx.moveTo(eyeX - 2, eyeY); ctx.lineTo(eyeX + 2, eyeY); ctx.stroke();
     } else {
-      // eyes by expression
+      // eyes by expression — pupils track the cursor
       const eR = exp === 2 ? 3 : 2.2; // surprised bigger
-      ctx.beginPath(); ctx.arc(-eyeX, eyeY, eR, 0, Math.PI * 2); ctx.arc(eyeX, eyeY, eR, 0, Math.PI * 2); ctx.fill();
-      // highlight
+      const maxOff = eR * 0.95;
+      const lL = pupilLook(ctx, -eyeX, eyeY, maxOff);
+      const lR = pupilLook(ctx, eyeX, eyeY, maxOff);
+      ctx.beginPath();
+      ctx.arc(-eyeX + lL.x, eyeY + lL.y, eR, 0, Math.PI * 2);
+      ctx.arc(eyeX + lR.x, eyeY + lR.y, eR, 0, Math.PI * 2);
+      ctx.fill();
+      // highlight (tracks with the pupil)
       ctx.fillStyle = "#fff";
-      ctx.beginPath(); ctx.arc(-eyeX + 0.8, eyeY - 0.8, 0.8, 0, Math.PI * 2); ctx.arc(eyeX + 0.8, eyeY - 0.8, 0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-eyeX + lL.x + 0.8, eyeY + lL.y - 0.8, 0.8, 0, Math.PI * 2);
+      ctx.arc(eyeX + lR.x + 0.8, eyeY + lR.y - 0.8, 0.8, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = "#2b2118";
     }
 
