@@ -1,32 +1,8 @@
-# 🟢 Sloptropica
+# Sloptropica
 
-**A single-player, island-hopping adventure game — built entirely from scratch.**
-
-Sloptropica is a loving, sloppy homage to *Poptropica*: make your own little slob,
-hop between islands on your blimp, chat with weird NPCs, collect questionable
-treasures, solve quests, play minigames, and earn an Island Medallion for each
-world you save.
-
-No engine. No frameworks. No asset downloads. Everything — the characters, the
-scenery, the sound effects, the music — is **generated procedurally** with vanilla
-JavaScript, the HTML5 Canvas, and the Web Audio API. It runs by double-clicking a
-file, and it deploys to GitHub Pages with zero build step.
+Sloptropica is a fully vibe-coded thing inspired by poptropica. 
 
 ---
-
-## ▶️ Play
-
-**Option A — just open it:** double-click `index.html`. That's it.
-
-**Option B — local server** (recommended, avoids any browser file:// quirks):
-
-```bash
-# from the sloptropica/ folder
-python3 -m http.server 8000
-# then open http://localhost:8000
-```
-
-or `npm run serve`.
 
 ### Controls
 
