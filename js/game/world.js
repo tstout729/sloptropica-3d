@@ -216,15 +216,36 @@
     SLOP.Audio.playMusic("win");
     SLOP.Audio.play("medallion");
     this.toast("Medallion in the bag!", "#ffce4a");
-    const self = this;
-    setTimeout0(() => { if (self.game.scene === self) SLOP.Audio.playMusic(self.island.music || "home"); }, 5200);
     if (this.island.onAward) try { this.island.onAward(this); } catch (e) { console.error(e); }
+
+    // ---- 100% completion: every island medallion collected ----
+    const total = SLOP.Islands.list().length;
+    if (SLOP.State.medallionCount() >= total && !SLOP.State.getFlag("beat_game")) {
+      SLOP.State.setFlag("beat_game", true);
+      SLOP.State.addItem({ id: "champion_crown", name: "Champion Crown", icon: "crown", color: "#ffce4a", island: this.island.id, desc: "For collecting every Island Medallion. You are, officially, the slop." });
+      this._victoryPending = 2.6; // let the medallion moment land, then roll the finale
+    } else {
+      const self = this;
+      setTimeout0(() => { if (self.game.scene === self) SLOP.Audio.playMusic(self.island.music || "home"); }, 5200);
+    }
   };
 
   /* ---------------- main update ---------------- */
   WorldScene.prototype.update = function (dt, game) {
     // process deferred transition first
     if (this._next) { const n = this._next; this._next = null; n(); return; }
+
+    // 100% finale: hold on the medallion celebration, then roll the victory scene
+    if (this._victoryPending != null) {
+      this.t += dt;
+      this._victoryPending -= dt;
+      if (this._celebrate > 0) this._celebrate -= dt;
+      if (Math.random() < 0.6) this.particles.spawn({ x: this.camera.x + Math.random() * this.W, y: this.camera.y - 10, vx: (Math.random() - 0.5) * 60, vy: 60 + Math.random() * 80, g: 120, life: 2.4, size: 4 + Math.random() * 3, color: ["#e84d5b", "#4a90d9", "#7ec850", "#ffce4a", "#7c5cbf"][(Math.random() * 5) | 0], shape: Math.random() < 0.5 ? "square" : "star", spin: (Math.random() - 0.5) * 16, shrink: false });
+      this.particles.update(dt);
+      this.toasts = this.toasts.filter(t => t.update(dt));
+      if (this._victoryPending <= 0) { this._victoryPending = null; this.game.setScene(new SLOP.VictoryScene()); }
+      return;
+    }
 
     this.t += dt;
     if (this._intro > 0) this._intro -= dt;

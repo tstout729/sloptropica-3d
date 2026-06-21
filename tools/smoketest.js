@@ -120,7 +120,7 @@ const FILES = [
   "js/game/entities.js", "js/engine/minigames.js", "js/game/world.js",
   "js/data/islands/home.js", "js/data/islands/sloppy_shores.js", "js/data/islands/mount_goop.js",
   "js/data/islands/neon_sewer.js", "js/data/islands/slop_gauntlet.js", "js/data/islands/registry.js",
-  "js/scenes/title.js", "js/scenes/creator.js", "js/scenes/map.js", "js/main.js",
+  "js/scenes/title.js", "js/scenes/creator.js", "js/scenes/map.js", "js/scenes/victory.js", "js/main.js",
 ];
 
 for (const f of FILES) {
@@ -262,6 +262,21 @@ for (const isl of SLOP.Islands.list()) {
     frames(4);
     console.log("island OK:", isl.id, "(npcs:", Game.scene.npcs.length, "items:", Game.scene.items.length, ")");
   } catch (e) { errors.push("ISLAND " + isl.id + ": " + (e.stack || e)); }
+}
+
+// ----- 100% victory finale -----
+{
+  SLOP.State.newGame("Champ", SLOP.Avatar.defaultModel());
+  const all = SLOP.Islands.list();
+  for (let i = 0; i < all.length - 1; i++) SLOP.State.awardMedallion(all[i].id);
+  Game.setScene(new SLOP.WorldScene(all[all.length - 1].id, "default"));
+  frames(2);
+  Game.scene.awardMedallion();                 // completes the set -> finale pending
+  let guard = 0;
+  while (Game.scene && sceneName() === "WorldScene" && guard++ < 400) frame();
+  console.log("final medallion -> scene:", sceneName(), "| beat_game:", SLOP.State.getFlag("beat_game"), "| crown:", SLOP.State.hasItem("champion_crown"));
+  frames(30);                                   // run the victory scene update/draw
+  if (sceneName() !== "VictoryScene") errors.push("victory finale did not trigger at 100% medallions");
 }
 
 // ----- save/load roundtrip -----

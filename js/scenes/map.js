@@ -118,6 +118,20 @@
       if (this._toast.t > 0) { ctx.fillStyle = C.rgba("#e84d5b", 0.95); const tw = ctx.measureText(this._toast.msg).width; D.roundRect(ctx, W / 2 - 160, 86, 320, 34, 10); ctx.fill(); D.text(ctx, this._toast.msg, W / 2, 103, { size: 14, align: "center", baseline: "middle", fill: "#fff" }); }
       else this._toast = null;
     }
+
+    // Champion: gold border + ribbon once every medallion is collected
+    if (SLOP.State.getFlag("beat_game")) {
+      ctx.save();
+      ctx.lineWidth = 8; ctx.strokeStyle = C.rgba("#ffce4a", 0.9 + Math.sin(this.t * 3) * 0.1);
+      D.roundRect(ctx, 6, 6, W - 12, H - 12, 10); ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#b8860b"; D.roundRect(ctx, 6, 6, W - 12, H - 12, 10); ctx.stroke();
+      ctx.restore();
+      ctx.font = '800 14px "Trebuchet MS", system-ui, sans-serif';
+      const lbl = "★ CHAMPION", lw = ctx.measureText(lbl).width + 24;
+      ctx.fillStyle = "#ffce4a"; D.roundRect(ctx, 16, 12, lw, 26, 10); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#b8860b"; ctx.stroke();
+      D.text(ctx, lbl, 16 + lw / 2, 25, { size: 14, align: "center", baseline: "middle", fill: "#7a4a00" });
+    }
   };
 
   MapScene.prototype.drawNode = function (ctx, isl) {

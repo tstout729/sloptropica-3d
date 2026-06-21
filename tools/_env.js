@@ -99,7 +99,7 @@ function load() {
     "js/game/entities.js", "js/engine/minigames.js", "js/game/world.js",
     "js/data/islands/home.js", "js/data/islands/sloppy_shores.js", "js/data/islands/mount_goop.js",
     "js/data/islands/neon_sewer.js", "js/data/islands/slop_gauntlet.js", "js/data/islands/registry.js",
-    "js/scenes/title.js", "js/scenes/creator.js", "js/scenes/map.js", "js/main.js",
+    "js/scenes/title.js", "js/scenes/creator.js", "js/scenes/map.js", "js/scenes/victory.js", "js/main.js",
   ];
   for (const f of FILES) {
     const code = fs.readFileSync(path.join(ROOT, f), "utf8");

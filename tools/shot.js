@@ -100,6 +100,21 @@ const url = "file://" + path.join(ROOT, "index.html");
   await page.waitForTimeout(300);
   await shot("11-eyes-look-botright");
 
+  // ---- 100% champion state: victory finale + title badge + map gold border ----
+  await page.evaluate(() => {
+    const S = window.SLOP;
+    S.State.newGame("Champ", S.Avatar.randomize(S.rand));
+    S.Islands.list().forEach(i => S.State.awardMedallion(i.id));
+    S.State.setFlag("beat_game", true);
+    S.Game.setScene(new S.VictoryScene());
+  });
+  await page.waitForTimeout(900);
+  await shot("16-victory");
+  await page.evaluate(() => window.SLOP.Game.setScene(new window.SLOP.TitleScene()));
+  await shot("17-title-champion");
+  await page.evaluate(() => window.SLOP.Game.setScene(new window.SLOP.MapScene()));
+  await shot("18-map-champion");
+
   console.log("\n--- page console (errors only) ---");
   logs.filter(l => /error|ERROR|PAGEERROR/.test(l)).slice(0, 20).forEach(l => console.log(l));
   console.log("done. shots in tools/shots/");

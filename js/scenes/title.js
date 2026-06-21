@@ -73,6 +73,16 @@
     ctx.restore();
     D.text(ctx, "one player, several islands, lots of slop", W / 2, 210 + bob, { size: 18, align: "center", baseline: "middle", fill: "#2c4a18", weight: 600 });
 
+    // Champion badge once every medallion is collected
+    if (this.hasSave && SLOP.State.getFlag("beat_game")) {
+      ctx.font = '800 16px "Trebuchet MS", system-ui, sans-serif';
+      const label = "★ CHAMPION ★", bw0 = ctx.measureText(label).width + 30;
+      const yy = 240 + bob;
+      ctx.fillStyle = "#ffce4a"; D.roundRect(ctx, W / 2 - bw0 / 2, yy - 15, bw0, 30, 12); ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = "#b8860b"; ctx.stroke();
+      D.text(ctx, label, W / 2, yy, { size: 16, align: "center", baseline: "middle", fill: "#7a4a00" });
+    }
+
     // buttons
     const bw = 280, bx = W / 2 - bw / 2;
     let by = 280;
