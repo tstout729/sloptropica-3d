@@ -1,0 +1,980 @@
+[
+ {
+  "who": "(narration)",
+  "n": 810,
+  "chars": 74874,
+  "islands": "colossus,comet,cove,crown,frost,hollow,hub,moss,tangle,volt,core"
+ },
+ {
+  "who": "me",
+  "n": 904,
+  "chars": 36876,
+  "islands": "colossus,comet,cove,crown,frost,hollow,hub,moss,tangle,volt,core"
+ },
+ {
+  "who": "Old Wick",
+  "n": 101,
+  "chars": 9486,
+  "islands": "moss"
+ },
+ {
+  "who": "Professor Thistlecog",
+  "n": 82,
+  "chars": 7373,
+  "islands": "frost"
+ },
+ {
+  "who": "Captain Wren",
+  "n": 88,
+  "chars": 6290,
+  "islands": "crown,hub"
+ },
+ {
+  "who": "Gloomble",
+  "n": 78,
+  "chars": 6109,
+  "islands": "moss"
+ },
+ {
+  "who": "Old Pim",
+  "n": 81,
+  "chars": 5570,
+  "islands": "crown,hub"
+ },
+ {
+  "who": "Flurry",
+  "n": 83,
+  "chars": 5513,
+  "islands": "frost"
+ },
+ {
+  "who": "Conductor Bellweather",
+  "n": 59,
+  "chars": 5218,
+  "islands": "comet"
+ },
+ {
+  "who": "Ottilie",
+  "n": 57,
+  "chars": 5203,
+  "islands": "tangle"
+ },
+ {
+  "who": "Mister Tock",
+  "n": 83,
+  "chars": 5153,
+  "islands": "comet,cove,crown,tangle"
+ },
+ {
+  "who": "Mortimer Muckle",
+  "n": 62,
+  "chars": 4135,
+  "islands": "cove"
+ },
+ {
+  "who": "Ivy Hollowmoor",
+  "n": 56,
+  "chars": 4131,
+  "islands": "hollow"
+ },
+ {
+  "who": "Brine",
+  "n": 78,
+  "chars": 4108,
+  "islands": "colossus,comet,crown,hollow,hub,moss"
+ },
+ {
+  "who": "Fizz",
+  "n": 44,
+  "chars": 3975,
+  "islands": "volt"
+ },
+ {
+  "who": "Tansy Glimmer",
+  "n": 45,
+  "chars": 3724,
+  "islands": "moss"
+ },
+ {
+  "who": "Nell Starling",
+  "n": 45,
+  "chars": 3582,
+  "islands": "cove"
+ },
+ {
+  "who": "Tavia Lark",
+  "n": 44,
+  "chars": 3531,
+  "islands": "colossus"
+ },
+ {
+  "who": "Engineer Mags",
+  "n": 42,
+  "chars": 3507,
+  "islands": "comet"
+ },
+ {
+  "who": "Lady Elspeth",
+  "n": 41,
+  "chars": 3417,
+  "islands": "hollow"
+ },
+ {
+  "who": "Bramble",
+  "n": 70,
+  "chars": 3374,
+  "islands": "colossus,comet,crown,hollow,hub,moss"
+ },
+ {
+  "who": "Headmaster Gallant",
+  "n": 44,
+  "chars": 3239,
+  "islands": "volt"
+ },
+ {
+  "who": "Harbormaster Quayle",
+  "n": 38,
+  "chars": 3229,
+  "islands": "cove"
+ },
+ {
+  "who": "Captain Vex",
+  "n": 41,
+  "chars": 3144,
+  "islands": "crown"
+ },
+ {
+  "who": "Dash Dazzleby",
+  "n": 44,
+  "chars": 3087,
+  "islands": "hollow"
+ },
+ {
+  "who": "Fennick Quill",
+  "n": 40,
+  "chars": 2875,
+  "islands": "crown,hub"
+ },
+ {
+  "who": "Buffo Brassbuckle",
+  "n": 31,
+  "chars": 2866,
+  "islands": "crown,moss"
+ },
+ {
+  "who": "Hettie",
+  "n": 34,
+  "chars": 2809,
+  "islands": "frost"
+ },
+ {
+  "who": "<varies>",
+  "n": 46,
+  "chars": 2777,
+  "islands": "comet,hub,volt"
+ },
+ {
+  "who": "Gus",
+  "n": 29,
+  "chars": 2650,
+  "islands": "comet"
+ },
+ {
+  "who": "Mr. Wickery",
+  "n": 37,
+  "chars": 2648,
+  "islands": "comet"
+ },
+ {
+  "who": "Director Kilowatt",
+  "n": 27,
+  "chars": 2513,
+  "islands": "volt"
+ },
+ {
+  "who": "Mayor Puddleby",
+  "n": 32,
+  "chars": 2510,
+  "islands": "cove"
+ },
+ {
+  "who": "Keeper Winifred",
+  "n": 27,
+  "chars": 2440,
+  "islands": "cove"
+ },
+ {
+  "who": "Warden Brick",
+  "n": 25,
+  "chars": 2328,
+  "islands": "volt"
+ },
+ {
+  "who": "Agent Sleet",
+  "n": 29,
+  "chars": 2285,
+  "islands": "crown,frost"
+ },
+ {
+  "who": "Rumbleton",
+  "n": 30,
+  "chars": 2192,
+  "islands": "frost"
+ },
+ {
+  "who": "Professor Quibble",
+  "n": 26,
+  "chars": 2175,
+  "islands": "comet"
+ },
+ {
+  "who": "Old Barnaby",
+  "n": 23,
+  "chars": 2159,
+  "islands": "cove"
+ },
+ {
+  "who": "Tilly",
+  "n": 26,
+  "chars": 2153,
+  "islands": "tangle"
+ },
+ {
+  "who": "Ziggy",
+  "n": 24,
+  "chars": 2135,
+  "islands": "frost"
+ },
+ {
+  "who": "Ozzie",
+  "n": 25,
+  "chars": 2036,
+  "islands": "comet"
+ },
+ {
+  "who": "Tamsin Reel",
+  "n": 24,
+  "chars": 2035,
+  "islands": "crown"
+ },
+ {
+  "who": "Duchess Marigold",
+  "n": 26,
+  "chars": 1956,
+  "islands": "comet"
+ },
+ {
+  "who": "Captain Rook",
+  "n": 26,
+  "chars": 1903,
+  "islands": "comet"
+ },
+ {
+  "who": "Auntie Eightknit",
+  "n": 19,
+  "chars": 1862,
+  "islands": "moss"
+ },
+ {
+  "who": "Threeface",
+  "n": 27,
+  "chars": 1787,
+  "islands": "colossus"
+ },
+ {
+  "who": "Doro",
+  "n": 16,
+  "chars": 1713,
+  "islands": "colossus"
+ },
+ {
+  "who": "Pip",
+  "n": 23,
+  "chars": 1709,
+  "islands": "comet"
+ },
+ {
+  "who": "Professor Sleet",
+  "n": 19,
+  "chars": 1538,
+  "islands": "frost"
+ },
+ {
+  "who": "Silas Gloam",
+  "n": 24,
+  "chars": 1529,
+  "islands": "comet"
+ },
+ {
+  "who": "Postmaster Waddleworth",
+  "n": 19,
+  "chars": 1501,
+  "islands": "frost"
+ },
+ {
+  "who": "Mr. Crumbsworth",
+  "n": 26,
+  "chars": 1481,
+  "islands": "hollow"
+ },
+ {
+  "who": "Juniper Pell",
+  "n": 16,
+  "chars": 1474,
+  "islands": "moss"
+ },
+ {
+  "who": "Wim Sprocket",
+  "n": 18,
+  "chars": 1470,
+  "islands": "cove"
+ },
+ {
+  "who": "Juno",
+  "n": 22,
+  "chars": 1411,
+  "islands": "crown,hub"
+ },
+ {
+  "who": "Oracle Velloa",
+  "n": 21,
+  "chars": 1395,
+  "islands": "colossus"
+ },
+ {
+  "who": "The Amazing Vesper",
+  "n": 20,
+  "chars": 1368,
+  "islands": "comet"
+ },
+ {
+  "who": "Kip",
+  "n": 18,
+  "chars": 1362,
+  "islands": "colossus"
+ },
+ {
+  "who": "Coach Thunderclap",
+  "n": 19,
+  "chars": 1356,
+  "islands": "volt"
+ },
+ {
+  "who": "Ned",
+  "n": 17,
+  "chars": 1345,
+  "islands": "tangle"
+ },
+ {
+  "who": "Chef Lumpkin",
+  "n": 17,
+  "chars": 1340,
+  "islands": "comet"
+ },
+ {
+  "who": "Captain Shellby",
+  "n": 14,
+  "chars": 1318,
+  "islands": "moss"
+ },
+ {
+  "who": "Maestro Croakley",
+  "n": 14,
+  "chars": 1313,
+  "islands": "moss"
+ },
+ {
+  "who": "Fen",
+  "n": 14,
+  "chars": 1295,
+  "islands": "tangle"
+ },
+ {
+  "who": "Nimbus",
+  "n": 19,
+  "chars": 1261,
+  "islands": "frost"
+ },
+ {
+  "who": "Mayor Constance",
+  "n": 14,
+  "chars": 1200,
+  "islands": "tangle"
+ },
+ {
+  "who": "Chef Bramblebuns",
+  "n": 17,
+  "chars": 1199,
+  "islands": "moss"
+ },
+ {
+  "who": "Cook Bunbury",
+  "n": 16,
+  "chars": 1178,
+  "islands": "hollow"
+ },
+ {
+  "who": "Archon Fig",
+  "n": 13,
+  "chars": 1175,
+  "islands": "colossus"
+ },
+ {
+  "who": "Lady Pinchworth",
+  "n": 15,
+  "chars": 1150,
+  "islands": "cove"
+ },
+ {
+  "who": "Juni",
+  "n": 14,
+  "chars": 1129,
+  "islands": "tangle"
+ },
+ {
+  "who": "Corvina",
+  "n": 15,
+  "chars": 1115,
+  "islands": "crown"
+ },
+ {
+  "who": "Fisher Thalo",
+  "n": 9,
+  "chars": 1021,
+  "islands": "colossus"
+ },
+ {
+  "who": "Rosco Crumb",
+  "n": 14,
+  "chars": 1003,
+  "islands": "cove"
+ },
+ {
+  "who": "Bodil",
+  "n": 15,
+  "chars": 984,
+  "islands": "frost"
+ },
+ {
+  "who": "Mayor Wattson",
+  "n": 11,
+  "chars": 949,
+  "islands": "volt"
+ },
+ {
+  "who": "Thea Pressly",
+  "n": 7,
+  "chars": 929,
+  "islands": "colossus"
+ },
+ {
+  "who": "Margo Haddock",
+  "n": 12,
+  "chars": 928,
+  "islands": "cove"
+ },
+ {
+  "who": "Gloomble ",
+  "n": 16,
+  "chars": 919,
+  "islands": "moss"
+ },
+ {
+  "who": "Dr. Hesper Dial",
+  "n": 6,
+  "chars": 910,
+  "islands": "tangle"
+ },
+ {
+  "who": "Auntie Fern",
+  "n": 12,
+  "chars": 848,
+  "islands": "hub"
+ },
+ {
+  "who": "Nib",
+  "n": 8,
+  "chars": 845,
+  "islands": "colossus"
+ },
+ {
+  "who": "Hester Hush",
+  "n": 10,
+  "chars": 787,
+  "islands": "comet"
+ },
+ {
+  "who": "Nova",
+  "n": 8,
+  "chars": 781,
+  "islands": "tangle"
+ },
+ {
+  "who": "Grandmother Gnarl",
+  "n": 14,
+  "chars": 763,
+  "islands": "moss"
+ },
+ {
+  "who": "Brother Whitlock",
+  "n": 8,
+  "chars": 733,
+  "islands": "tangle"
+ },
+ {
+  "who": "Master Hollis",
+  "n": 7,
+  "chars": 719,
+  "islands": "tangle"
+ },
+ {
+  "who": "Frostina",
+  "n": 7,
+  "chars": 707,
+  "islands": "volt"
+ },
+ {
+  "who": "Minna",
+  "n": 11,
+  "chars": 704,
+  "islands": "frost"
+ },
+ {
+  "who": "The Moonmoth",
+  "n": 10,
+  "chars": 693,
+  "islands": "moss"
+ },
+ {
+  "who": "Pillowpuff",
+  "n": 8,
+  "chars": 686,
+  "islands": "moss"
+ },
+ {
+  "who": "Old Fenwick",
+  "n": 8,
+  "chars": 675,
+  "islands": "hollow"
+ },
+ {
+  "who": "Fergus",
+  "n": 9,
+  "chars": 652,
+  "islands": "cove"
+ },
+ {
+  "who": "Bait Bev",
+  "n": 7,
+  "chars": 651,
+  "islands": "volt"
+ },
+ {
+  "who": "Mopsy Tull",
+  "n": 7,
+  "chars": 644,
+  "islands": "hollow"
+ },
+ {
+  "who": "Tiny Pip",
+  "n": 9,
+  "chars": 635,
+  "islands": "moss"
+ },
+ {
+  "who": "Crier Horatio",
+  "n": 7,
+  "chars": 626,
+  "islands": "tangle"
+ },
+ {
+  "who": "Granny Calla",
+  "n": 7,
+  "chars": 569,
+  "islands": "colossus"
+ },
+ {
+  "who": "Grandpa Wendell",
+  "n": 7,
+  "chars": 569,
+  "islands": "frost"
+ },
+ {
+  "who": "Buffo Brassbuckle  ",
+  "n": 11,
+  "chars": 563,
+  "islands": "moss"
+ },
+ {
+  "who": "Cuckoo Clock",
+  "n": 9,
+  "chars": 547,
+  "islands": "crown"
+ },
+ {
+  "who": "Tik",
+  "n": 6,
+  "chars": 546,
+  "islands": "tangle"
+ },
+ {
+  "who": "Mabel",
+  "n": 7,
+  "chars": 545,
+  "islands": "crown,hub"
+ },
+ {
+  "who": "Dinkle",
+  "n": 7,
+  "chars": 542,
+  "islands": "frost"
+ },
+ {
+  "who": "Mo Barnacle",
+  "n": 5,
+  "chars": 531,
+  "islands": "tangle"
+ },
+ {
+  "who": "Ranger Rowan",
+  "n": 4,
+  "chars": 517,
+  "islands": "tangle"
+ },
+ {
+  "who": "Bodie",
+  "n": 6,
+  "chars": 506,
+  "islands": "moss"
+ },
+ {
+  "who": "Nettle",
+  "n": 5,
+  "chars": 489,
+  "islands": "moss"
+ },
+ {
+  "who": "Dockhand Rudy",
+  "n": 7,
+  "chars": 433,
+  "islands": "cove"
+ },
+ {
+  "who": "Kelavo",
+  "n": 6,
+  "chars": 422,
+  "islands": "colossus"
+ },
+ {
+  "who": "Zippy",
+  "n": 5,
+  "chars": 412,
+  "islands": "volt"
+ },
+ {
+  "who": "Captain Spray",
+  "n": 3,
+  "chars": 393,
+  "islands": "tangle"
+ },
+ {
+  "who": "Tourist Bev",
+  "n": 5,
+  "chars": 379,
+  "islands": "cove"
+ },
+ {
+  "who": "Miller Agnes",
+  "n": 3,
+  "chars": 375,
+  "islands": "tangle"
+ },
+ {
+  "who": "Postmaster Gully",
+  "n": 5,
+  "chars": 367,
+  "islands": "hub"
+ },
+ {
+  "who": "Surveyor Dot",
+  "n": 3,
+  "chars": 356,
+  "islands": "tangle"
+ },
+ {
+  "who": "Clerk-9",
+  "n": 4,
+  "chars": 335,
+  "islands": "tangle"
+ },
+ {
+  "who": "Scoop",
+  "n": 5,
+  "chars": 323,
+  "islands": "volt"
+ },
+ {
+  "who": "Buffo Brassbuckle ",
+  "n": 5,
+  "chars": 315,
+  "islands": "moss"
+ },
+ {
+  "who": "Rolled-up Chart",
+  "n": 5,
+  "chars": 288,
+  "islands": "crown"
+ },
+ {
+  "who": "Sir Trundle",
+  "n": 4,
+  "chars": 274,
+  "islands": "moss"
+ },
+ {
+  "who": "Flatley",
+  "n": 3,
+  "chars": 256,
+  "islands": "cove"
+ },
+ {
+  "who": "Dot",
+  "n": 3,
+  "chars": 225,
+  "islands": "hub"
+ },
+ {
+  "who": "Thimble",
+  "n": 3,
+  "chars": 217,
+  "islands": "frost"
+ },
+ {
+  "who": "Clerk Nib",
+  "n": 3,
+  "chars": 203,
+  "islands": "frost"
+ },
+ {
+  "who": "SCAN-O-TRON",
+  "n": 3,
+  "chars": 194,
+  "islands": "tangle"
+ },
+ {
+  "who": "Clerk Dabble",
+  "n": 3,
+  "chars": 193,
+  "islands": "frost"
+ },
+ {
+  "who": "Tamsin (on the line)",
+  "n": 2,
+  "chars": 174,
+  "islands": "crown"
+ },
+ {
+  "who": "Grunt Moss",
+  "n": 2,
+  "chars": 141,
+  "islands": "crown"
+ },
+ {
+  "who": "Farmer Hobb",
+  "n": 2,
+  "chars": 141,
+  "islands": "tangle"
+ },
+ {
+  "who": "The Phantom",
+  "n": 3,
+  "chars": 128,
+  "islands": "hollow"
+ },
+ {
+  "who": "Grunt Pike",
+  "n": 2,
+  "chars": 122,
+  "islands": "crown"
+ },
+ {
+  "who": "Constable Brindle",
+  "n": 2,
+  "chars": 108,
+  "islands": "comet"
+ },
+ {
+  "who": "Mo the Fourth",
+  "n": 1,
+  "chars": 108,
+  "islands": "tangle"
+ },
+ {
+  "who": "Gully",
+  "n": 1,
+  "chars": 106,
+  "islands": "crown"
+ },
+ {
+  "who": "Grumbletide",
+  "n": 3,
+  "chars": 99,
+  "islands": "colossus"
+ },
+ {
+  "who": "Admiral Squawk",
+  "n": 4,
+  "chars": 92,
+  "islands": "cove"
+ },
+ {
+  "who": "Everyone",
+  "n": 3,
+  "chars": 62,
+  "islands": "crown"
+ },
+ {
+  "who": "Ratchet",
+  "n": 3,
+  "chars": 61,
+  "islands": "tangle"
+ },
+ {
+  "who": "The Phantom Hound",
+  "n": 3,
+  "chars": 60,
+  "islands": "hollow"
+ },
+ {
+  "who": "Other grunt (far off)",
+  "n": 1,
+  "chars": 56,
+  "islands": "crown"
+ },
+ {
+  "who": "Gale grunt (far off)",
+  "n": 2,
+  "chars": 54,
+  "islands": "crown"
+ },
+ {
+  "who": "Marnie",
+  "n": 1,
+  "chars": 50,
+  "islands": "frost"
+ },
+ {
+  "who": "Bronze Owlet",
+  "n": 1,
+  "chars": 39,
+  "islands": "colossus"
+ },
+ {
+  "who": "Lulu",
+  "n": 1,
+  "chars": 32,
+  "islands": "volt"
+ },
+ {
+  "who": "Butterhorn",
+  "n": 4,
+  "chars": 29,
+  "islands": "frost"
+ },
+ {
+  "who": "V-07",
+  "n": 1,
+  "chars": 23,
+  "islands": "volt"
+ },
+ {
+  "who": "comet_cabinC",
+  "n": 2,
+  "chars": 21,
+  "islands": "comet"
+ },
+ {
+  "who": "Show the boot-print sketch",
+  "n": 1,
+  "chars": 11,
+  "islands": "cove"
+ },
+ {
+  "who": "Show the key-cutting ticket",
+  "n": 1,
+  "chars": 11,
+  "islands": "cove"
+ },
+ {
+  "who": "Show the secret ledger",
+  "n": 1,
+  "chars": 11,
+  "islands": "cove"
+ },
+ {
+  "who": "Goat",
+  "n": 2,
+  "chars": 10,
+  "islands": "colossus"
+ },
+ {
+  "who": "LANTERNFALL",
+  "n": 2,
+  "chars": 8,
+  "islands": "comet"
+ },
+ {
+  "who": "Copper pipe",
+  "n": 1,
+  "chars": 2,
+  "islands": "volt"
+ },
+ {
+  "who": "Steel pipe",
+  "n": 1,
+  "chars": 2,
+  "islands": "volt"
+ },
+ {
+  "who": "Wooden broom",
+  "n": 1,
+  "chars": 2,
+  "islands": "volt"
+ },
+ {
+  "who": "Plastic pipe",
+  "n": 1,
+  "chars": 2,
+  "islands": "volt"
+ },
+ {
+  "who": "Copper wire",
+  "n": 1,
+  "chars": 2,
+  "islands": "volt"
+ },
+ {
+  "who": "Rubber hose",
+  "n": 1,
+  "chars": 2,
+  "islands": "volt"
+ },
+ {
+  "who": "Jump rope",
+  "n": 1,
+  "chars": 2,
+  "islands": "volt"
+ },
+ {
+  "who": "via TWILIGHT TNL",
+  "n": 2,
+  "chars": 0,
+  "islands": "comet"
+ },
+ {
+  "who": "",
+  "n": 2,
+  "chars": 0,
+  "islands": "comet"
+ }
+]

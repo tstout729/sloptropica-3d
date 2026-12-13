@@ -1,0 +1,182 @@
+<title>Driftwind Isles</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Sniglet:wght@400;800&display=swap">
+<style>
+/* Layout: one porthole-framed 16:9 stage centered on a night-sea backdrop; all game UI scales with the stage. */
+:root {
+  --ink: #221c35;
+  --paper: #fff6e0;
+  --sea: #0f2f48;
+  --sea-deep: #081b2c;
+  --sun: #ffd25a;
+  --coral: #ff8a5b;
+  --teal: #62c6c9;
+  --danger: #e8524a;
+  --font-display: 'Sniglet', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', sans-serif;
+  --font-body: 'Nunito', ui-rounded, system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: radial-gradient(120% 90% at 50% 0%, var(--sea) 0%, var(--sea-deep) 70%);
+  background-color: var(--sea-deep);
+  color: var(--paper);
+  font-family: var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+#app { height: 100%; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+#stage {
+  position: relative; border-radius: 1em; overflow: hidden;
+  box-shadow: 0 0 0 0.25em var(--ink), 0 0 0 0.5em #2b5a7a, 0 1.5em 3em rgba(0,0,0,.5);
+  background: #1d5f94; max-width: 100%;
+  user-select: none; -webkit-user-select: none; touch-action: none;
+}
+#game { width: 100%; height: 100%; display: block; }
+
+/* buttons */
+.btn {
+  font: 800 0.95em/1 var(--font-body); color: var(--ink);
+  background: var(--paper); border: 0.16em solid var(--ink); border-radius: 999px;
+  padding: 0.55em 1.1em; cursor: pointer; box-shadow: 0 0.2em 0 var(--ink);
+  transition: transform .08s ease, box-shadow .08s ease, background .15s;
+  display: inline-flex; align-items: center; gap: 0.4em;
+}
+.btn:hover { background: #fff; transform: translateY(-0.05em); }
+.btn:active { transform: translateY(0.15em); box-shadow: 0 0.05em 0 var(--ink); }
+.btn:focus-visible, .sw:focus-visible, .chip:focus-visible, .slot:focus-visible, input:focus-visible { outline: 0.2em solid var(--teal); outline-offset: 0.15em; }
+.btn.primary { background: var(--sun); }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.big { font-size: 1.15em; padding: 0.65em 1.4em; }
+.btn.small { font-size: 0.8em; padding: 0.45em 0.9em; }
+
+/* HUD */
+#hud { position: absolute; inset: 0 0 auto 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 0.7em; pointer-events: none; gap: 0.6em; }
+#hud > * { pointer-events: auto; }
+#place { background: rgba(34,28,53,.72); border-radius: 0.8em; padding: 0.45em 0.9em; line-height: 1.15; }
+#placeIsland { display: block; font: 800 0.95em var(--font-display); color: var(--sun); letter-spacing: .02em; }
+#placeScene { font-size: 0.78em; font-weight: 700; opacity: .9; }
+.hud-btns { display: flex; gap: 0.45em; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.hud-btns .btn { font-size: 0.8em; padding: 0.45em 0.85em; }
+.hud-btns svg { width: 1.1em; height: 1.1em; }
+
+/* dialogue */
+#dialog {
+  position: absolute; left: 1.2em; right: 1.2em; bottom: 1em; min-height: 6.4em;
+  background: var(--paper); color: var(--ink); border: 0.2em solid var(--ink); border-radius: 1.1em;
+  box-shadow: 0 0.3em 0 var(--ink); display: flex; gap: 1em; align-items: center; padding: 0.8em 1.2em; cursor: pointer;
+}
+#dport { width: 5.4em; height: 5.4em; flex: none; border-radius: 50%; border: 0.18em solid var(--ink); }
+.dbody { min-width: 0; flex: 1; }
+#dname { font: 800 1em var(--font-display); color: #b2402f; letter-spacing: .02em; margin-bottom: 0.2em; }
+#dtext { font-size: 1.12em; font-weight: 700; line-height: 1.35; min-height: 2.7em; }
+#dmore { position: absolute; right: 1em; bottom: 0.6em; font-size: 0.8em; font-weight: 800; animation: nudge 0.8s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateX(0.25em); } }
+
+/* toast */
+#toast {
+  position: absolute; top: 3.8em; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--paper); border: 0.15em solid var(--sun); border-radius: 999px;
+  padding: 0.45em 1.1em; font-weight: 800; font-size: 0.9em; display: flex; align-items: center; gap: 0.5em; max-width: 86%;
+  text-align: center; pointer-events: none;
+}
+#toast.pop { animation: pop .35s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pop { from { transform: translateX(-50%) scale(.6); opacity: 0; } }
+
+/* modal */
+.modal { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8,20,36,.45); padding: 1em; }
+.modal.title { background: linear-gradient(180deg, rgba(8,20,36,0) 0%, rgba(8,20,36,.35) 100%); }
+#modalBody { max-height: 100%; overflow: auto; display: flex; }
+.panel, .title-card, .creator, .award, .island-card {
+  background: var(--paper); color: var(--ink); border: 0.22em solid var(--ink); border-radius: 1.4em;
+  box-shadow: 0 0.4em 0 var(--ink); padding: 1.3em 1.6em;
+}
+.eyebrow { font: 800 0.78em var(--font-body); text-transform: uppercase; letter-spacing: .14em; color: #b2402f; margin: 0; }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h2 { font-size: 1.6em; }
+.row { display: flex; gap: 0.7em; flex-wrap: wrap; align-items: center; justify-content: center; }
+.warn { width: 100%; text-align: center; margin: 0; font-weight: 800; color: #b2402f; }
+
+.title-card { text-align: center; max-width: 34em; display: flex; flex-direction: column; gap: 0.8em; align-items: center; background: rgba(255,246,224,.96); }
+.logo { line-height: .9; font-size: 4.2em; font-weight: 800; color: var(--coral); -webkit-text-stroke: 0.04em var(--ink); paint-order: stroke fill; text-shadow: 0 0.06em 0 var(--ink); display: flex; flex-direction: column; }
+.logo span:last-child { color: var(--teal); font-size: .78em; letter-spacing: .12em; }
+.lede { font-size: 1.05em; line-height: 1.45; margin: 0; max-width: 30em; font-weight: 700; }
+.keys { font-size: 0.78em; opacity: .75; margin: 0; font-weight: 700; }
+
+.creator { display: flex; gap: 1.4em; align-items: stretch; max-width: 50em; }
+.preview { display: flex; flex-direction: column; align-items: center; gap: 0.7em; justify-content: center; }
+#pv { width: 12em; height: 15em; border-radius: 1em; border: 0.18em solid var(--ink); background: #e8f6ff; }
+.opts { display: flex; flex-direction: column; gap: 0.5em; min-width: 0; }
+.opts h2 { font-size: 1.45em; }
+.opt { display: grid; grid-template-columns: 6.2em 1fr; align-items: center; gap: 0.6em; }
+.opt-label { font-size: 0.78em; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+.swatches { display: flex; gap: 0.35em; flex-wrap: wrap; }
+.sw { width: 1.6em; height: 1.6em; border-radius: 50%; border: 0.14em solid var(--ink); background: var(--c); cursor: pointer; padding: 0; font: 800 0.8em var(--font-body); color: var(--ink); }
+.sw.on { box-shadow: 0 0 0 0.16em var(--paper), 0 0 0 0.3em var(--ink); }
+.chip { font: 800 0.78em var(--font-body); border: 0.14em solid var(--ink); border-radius: 999px; padding: 0.3em 0.7em; background: #fff; color: var(--ink); cursor: pointer; }
+.chip.on { background: var(--sun); }
+.namerow { display: grid; grid-template-columns: 6.2em 1fr auto; gap: 0.6em; align-items: center; }
+#nameIn { font: 800 1em var(--font-body); border: 0.15em solid var(--ink); border-radius: 0.6em; padding: 0.35em 0.6em; min-width: 0; color: var(--ink); background: #fff; }
+.opts > .btn.primary { align-self: flex-start; margin-top: 0.3em; }
+
+.panel { min-width: 22em; max-width: 40em; display: flex; flex-direction: column; gap: 0.8em; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1em; }
+.bag-grid { display: grid; grid-template-columns: repeat(auto-fill, 4.4em); gap: 0.6em; }
+.slot { width: 4.4em; height: 4.4em; border-radius: 0.9em; border: 0.16em solid var(--ink); background: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.slot canvas { width: 3.3em !important; height: 3.3em !important; }
+.slot.on { background: #ffe9b8; box-shadow: 0 0 0 0.2em var(--sun); }
+.bag-desc { display: flex; flex-direction: column; gap: 0.2em; background: #ffe9b8; border-radius: 0.8em; padding: 0.7em 0.9em; }
+.bag-desc strong { font-family: var(--font-display); font-size: 1.1em; }
+.empty, .hint { margin: 0; font-weight: 700; }
+.hint { font-size: 0.82em; opacity: .7; }
+.sub { margin: 0; font-weight: 800; opacity: .7; }
+.stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; }
+.stamp { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.15em; }
+.stamp canvas { width: 7.5em; height: 7.5em; }
+.stamp strong { font-family: var(--font-display); }
+.stamp span { font-size: 0.78em; font-weight: 800; opacity: .6; text-transform: uppercase; letter-spacing: .08em; }
+.stamp.got span { color: #2f8a4a; opacity: 1; }
+.log .row { justify-content: flex-start; }
+
+.award { text-align: center; max-width: 28em; display: flex; flex-direction: column; gap: 0.6em; align-items: center; }
+.award canvas { width: 10em; height: 10em; }
+.award p { margin: 0; line-height: 1.45; font-weight: 700; }
+.island-card { max-width: 30em; display: flex; flex-direction: column; gap: 0.6em; border-top: 0.6em solid var(--ic); }
+.island-card h2 { font-size: 2.1em; }
+.island-card .tag { font-weight: 800; color: var(--ic); margin: 0; }
+.island-card p { margin: 0; line-height: 1.5; font-weight: 700; }
+.island-card .btn { align-self: flex-start; margin-top: 0.4em; }
+
+#rotate { position: absolute; bottom: 1em; left: 0; right: 0; text-align: center; font-weight: 800; font-size: 14px; opacity: .8; }
+
+@media (prefers-reduced-motion: reduce) { #dmore, #toast.pop { animation: none; } }
+</style>
+
+<div id="app">
+  <div id="stage">
+    <canvas id="game" aria-label="Driftwind Isles game view"></canvas>
+    <div id="hud" hidden>
+      <div id="place" hidden><span id="placeIsland"></span><span id="placeScene"></span></div>
+      <div class="hud-btns">
+        <button class="btn" id="btnBag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span>Bag</span></button>
+        <button class="btn" id="btnLog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg><span>Stamps</span></button>
+        <button class="btn" id="btnMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Map</span></button>
+        <button class="btn" id="btnSound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg><span>Sound on</span></button>
+      </div>
+    </div>
+    <div id="toast" hidden></div>
+    <div id="dialog" hidden>
+      <canvas id="dport" width="240" height="240"></canvas>
+      <div class="dbody"><div id="dname"></div><div id="dtext" aria-live="polite"></div></div>
+      <div id="dmore">▸</div>
+    </div>
+    <div id="modal" class="modal" hidden><div id="modalBody"></div></div>
+  </div>
+  <div id="rotate" hidden>Turn your phone sideways for a bigger view.</div>
+</div>

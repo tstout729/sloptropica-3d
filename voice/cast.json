@@ -1,0 +1,1659 @@
+{
+ "voices": {
+  "george": {
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "name": "George - Warm, Captivating Storyteller",
+   "source": "premade",
+   "kind": "Warm, rounded British storyteller; mid-low man. Narrator only."
+  },
+  "jessica": {
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "name": "Jessica - Playful, Bright, Warm",
+   "source": "premade",
+   "kind": "Bright, playful young American woman; the highest stock voice. Player only."
+  },
+  "will": {
+   "voice_id": "bIHbv24MWmeRgasZH58o",
+   "name": "Will - Relaxed Optimist",
+   "source": "premade",
+   "kind": "Warm, relaxed young American man; low and easygoing. Player only."
+  },
+  "roger": {
+   "voice_id": "CwhRBWXzGAHq8TQ4Fs17",
+   "name": "Roger - Laid-Back, Casual, Resonant",
+   "source": "premade",
+   "kind": "Laid-back, resonant American man."
+  },
+  "sarah": {
+   "voice_id": "EXAVITQu4vr4xnSDxMaL",
+   "name": "Sarah - Mature, Reassuring, Confident",
+   "source": "premade",
+   "kind": "Warm, confident young American woman."
+  },
+  "laura": {
+   "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+   "name": "Laura - Enthusiast, Quirky Attitude",
+   "source": "premade",
+   "kind": "Sunny, quirky young American woman; reads as a keen teenager."
+  },
+  "charlie": {
+   "voice_id": "IKne3meq5aSn9XLyUdCD",
+   "name": "Charlie - Deep, Confident, Energetic",
+   "source": "premade",
+   "kind": "Hyped, confident young Australian man."
+  },
+  "callum": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO",
+   "name": "Callum - Husky Trickster",
+   "source": "premade",
+   "kind": "Husky, gravelly trickster; the deepest voice here."
+  },
+  "river": {
+   "voice_id": "SAz9YHcvj6GT2YYXdXww",
+   "name": "River - Relaxed, Neutral, Informative",
+   "source": "premade",
+   "kind": "Calm, even, gender-neutral."
+  },
+  "harry": {
+   "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+   "name": "Harry - Fierce Warrior",
+   "source": "premade",
+   "kind": "Rough, shouty, slightly anxious young warrior."
+  },
+  "liam": {
+   "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+   "name": "Liam - Energetic, Social Media Creator",
+   "source": "premade",
+   "kind": "Energetic, warm young American man."
+  },
+  "alice": {
+   "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+   "name": "Alice - Clear, Engaging Educator",
+   "source": "premade",
+   "kind": "Clear, friendly British woman; teacherly."
+  },
+  "matilda": {
+   "voice_id": "XrExE9yKIg1WjnnlVkGX",
+   "name": "Matilda - Knowledgable, Professional",
+   "source": "premade",
+   "kind": "Knowledgeable American alto; brisk and capable."
+  },
+  "eric": {
+   "voice_id": "cjVigY5qzO86Huf0OWal",
+   "name": "Eric - Smooth, Trustworthy",
+   "source": "premade",
+   "kind": "Smooth, trustworthy American tenor."
+  },
+  "bella": {
+   "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+   "name": "Bella - Professional, Bright, Warm",
+   "source": "premade",
+   "kind": "Bright, warm, polished American woman."
+  },
+  "chris": {
+   "voice_id": "iP95p4xoKVk53GoZ742B",
+   "name": "Chris - Charming, Down-to-Earth",
+   "source": "premade",
+   "kind": "Charming, down-to-earth American man."
+  },
+  "brian": {
+   "voice_id": "nPczCjzI2devNBz1zQrb",
+   "name": "Brian - Deep, Resonant and Comforting",
+   "source": "premade",
+   "kind": "Deep, resonant, comforting American man."
+  },
+  "daniel": {
+   "voice_id": "onwK4e9ZLuTAKqWW03F9",
+   "name": "Daniel - Steady Broadcaster",
+   "source": "premade",
+   "kind": "Formal, steady British broadcaster."
+  },
+  "lily": {
+   "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+   "name": "Lily - Velvety Actress",
+   "source": "premade",
+   "kind": "Velvety, confident British woman."
+  },
+  "adam": {
+   "voice_id": "pNInz6obpgDQGcFmaJgB",
+   "name": "Adam - Dominant, Firm",
+   "source": "premade",
+   "kind": "Brash, firm, loud American tenor."
+  },
+  "bill": {
+   "voice_id": "pqHfZKP75CvOlQylNhV4",
+   "name": "Bill - Wise, Mature, Balanced",
+   "source": "premade",
+   "kind": "Friendly, crisp old American man."
+  },
+  "rowan": {
+   "voice_id": "kLhAstPcnnPxqzk6gS5i",
+   "name": "Rowan - Gentle, Soft-Spoken & Warm",
+   "source": "professional",
+   "kind": "Soft-spoken, gentle British man; deep and unhurried."
+  },
+  "giselle": {
+   "voice_id": "XN5MUfNpmfCV6rvigVhs",
+   "name": "SP Giselle",
+   "source": "professional",
+   "kind": "Upbeat, enthusiastic American woman with a presenter's polish."
+  },
+  "jesse": {
+   "voice_id": "sXcl1NoQHcU7NRh6Na5D",
+   "name": "SP Jesse",
+   "source": "professional",
+   "kind": "Confident, friendly American man with a salesman's warmth."
+  },
+  "lyan": {
+   "voice_id": "PStJ2DzQnh8zxG5PDf1s",
+   "name": "SP Lyan",
+   "source": "professional",
+   "kind": "Casual, friendly young American woman."
+  },
+  "mason": {
+   "voice_id": "Wyme86I3aqjVzqRseQFt",
+   "name": "SP Mason",
+   "source": "professional",
+   "kind": "Pleasant, articulate young American man."
+  },
+  "vex": {
+   "voice_id": "flHkNRp1BlvT73UL6gyz",
+   "name": "DW Jessica Anne Bogart - Eloquent Villain",
+   "source": "library",
+   "kind": "Calm, eloquent, calculating woman villain; low and crisp."
+  },
+  "tock": {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "name": "DW Lance Blackwood - Sinister, Posh & British",
+   "source": "library",
+   "kind": "Posh, dry, quietly menacing British man with an ironic drawl."
+  },
+  "eddie": {
+   "voice_id": "OTMqA7lryJHXgAnPIQYt",
+   "name": "DW Crazy Eddie",
+   "source": "library",
+   "kind": "Raspy, high, nasal little tough guy; a cartoon henchman."
+  },
+  "beezle": {
+   "voice_id": "BBfN7Spa3cqLPH1xAS22",
+   "name": "DW Beezle Wheezelby",
+   "source": "library",
+   "kind": "Soft, wizened old British man."
+  },
+  "grandjoe": {
+   "voice_id": "0lp4RIz96WD1RUtvEu3Q",
+   "name": "DW Grandfather Joe - Gentle, warm & wise",
+   "source": "library",
+   "kind": "Gentle, warm old English grandfather."
+  },
+  "spuds": {
+   "voice_id": "NOpBlnGInO9m6vDvFkFC",
+   "name": "DW Spuds Oxley - Grandpa",
+   "source": "library",
+   "kind": "Folksy Southern grandpa baritone; a teller of tall tales."
+  },
+  "oliver": {
+   "voice_id": "L1aJrPa7pLJEyYlh3Ilq",
+   "name": "DW Oliver - Clean, British and Steady",
+   "source": "library",
+   "kind": "Kind, mature British man with a hint of whimsy."
+  },
+  "grumble": {
+   "voice_id": "8TMmdpPgqHKvDOGYP2lN",
+   "name": "DW Gregory Grumble - Old Lovable Bedtime Bear",
+   "source": "library",
+   "kind": "Gruff, gravelly, slow and lovable old bear; very deep."
+  },
+  "pirate": {
+   "voice_id": "PPzYpIqttlTYA83688JI",
+   "name": "DW Pirate Marshal",
+   "source": "library",
+   "kind": "Jovial West Country sea dog with long vowels."
+  },
+  "terry": {
+   "voice_id": "wo6udizrrtpIxWGp2qJk",
+   "name": "DW Northern Terry",
+   "source": "library",
+   "kind": "Eccentric, husky Northern English character."
+  },
+  "tarquin": {
+   "voice_id": "7cOBG34AiHrAzs842Rdi",
+   "name": "DW Tarquin - Posh & English RP",
+   "source": "library",
+   "kind": "Deep, posh English gentleman; grand and self-important."
+  },
+  "timmy": {
+   "voice_id": "mrQhZWGbb2k9qWJb5qeA",
+   "name": "DW Timmy - Anxious Nerd",
+   "source": "library",
+   "kind": "Nasal, shy, stammering young nerd."
+  },
+  "nana": {
+   "voice_id": "xIzR6egd3S3LJZbVW0c1",
+   "name": "DW Nana Margaret - Little Old Lady",
+   "source": "library",
+   "kind": "Authentic, warm little old lady."
+  },
+  "moody": {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "name": "DW Maria Moody - Grandmotherly Storykeeper",
+   "source": "library",
+   "kind": "Graceful, patient woman in her eighties."
+  },
+  "seer": {
+   "voice_id": "7NsaqHdLuKNFvEfjpUno",
+   "name": "DW Seer Morganna - Intimidating, and Clear",
+   "source": "library",
+   "kind": "Old, low, commanding seer woman."
+  },
+  "carol": {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "name": "DW Carol - Relatable, Real, Likeable Grandma",
+   "source": "library",
+   "kind": "Real, likeable older American woman; smart and lived-in."
+  },
+  "harriet": {
+   "voice_id": "aAsWcN5jdLdiYG7Hq0YL",
+   "name": "DW Harriet - British Actress",
+   "source": "library",
+   "kind": "Refined, educated, bossy older British actress."
+  },
+  "sassy": {
+   "voice_id": "03vEurziQfq3V8WZhQvn",
+   "name": "DW Aerisita - Sassy and Comedic",
+   "source": "library",
+   "kind": "Animated, larger-than-life comic woman with a Southern lilt; high and expressive."
+  },
+  "cherry": {
+   "voice_id": "XJ2fW4ybq7HouelYYGcL",
+   "name": "DW Cherry Twinkle - Bubbly and Sweet",
+   "source": "library",
+   "kind": "Bubbly, sweet cartoon girl; very high."
+  },
+  "candy": {
+   "voice_id": "Nggzl2QAXh3OijoXD116",
+   "name": "DW Candy - Young and Sweet",
+   "source": "library",
+   "kind": "Sassy, energetic, giggly cartoon girl; very high."
+  },
+  "emmaline": {
+   "voice_id": "nDJIICjR9zfJExIFeSCN",
+   "name": "DW Emmaline - young British girl",
+   "source": "library",
+   "kind": "Precocious, clear British girl of about twelve."
+  },
+  "teddy": {
+   "voice_id": "XjGYkUkzth8BPs29fmcV",
+   "name": "DW Teddy Twinkle - Cute Cartoon",
+   "source": "library",
+   "kind": "Sweet, cheerful little cartoon boy; very high."
+  },
+  "valf": {
+   "voice_id": "loY1uopAz31XyhAEhNSa",
+   "name": "DW Valf - Young, Playful & Sarcastic",
+   "source": "library",
+   "kind": "Very young, playful, cheeky boy; very high."
+  },
+  "cooper": {
+   "voice_id": "GsfuR3Wo2BACoxELWyEF",
+   "name": "DW Cooper - Nervous, Dramatic and Timid",
+   "source": "library",
+   "kind": "Nervous, timid, androgynous young voice."
+  },
+  "miffy": {
+   "voice_id": "M5t0724ORuAGCh3p3DUR",
+   "name": "DW Miffy Mouse - Squeaky, Upbeat Cartoon",
+   "source": "library",
+   "kind": "Squeaky, upbeat British cartoon critter; the highest voice here."
+  },
+  "sigma": {
+   "voice_id": "bAq8AI9QURijOtmeFFqT",
+   "name": "DW Sigma Centauri - AI Robot",
+   "source": "library",
+   "kind": "Calm, flat space-computer; deadpan machine."
+  }
+ },
+ "narrator": {
+  "voice": "george",
+  "stability": 0.55,
+  "similarity": 0.75,
+  "style": 0.3,
+  "speed": 0.97
+ },
+ "player": {
+  "a": {
+   "voice": "jessica",
+   "stability": 0.42,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.02,
+   "label": "Bright"
+  },
+  "b": {
+   "voice": "will",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 1.0,
+   "label": "Warm"
+  }
+ },
+ "speakers": {
+  "Captain Wren": {
+   "voice": "carol",
+   "stability": 0.42,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.02,
+   "who": "Hub and finale. White-haired woman who flies the Kitefish; hearty, salty, warm mentor (\"Ready to fly, sky-sailor?\"). A real older woman's voice, pushed lively."
+  },
+  "Old Pim": {
+   "voice": "grandjoe",
+   "stability": 0.6,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.93,
+   "who": "Hub and finale. Small, sleepy old dockhand who searched a year for Corvina; wistful and kind. Gentle English grandfather."
+  },
+  "Mister Tock": {
+   "voice": "tock",
+   "stability": 0.62,
+   "similarity": 0.8,
+   "style": 0.4,
+   "speed": 0.95,
+   "who": "Cove, Comet, Tanglewatch, finale. The Gale's gangly gadget-maker in a clock mask; speaks in ticks, never hurries. Dry, posh menace."
+  },
+  "Cuckoo Clock": {
+   "voice": "tock",
+   "stability": 0.5,
+   "similarity": 0.8,
+   "style": 0.45,
+   "speed": 0.98,
+   "who": "Finale. Mister Tock stuck inside a cuckoo clock, embarrassed. Same person, same voice on purpose."
+  },
+  "Captain Vex": {
+   "voice": "vex",
+   "stability": 0.62,
+   "similarity": 0.8,
+   "style": 0.35,
+   "speed": 0.97,
+   "who": "Finale. Captain Corvina Vex, the Gale Queen: calm, witty, never shouts. Eloquent villain voice held steady."
+  },
+  "Corvina": {
+   "voice": "vex",
+   "stability": 0.5,
+   "similarity": 0.8,
+   "style": 0.45,
+   "speed": 1.0,
+   "who": "Finale, after she turns back. Same woman as Captain Vex, same voice, played warmer and looser."
+  },
+  "Brine": {
+   "voice": "eddie",
+   "stability": 0.32,
+   "similarity": 0.8,
+   "style": 0.6,
+   "speed": 1.08,
+   "who": "Hub, Moss, Comet, Hollow, Colossus, finale. The tiny furious Gale grunt (he), always shouting. High, raspy little tough guy."
+  },
+  "Bramble": {
+   "voice": "brian",
+   "stability": 0.68,
+   "similarity": 0.75,
+   "style": 0.25,
+   "speed": 0.9,
+   "who": "Same islands as Brine. The huge gentle Gale grunt who knits and apologises. Deepest comforting voice, slowed."
+  },
+  "The Phantom Hound": {
+   "voice": "brian",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 0.92,
+   "who": "Hollow. Bramble in a hound costume (\"…woof. I'm wet.\"). Same person, same voice on purpose."
+  },
+  "Fennick Quill": {
+   "voice": "eric",
+   "stability": 0.42,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.05,
+   "who": "Hub and finale. Chirpy mapmaker who is the Gale's harbor spy (\"Toodle-oo!\"). A smooth, trustworthy voice makes the betrayal land."
+  },
+  "Rolled-up Chart": {
+   "voice": "eric",
+   "stability": 0.35,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.0,
+   "who": "Finale. Fennick Quill rolled up inside a map, muffled (\"Mmmf!\"). Same person, same voice on purpose."
+  },
+  "Juno": {
+   "voice": "candy",
+   "stability": 0.33,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.06,
+   "who": "Hub and finale. Small freckled girl with a kite (the script says \"her\"); fizzing with questions."
+  },
+  "Mabel": {
+   "voice": "bella",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.0,
+   "who": "Hub and finale. Outfit-shop owner in a bow and apron, calls everyone \"darling\". Bright and warm."
+  },
+  "Postmaster Gully": {
+   "voice": "bill",
+   "stability": 0.58,
+   "similarity": 0.75,
+   "style": 0.3,
+   "speed": 0.97,
+   "who": "Hub and finale. Round, bald, moustached old postmaster; cheerful and proper."
+  },
+  "Professor Sleet": {
+   "voice": "tarquin",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.02,
+   "who": "Frost and finale. The fake visiting scientist (he): pompous, breezy, hates cocoa. Deep posh bluster."
+  },
+  "Agent Sleet": {
+   "voice": "tarquin",
+   "stability": 0.36,
+   "similarity": 0.75,
+   "style": 0.6,
+   "speed": 1.05,
+   "who": "Frost boss fight. Professor Sleet with the disguise off, gloating. Same person, same voice, pushed bigger."
+  },
+  "Buffo Brassbuckle": {
+   "voice": "jesse",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.05,
+   "who": "Moss. Jolly travelling \"lantern-polisher\" who is the Gale agent (\"Shine on, sunshine!\"). Friendly salesman patter."
+  },
+  "The Lantern-Polisher": {
+   "voice": "jesse",
+   "stability": 0.55,
+   "similarity": 0.75,
+   "style": 0.3,
+   "speed": 0.97,
+   "who": "Finale brig. The Moss polisher out of disguise and sorry about it; the crown code never names him, but the lines are Buffo's. Same voice, quieter."
+  },
+  "Tilly": {
+   "voice": "cherry",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.02,
+   "who": "Frost (girl building a snow knight) and Tanglewatch (the apprentice clockmaker, \"her\"). Two girls with one name, so one voice."
+  },
+  "Auntie Fern": {
+   "voice": "nana",
+   "stability": 0.55,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.98,
+   "who": "Hub. Pet-shop keeper with a white bun, says \"dear\". Warm little old lady."
+  },
+  "Dot": {
+   "voice": "cherry",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.02,
+   "who": "Hub. Small kid with a teal mohawk passing on rumours. Gender not stated; cast as a girl for the name."
+  },
+  "Marlo": {
+   "voice": "valf",
+   "stability": 0.35,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.05,
+   "who": "Hub hangout. Boastful kid, \"the flag king\". Gender not stated; cast as a boy. More of his lines sit in HUB_KIDS (see varies)."
+  },
+  "Tess": {
+   "voice": "emmaline",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.04,
+   "who": "Hub hangout. Kite Day champion. Gender not stated; cast as a girl."
+  },
+  "Bo": {
+   "voice": "teddy",
+   "stability": 0.55,
+   "similarity": 0.75,
+   "style": 0.3,
+   "speed": 0.92,
+   "who": "Hub hangout. Slow, deadpan crate-stacker. Gender not stated; cast as a boy, played flat and slow."
+  },
+  "Mortimer Muckle": {
+   "voice": "terry",
+   "stability": 0.35,
+   "similarity": 0.8,
+   "style": 0.55,
+   "speed": 1.04,
+   "who": "Cove. Tall boot salesman in a top hat, the paid stooge (\"I'm a simple, greedy man!\"). Eccentric Northern market trader."
+  },
+  "Nell Starling": {
+   "voice": "candy",
+   "stability": 0.35,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.08,
+   "who": "Cove. Kid detective, \"established last Tuesday\"; girl by look and name. Brash and fast."
+  },
+  "Harbormaster Quayle": {
+   "voice": "pirate",
+   "stability": 0.55,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.95,
+   "who": "Cove. White-bearded harbormaster, thirty years on the dock, unhurried. West Country old salt, held calm."
+  },
+  "Mayor Puddleby": {
+   "voice": "bella",
+   "stability": 0.38,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.03,
+   "who": "Cove. Tall mayor in a sun hat, all exclamation marks and glitter (\"Splendid!\"). Woman by look."
+  },
+  "Wim Sprocket": {
+   "voice": "rowan",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.98,
+   "who": "Cove. Tall grey-haired tinker who lost his spectacles (\"Oh dear. Oh dear, dear.\"). Gender not stated; cast as a soft-spoken man."
+  },
+  "Lady Pinchworth": {
+   "voice": "harriet",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.0,
+   "who": "Cove. Hermit crab who calls herself Duchess of the Deep (\"Fashion, darling\"). Bossy grande dame."
+  },
+  "Rosco Crumb": {
+   "voice": "chris",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.0,
+   "who": "Cove. Round baker, fifty-two, moustache; proud of his cinnamon twists."
+  },
+  "Margo Haddock": {
+   "voice": "sassy",
+   "stability": 0.38,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.03,
+   "who": "Cove. Fishmonger shouting \"FRESH FISH!\", calls you \"sweetie\". Big comic delivery."
+  },
+  "Fergus": {
+   "voice": "valf",
+   "stability": 0.35,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.08,
+   "who": "Cove. \"Fastest kid in Tidewhistle\"; boy by look and name."
+  },
+  "Dockhand Rudy": {
+   "voice": "roger",
+   "stability": 0.6,
+   "similarity": 0.75,
+   "style": 0.25,
+   "speed": 0.95,
+   "who": "Cove. Round dockhand practising knots. Laid-back."
+  },
+  "Tourist Bev": {
+   "voice": "laura",
+   "stability": 0.35,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.05,
+   "who": "Cove. Tourist in pink with four hundred photos of mud. Sunny and quirky."
+  },
+  "Flatley": {
+   "voice": "grumble",
+   "stability": 0.7,
+   "similarity": 0.75,
+   "style": 0.25,
+   "speed": 0.88,
+   "who": "Cove. A flounder everyone steps on. Glum, slow, very deep."
+  },
+  "Admiral Squawk": {
+   "voice": "harry",
+   "stability": 0.3,
+   "similarity": 0.75,
+   "style": 0.6,
+   "speed": 1.05,
+   "who": "Cove. The hat-stealing gull. Mostly \"SKRAAAWK\"; one real line. Rough and shouty."
+  },
+  "Old Wick": {
+   "voice": "beezle",
+   "stability": 0.45,
+   "similarity": 0.8,
+   "style": 0.45,
+   "speed": 0.97,
+   "who": "Moss. Lanternkeeper of sixty-one years, dithery and kind, always putting the kettle on. The most lines of any character."
+  },
+  "Gloomble": {
+   "voice": "cooper",
+   "stability": 0.4,
+   "similarity": 0.8,
+   "style": 0.5,
+   "speed": 0.97,
+   "who": "Moss. Fuzzy big-eyed creature of the dark (\"he\"); frightened, then brave. Timid voice; the game's own pitch hint for him is low, not squeaky."
+  },
+  "Tansy Glimmer": {
+   "voice": "cherry",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.03,
+   "who": "Moss. Apprentice firefly wrangler, small red-haired girl; earnest and sweet."
+  },
+  "Auntie Eightknit": {
+   "voice": "nana",
+   "stability": 0.42,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.03,
+   "who": "Moss. A spider who is afraid of the dark, says \"dearie\". Little old lady, a touch faster and fussier than the others who share this voice."
+  },
+  "Juniper Pell": {
+   "voice": "matilda",
+   "stability": 0.42,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.04,
+   "who": "Moss. Tall scholar with four full notebooks. Keen and brisk."
+  },
+  "Captain Shellby": {
+   "voice": "pirate",
+   "stability": 0.65,
+   "similarity": 0.75,
+   "style": 0.3,
+   "speed": 0.86,
+   "who": "Moss. Turtle ferryman (\"he\"), slowest ferry in the jungle, says \"matey\". Sea dog slowed right down."
+  },
+  "Maestro Croakley": {
+   "voice": "tarquin",
+   "stability": 0.38,
+   "similarity": 0.75,
+   "style": 0.6,
+   "speed": 1.0,
+   "who": "Moss. Frog conductor (\"MAGNIFICO!\"). Grand, deep and theatrical."
+  },
+  "Chef Bramblebuns": {
+   "voice": "chris",
+   "stability": 0.42,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.03,
+   "who": "Moss. Round moustached chef with soup that mumbles. Warm host."
+  },
+  "Grandmother Gnarl": {
+   "voice": "seer",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 0.9,
+   "who": "Moss. Three-hundred-year-old tree who only laughs at tree puns. Old, low and slow."
+  },
+  "The Moonmoth": {
+   "voice": "lily",
+   "stability": 0.7,
+   "similarity": 0.75,
+   "style": 0.3,
+   "speed": 0.9,
+   "who": "Moss. The great moth (\"she\"); serene and majestic."
+  },
+  "Pillowpuff": {
+   "voice": "miffy",
+   "stability": 0.35,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.05,
+   "who": "Moss. Bouncy puffball who says \"Boing\". Squeaky."
+  },
+  "Tiny Pip": {
+   "voice": "valf",
+   "stability": 0.33,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.08,
+   "who": "Moss. Small frog in the choir, sure he is the best singer. Cheeky little-boy voice."
+  },
+  "Bodie": {
+   "voice": "teddy",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.05,
+   "who": "Moss. Small village kid in a beanie. Gender not stated; cast as a boy."
+  },
+  "Nettle": {
+   "voice": "lyan",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.97,
+   "who": "Moss. Forgetful villager with a basket. Woman by look."
+  },
+  "Sir Trundle": {
+   "voice": "rowan",
+   "stability": 0.75,
+   "similarity": 0.75,
+   "style": 0.2,
+   "speed": 0.8,
+   "who": "Moss. A snail who set off last spring. Soft, deep and as slow as the voice will go."
+  },
+  "Professor Thistlecog": {
+   "voice": "oliver",
+   "stability": 0.4,
+   "similarity": 0.8,
+   "style": 0.5,
+   "speed": 1.03,
+   "who": "Frost. Ambrose Thistlecog, white-haired inventor of the weather engine; dotty, kind, rides a tea tray."
+  },
+  "Flurry": {
+   "voice": "valf",
+   "stability": 0.33,
+   "similarity": 0.8,
+   "style": 0.6,
+   "speed": 1.07,
+   "who": "Frost. Bored little cloud who made it snow forever; giggly, then sorry. The script never says he or she, so a very young cheeky voice."
+  },
+  "Hettie": {
+   "voice": "nana",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 0.98,
+   "who": "Frost. Round cocoa-shop owner with a grey bun, says \"dear\"."
+  },
+  "Rumbleton": {
+   "voice": "grumble",
+   "stability": 0.55,
+   "similarity": 0.8,
+   "style": 0.4,
+   "speed": 0.9,
+   "who": "Frost. The yeti (\"lovely boy\"), frozen to a rock and stammering with cold. Big gentle bear voice."
+  },
+  "Ziggy": {
+   "voice": "timmy",
+   "stability": 0.38,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.03,
+   "who": "Frost. Jumpy teenage cable-car operator who sings to the gondola (\"he\")."
+  },
+  "Postmaster Waddleworth": {
+   "voice": "daniel",
+   "stability": 0.62,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.97,
+   "who": "Frost. Penguin postmaster with a monocle (\"his\"); tremendous dignity."
+  },
+  "Nimbus": {
+   "voice": "sigma",
+   "stability": 0.8,
+   "similarity": 0.75,
+   "style": 0.2,
+   "speed": 0.92,
+   "who": "Frost. The weather engine (\"it\"); speaks in capitals, polite and ticklish. Calm machine voice."
+  },
+  "Bodil": {
+   "voice": "sarah",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 1.03,
+   "who": "Frost. Tall climbing-shop owner who rates days in icicles. Woman by name and look."
+  },
+  "Grandpa Wendell": {
+   "voice": "spuds",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 0.95,
+   "who": "Frost. Bearded old man with the same eleven stories."
+  },
+  "Dinkle": {
+   "voice": "miffy",
+   "stability": 0.32,
+   "similarity": 0.75,
+   "style": 0.6,
+   "speed": 1.1,
+   "who": "Frost. Small steam robot (\"TOOT TOOT!\") who talks about itself by name. Squeaky."
+  },
+  "Thimble": {
+   "voice": "teddy",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.06,
+   "who": "Frost. A hare who knows things. Three lines."
+  },
+  "Clerk Nib": {
+   "voice": "emmaline",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 1.08,
+   "who": "Frost. Penguin clerk (\"Parcel! Parcel! Not a parcel.\"). Crisp and quick."
+  },
+  "Clerk Dabble": {
+   "voice": "mason",
+   "stability": 0.65,
+   "similarity": 0.75,
+   "style": 0.25,
+   "speed": 0.97,
+   "who": "Frost. Penguin clerk who sorts letters by smell. Deadpan."
+  },
+  "Marnie": {
+   "voice": "lyan",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.08,
+   "who": "Frost. Jogger in headphones; one line."
+  },
+  "Butterhorn": {
+   "voice": "brian",
+   "stability": 0.6,
+   "similarity": 0.75,
+   "style": 0.3,
+   "speed": 0.9,
+   "who": "Frost. The yak (\"she\"). Only grunts (\"HRRRMPH.\")."
+  },
+  "Conductor Bellweather": {
+   "voice": "daniel",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.03,
+   "who": "Comet. Round moustached conductor who is never late and deputises you. Proud, precise and jolly."
+  },
+  "Engineer Mags": {
+   "voice": "sarah",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.0,
+   "who": "Comet. Tall engineer in overalls who loves her engine; gruff, then proud of you. Woman by name and look."
+  },
+  "Gus": {
+   "voice": "spuds",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.0,
+   "who": "Comet. Hard-of-hearing telegraph man in the caboose, forty-one years on the line. A different man from the Cove's Old Gus, so a different voice. Loud and cranky."
+  },
+  "Mr. Wickery": {
+   "voice": "callum",
+   "stability": 0.42,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.03,
+   "who": "Comet. Lantern salesman and the Gale's inside man; calls you \"kid\". Husky trickster."
+  },
+  "Ozzie": {
+   "voice": "liam",
+   "stability": 0.35,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.06,
+   "who": "Comet. Clumsy young porter (\"he\") who drops things. Bright and eager."
+  },
+  "Professor Quibble": {
+   "voice": "alice",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.03,
+   "who": "Comet. Professor Ottoline Quibble, astronomer who times everything. Woman by first name."
+  },
+  "Duchess Marigold": {
+   "voice": "lily",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 0.96,
+   "who": "Comet. Duchess of the Upper Clouds with a cloud-ferret; grand, calls you \"darling\". Velvety British lady."
+  },
+  "Captain Rook": {
+   "voice": "harry",
+   "stability": 0.35,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.03,
+   "who": "Comet. Famous balloon racer with a ginger beard who is scared of heights. Tough voice that cracks."
+  },
+  "Pip": {
+   "voice": "teddy",
+   "stability": 0.42,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.04,
+   "who": "Comet. Boy (\"his\") with a decoder wheel and Junior Sleuth rules."
+  },
+  "Silas Gloam": {
+   "voice": "rowan",
+   "stability": 0.7,
+   "similarity": 0.75,
+   "style": 0.3,
+   "speed": 0.88,
+   "who": "Comet. Poet of despair who speaks in couplets. Soft, deep and mournful."
+  },
+  "The Amazing Vesper": {
+   "voice": "sassy",
+   "stability": 0.36,
+   "similarity": 0.75,
+   "style": 0.6,
+   "speed": 1.03,
+   "who": "Comet. Stage magician in a purple cape (\"Prepare to be amaaazed!\"), afraid of the dark. Woman by look. Big theatrical delivery."
+  },
+  "Chef Lumpkin": {
+   "voice": "chris",
+   "stability": 0.33,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.05,
+   "who": "Comet. Chef whose soufflé is nervous. Dramatic."
+  },
+  "Hester Hush": {
+   "voice": "nana",
+   "stability": 0.7,
+   "similarity": 0.75,
+   "style": 0.25,
+   "speed": 0.9,
+   "who": "Comet. Ticket-booth lady who only whispers, says \"dear\". Kept very soft."
+  },
+  "Constable Brindle": {
+   "voice": "adam",
+   "stability": 0.65,
+   "similarity": 0.75,
+   "style": 0.25,
+   "speed": 0.97,
+   "who": "Comet. Sky constable; two lines. Firm."
+  },
+  "Ivy Hollowmoor": {
+   "voice": "emmaline",
+   "stability": 0.42,
+   "similarity": 0.8,
+   "style": 0.5,
+   "speed": 1.03,
+   "who": "Hollow. Young heir of the manor (\"Miss Ivy\"): bold, sharp, about twelve."
+  },
+  "Lady Elspeth": {
+   "voice": "harriet",
+   "stability": 0.6,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 0.95,
+   "who": "Hollow. Ivy's great-great-granny, a ghost who cheats at chess and says \"dear\". Refined and wry."
+  },
+  "Dash Dazzleby": {
+   "voice": "charlie",
+   "stability": 0.33,
+   "similarity": 0.75,
+   "style": 0.6,
+   "speed": 1.07,
+   "who": "Hollow. Vain TV ghost-hunter and the Gale agent; hay fever. Hyped presenter."
+  },
+  "The Phantom": {
+   "voice": "charlie",
+   "stability": 0.55,
+   "similarity": 0.75,
+   "style": 0.6,
+   "speed": 0.85,
+   "who": "Hollow. Dash's fake ghost wailing through a lantern slide; the sneeze gives him away. Same person, same voice, slow and booming. Three lines."
+  },
+  "Mr. Crumbsworth": {
+   "voice": "tarquin",
+   "stability": 0.8,
+   "similarity": 0.75,
+   "style": 0.2,
+   "speed": 0.92,
+   "who": "Hollow. The butler: tall, bald, never surprised (\"You rang?\"). Deep, posh and perfectly level."
+  },
+  "Cook Bunbury": {
+   "voice": "sassy",
+   "stability": 0.33,
+   "similarity": 0.75,
+   "style": 0.6,
+   "speed": 1.05,
+   "who": "Hollow. The cook who quits (\"THERE IS NO CAT!\"). Woman by look. Big comic panic."
+  },
+  "Old Fenwick": {
+   "voice": "beezle",
+   "stability": 0.55,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.95,
+   "who": "Hollow. Tall bearded lamplighter."
+  },
+  "Mopsy Tull": {
+   "voice": "bella",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.03,
+   "who": "Hollow. Villager hiding in a barrel (\"her\")."
+  },
+  "Fizz": {
+   "voice": "laura",
+   "stability": 0.33,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.08,
+   "who": "Volt. First-year gadget student at Bolt Academy, small with goggles; your sidekick. Gender not stated; cast as a keen girl."
+  },
+  "Headmaster Gallant": {
+   "voice": "adam",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.0,
+   "who": "Volt. Retired hero Captain Gallant (\"Chins up, capes out!\") who turns out to be the villain. Brash hero voice."
+  },
+  "Director Kilowatt": {
+   "voice": "matilda",
+   "stability": 0.6,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.98,
+   "who": "Volt. Dr. Ada Kilowatt, runs the power plant (\"she\"); stern, \"Safety first, sparks last\"."
+  },
+  "Warden Brick": {
+   "voice": "roger",
+   "stability": 0.55,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.96,
+   "who": "Volt. Round moustached prison warden who names his donuts."
+  },
+  "Coach Thunderclap": {
+   "voice": "harry",
+   "stability": 0.3,
+   "similarity": 0.75,
+   "style": 0.65,
+   "speed": 1.06,
+   "who": "Volt. Bearded coach who shouts everything (\"THAT'S WHAT I CALL HUSTLE!\")."
+  },
+  "Frostina": {
+   "voice": "lyan",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.02,
+   "who": "Volt. Ice-cream seller, calls you \"hon\"."
+  },
+  "Bait Bev": {
+   "voice": "sarah",
+   "stability": 0.55,
+   "similarity": 0.75,
+   "style": 0.3,
+   "speed": 0.95,
+   "who": "Volt. Round bait seller in a sun hat on the pier. Woman by name and look; dry."
+  },
+  "Zippy": {
+   "voice": "teddy",
+   "stability": 0.35,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.08,
+   "who": "Volt. Academy kid whose power is super-sneezing. Cast as a boy."
+  },
+  "Scoop": {
+   "voice": "valf",
+   "stability": 0.38,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.08,
+   "who": "Volt. Small newspaper kid (\"EXTRA! EXTRA!\"). Gender not stated; cast as a boy."
+  },
+  "Lulu": {
+   "voice": "candy",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.03,
+   "who": "Volt. Academy kid with a ponytail; one line."
+  },
+  "Captain Soggbottom": {
+   "voice": "pirate",
+   "stability": 0.33,
+   "similarity": 0.75,
+   "style": 0.6,
+   "speed": 1.02,
+   "who": "Volt villain (speaker chosen in code). Soggy pirate with a beard (\"BLUB! Ahoy, landlubber!\"). Full sea-dog voice."
+  },
+  "Lady Static": {
+   "voice": "sassy",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.0,
+   "who": "Volt villain (speaker chosen in code). Diva with a million volts in her hair, says \"darling\" and \"sweetie\"."
+  },
+  "The Pigeon Baron": {
+   "voice": "daniel",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.04,
+   "who": "Volt villain (speaker chosen in code). Small gentleman in a monocle on a flying armchair (\"Coo-coo-CAH!\")."
+  },
+  "Gloopzilla": {
+   "voice": "grumble",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 0.9,
+   "who": "Volt villain (speaker chosen in code). House-sized hungry slime (\"him\") who talks in short capitals. Deep and slow."
+  },
+  "Tavia Lark": {
+   "voice": "giselle",
+   "stability": 0.35,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.06,
+   "who": "Colossus. Tour guide (\"Legend-tastic!\") who is the Gale agent (\"she\"). Relentlessly upbeat presenter."
+  },
+  "Doro": {
+   "voice": "emmaline",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.0,
+   "who": "Colossus. The Oracle's small, bookish assistant. Gender not stated; cast as a girl."
+  },
+  "Threeface": {
+   "voice": "grumble",
+   "stability": 0.6,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 0.92,
+   "who": "Colossus. Three-faced stone owl who sets riddles (\"HOO-YES!\"). Deep, slow, dry."
+  },
+  "Oracle Velloa": {
+   "voice": "seer",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 0.95,
+   "who": "Colossus. Sleepy oracle (\"she\") who mostly foresees sandwiches."
+  },
+  "Kip": {
+   "voice": "valf",
+   "stability": 0.38,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.05,
+   "who": "Colossus. Card collector, \"nine and a half\". Gender not stated; cast as a boy."
+  },
+  "Archon Fig": {
+   "voice": "terry",
+   "stability": 0.33,
+   "similarity": 0.75,
+   "style": 0.6,
+   "speed": 1.06,
+   "who": "Colossus. Bald, bearded head of the village who \"panics professionally\". Flustered and loud. (He stands at the finale party next to Professor Sleet, so he must not share Sleet's voice.)"
+  },
+  "Fisher Thalo": {
+   "voice": "spuds",
+   "stability": 0.6,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.93,
+   "who": "Colossus. Old bearded fisherman (\"a good week for an old man\")."
+  },
+  "Nib": {
+   "voice": "timmy",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.05,
+   "who": "Colossus. Smallest head of the sea serpent; apologetic and sneezy."
+  },
+  "Kelavo": {
+   "voice": "adam",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.65,
+   "speed": 0.94,
+   "who": "Colossus. The thunder drummer in the clouds; speaks in capitals, jolly (\"I AM… DRAMATIC.\"). Loud and firm."
+  },
+  "Grumbletide": {
+   "voice": "river",
+   "stability": 0.6,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.88,
+   "who": "Colossus. Five-necked sea serpent (\"she\"): one growl, one sigh, one spoken line."
+  },
+  "Bronze Owlet": {
+   "voice": "miffy",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.05,
+   "who": "Colossus. Little bronze owl pet; one hoot."
+  },
+  "Goat": {
+   "voice": "roger",
+   "stability": 0.6,
+   "similarity": 0.75,
+   "style": 0.3,
+   "speed": 0.95,
+   "who": "Colossus. A goat. \"Meh.\""
+  },
+  "Ottilie": {
+   "voice": "moody",
+   "stability": 0.45,
+   "similarity": 0.8,
+   "style": 0.45,
+   "speed": 1.04,
+   "who": "Tanglewatch. Clockmaker of sixty-one years who hums and says \"dear\"; Tilly grown old. A woman in her eighties, nudged quicker."
+  },
+  "Fen": {
+   "voice": "sarah",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.0,
+   "who": "Tanglewatch, the past. Tall orchard-keeper in a sun hat (\"Grandma Fen\")."
+  },
+  "Ned": {
+   "voice": "spuds",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 0.98,
+   "who": "Tanglewatch. Round moustached bridge-keeper, forty years of cheese and pickle. Grumpy."
+  },
+  "Mayor Constance": {
+   "voice": "lily",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.0,
+   "who": "Tanglewatch, Founding Day. Mayor in a top hat who has lost her speech. Woman by look. Stagey."
+  },
+  "Juni": {
+   "voice": "candy",
+   "stability": 0.38,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.05,
+   "who": "Tanglewatch. Lemonade-stand kid; later called \"great-great-great-grandma Juni\", so a girl."
+  },
+  "Dr. Hesper Dial": {
+   "voice": "alice",
+   "stability": 0.38,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.06,
+   "who": "Tanglewatch. Museum of Time curator who sleeps there (\"she\"). Delighted by everything."
+  },
+  "Nova": {
+   "voice": "emmaline",
+   "stability": 0.42,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.05,
+   "who": "Tanglewatch, the future. Kid who is the whole Resistance. Gender not stated; cast as a girl."
+  },
+  "Brother Whitlock": {
+   "voice": "rowan",
+   "stability": 0.7,
+   "similarity": 0.75,
+   "style": 0.25,
+   "speed": 0.86,
+   "who": "Tanglewatch, the past. Sleepy bearded guild guard who dozes mid-sentence."
+  },
+  "Master Hollis": {
+   "voice": "chris",
+   "stability": 0.48,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.0,
+   "who": "Tanglewatch, the past. Round bearded clockmaker and Tilly's teacher (\"he\")."
+  },
+  "Tik": {
+   "voice": "miffy",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.03,
+   "who": "Tanglewatch, the future. Robot TK-1 who secretly likes flowers (\"BEEP-BOOP!\")."
+  },
+  "Mo Barnacle": {
+   "voice": "pirate",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 0.97,
+   "who": "Tanglewatch. Bearded fisherman who caught a fish from the future."
+  },
+  "Mo the Fourth": {
+   "voice": "roger",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.02,
+   "who": "Tanglewatch, the future. Mo's descendant; one line."
+  },
+  "Ranger Rowan": {
+   "voice": "liam",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.0,
+   "who": "Tanglewatch. Tall ranger with long hair and a ranger hat. Gender not stated; cast as a young man."
+  },
+  "Captain Spray": {
+   "voice": "matilda",
+   "stability": 0.42,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.02,
+   "who": "Tanglewatch, the past. Captain Wendeline Spray of the Steady Hand. Woman."
+  },
+  "Miller Agnes": {
+   "voice": "nana",
+   "stability": 0.55,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.98,
+   "who": "Tanglewatch, the past. The miller; three lines."
+  },
+  "Surveyor Dot": {
+   "voice": "laura",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.05,
+   "who": "Tanglewatch, the past. Surveyor who has named the bridge gears (\"a lady called Dot\")."
+  },
+  "Clerk-9": {
+   "voice": "river",
+   "stability": 0.85,
+   "similarity": 0.75,
+   "style": 0.1,
+   "speed": 0.95,
+   "who": "Tanglewatch, the future. Office robot (\"NOW SERVING: NUMBER ONE.\"). Flat and even."
+  },
+  "SCAN-O-TRON": {
+   "voice": "sigma",
+   "stability": 0.85,
+   "similarity": 0.75,
+   "style": 0.15,
+   "speed": 0.9,
+   "who": "Tanglewatch, the future. Scanner robot on an eleven-year break."
+  },
+  "Farmer Hobb": {
+   "voice": "harry",
+   "stability": 0.35,
+   "similarity": 0.75,
+   "style": 0.55,
+   "speed": 1.03,
+   "who": "Tanglewatch, the past. Bearded farmer shouting at his cow; two lines."
+  },
+  "Ratchet": {
+   "voice": "grumble",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.0,
+   "who": "Tanglewatch. Clockwork guard dog (\"his\"). Only growls and ticks."
+  },
+  "Tamsin Reel": {
+   "voice": "alice",
+   "stability": 0.45,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.03,
+   "who": "Finale. Sailmaker with pins in her mouth who builds the storm-kite, says \"love\". Clear British woman."
+  },
+  "Grunt Pike": {
+   "voice": "roger",
+   "stability": 0.55,
+   "similarity": 0.75,
+   "style": 0.3,
+   "speed": 0.98,
+   "who": "Finale. Gale guard overheard gossiping. Man by look."
+  },
+  "Grunt Moss": {
+   "voice": "lyan",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 1.0,
+   "who": "Finale. The other gossiping guard (bob haircut, freckles). Gender not stated; cast as a woman."
+  },
+  "Gale grunt (far off)": {
+   "voice": "harry",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.35,
+   "speed": 0.97,
+   "who": "Finale. A distant guard (\"Oi. Did you hear something?\")."
+  },
+  "Other grunt (far off)": {
+   "voice": "liam",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.03,
+   "who": "Finale. The distant guard who makes the wind joke."
+  },
+  "Everyone": {
+   "voice": "adam",
+   "stability": 0.3,
+   "similarity": 0.75,
+   "style": 0.7,
+   "speed": 1.0,
+   "who": "Finale. The whole harbor cheering \"HIP HIP... HOORAY!\". One voice here; better as several takes layered."
+  },
+  "Old Barnaby": {
+   "voice": "bill",
+   "stability": 0.55,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 0.92,
+   "who": "Cove. Very old lighthouse keeper on his tenth cup of tea, with stories about his granny's ship. A different man from the Comet's Gus, so a different voice."
+  },
+  "Keeper Winifred": {
+   "voice": "nana",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.0,
+   "who": "Cove. Small old clock keeper of fifty years, says \"dear\"."
+  },
+  "Mayor Wattson": {
+   "voice": "bella",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.5,
+   "speed": 1.05,
+   "who": "Volt. Mayor with giant scissors (\"Snip snip hooray!\"). Woman by look."
+  },
+  "Thea Pressly": {
+   "voice": "sarah",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 1.0,
+   "who": "Colossus. Olive presser, practical and wry. Woman."
+  },
+  "Granny Calla": {
+   "voice": "nana",
+   "stability": 0.5,
+   "similarity": 0.75,
+   "style": 0.4,
+   "speed": 0.97,
+   "who": "Colossus. Small old baker of honey cakes."
+  },
+  "Crier Horatio": {
+   "voice": "adam",
+   "stability": 0.33,
+   "similarity": 0.75,
+   "style": 0.6,
+   "speed": 1.0,
+   "who": "Tanglewatch, the past. Town crier (\"HEAR YE, HEAR YE!\")."
+  },
+  "Minna": {
+   "voice": "cherry",
+   "stability": 0.4,
+   "similarity": 0.75,
+   "style": 0.45,
+   "speed": 1.02,
+   "who": "Frostgear child (was Tilly on that island): Frost (girl building a snow knight) and Tanglewatch (the apprentice clockmaker, \"her\"). Two girls with one name, so one voice."
+  }
+ },
+ "aliases": {
+  "Gloomble ": "Gloomble",
+  "Buffo Brassbuckle ": "Buffo Brassbuckle",
+  "Buffo Brassbuckle  ": "Buffo Brassbuckle",
+  "Mayor Sprocket ": "Mayor Wattson",
+  "Gully": "Postmaster Gully",
+  "Professor Q.": "Professor Quibble",
+  "Tamsin (on the line)": "Tamsin Reel"
+ },
+ "same_person": {
+  "Corvina": "Captain Vex",
+  "Agent Sleet": "Professor Sleet",
+  "Cuckoo Clock": "Mister Tock",
+  "Rolled-up Chart": "Fennick Quill",
+  "The Lantern-Polisher": "Buffo Brassbuckle",
+  "The Phantom": "Dash Dazzleby",
+  "The Phantom Hound": "Bramble"
+ },
+ "skip": [
+  "V-07",
+  "comet_cabinC",
+  "Show the boot-print sketch",
+  "Show the key-cutting ticket",
+  "Show the secret ledger",
+  "LANTERNFALL",
+  "via TWILIGHT TNL",
+  "",
+  "CATCHPHRASE",
+  "GLOVES",
+  "SNACK",
+  "KEY CARD",
+  "Copper pipe",
+  "Steel pipe",
+  "Wooden broom",
+  "Plastic pipe",
+  "Copper wire",
+  "Rubber hose",
+  "Jump rope"
+ ],
+ "varies": {
+  "src/islands/comet.js:1170": [],
+  "src/islands/comet.js:5221": [],
+  "src/islands/hub.js:3607": [
+   "Marlo",
+   "Tess",
+   "Bo"
+  ],
+  "src/islands/volt.js:296": [
+   "Captain Soggbottom"
+  ],
+  "src/islands/volt.js:522": [
+   "Captain Soggbottom"
+  ],
+  "src/islands/volt.js:527": [
+   "Captain Soggbottom"
+  ],
+  "src/islands/volt.js:537": [
+   "Captain Soggbottom"
+  ],
+  "src/islands/volt.js:542": [
+   "Captain Soggbottom"
+  ],
+  "src/islands/volt.js:543": [
+   "Captain Soggbottom"
+  ],
+  "src/islands/volt.js:562": [
+   "Lady Static"
+  ],
+  "src/islands/volt.js:566": [
+   "Lady Static"
+  ],
+  "src/islands/volt.js:615": [
+   "Lady Static"
+  ],
+  "src/islands/volt.js:618": [
+   "Lady Static"
+  ],
+  "src/islands/volt.js:619": [
+   "Lady Static"
+  ],
+  "src/islands/volt.js:636": [
+   "The Pigeon Baron"
+  ],
+  "src/islands/volt.js:644": [
+   "The Pigeon Baron"
+  ],
+  "src/islands/volt.js:674": [
+   "The Pigeon Baron"
+  ],
+  "src/islands/volt.js:675": [
+   "The Pigeon Baron"
+  ],
+  "src/islands/volt.js:681": [
+   "The Pigeon Baron"
+  ],
+  "src/islands/volt.js:684": [
+   "The Pigeon Baron"
+  ],
+  "src/islands/volt.js:685": [
+   "The Pigeon Baron"
+  ],
+  "src/islands/volt.js:708": [
+   "Gloopzilla"
+  ],
+  "src/islands/volt.js:725": [
+   "Gloopzilla"
+  ],
+  "src/islands/volt.js:774": [
+   "Gloopzilla"
+  ],
+  "src/islands/volt.js:776": [
+   "Gloopzilla"
+  ],
+  "src/islands/volt.js:778": [
+   "Gloopzilla"
+  ],
+  "src/islands/volt.js:779": [
+   "Gloopzilla"
+  ],
+  "src/islands/volt.js:1105": [
+   "Captain Soggbottom"
+  ],
+  "src/islands/volt.js:1106": [
+   "Lady Static"
+  ],
+  "src/islands/volt.js:1108": [
+   "The Pigeon Baron"
+  ],
+  "src/islands/volt.js:1109": [
+   "Gloopzilla"
+  ]
+ }
+}

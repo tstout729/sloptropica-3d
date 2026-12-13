@@ -1,7 +1,4 @@
-name: Deploy Sloptropica to GitHub Pages
-
-# Deploys the static site (repo root) to GitHub Pages on every push to main.
-# One-time setup: repo Settings → Pages → "Build and deployment" → Source: "GitHub Actions".
+name: Deploy Sloptropica
 
 on:
   push:
@@ -18,27 +15,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Optional sanity check: run the headless smoke test before deploying.
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: "20"
-      - run: node tools/smoketest.js
+          python-version: '3.x'
+      - run: ./build.sh /tmp/sloptropica.html
+      - run: python3 -m py_compile web/wrap.py
+      - run: test -s /tmp/sloptropica.html
 
   deploy:
     needs: test
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: ./web/build-web.sh https://sloptropica.org
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: web/site
       - id: deployment
         uses: actions/deploy-pages@v4

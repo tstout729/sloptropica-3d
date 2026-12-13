@@ -1,131 +1,26 @@
 # Sloptropica
 
-Sloptropica is a fully vibe-coded thing inspired by poptropica. 
+Sloptropica is a browser-based 3D island adventure built around a Three.js diorama renderer. Gameplay stays readable and responsive on the 2D play plane while the Mac Studio renderer adds depth, materials, lighting, shadows, animation and atmospheric effects.
 
----
+## Build
 
-### Controls
-
-| Action | Keyboard | Touch |
-|---|---|---|
-| Move | ◀ ▶ arrows / A D | on-screen ◀ ▶ pads |
-| Jump (hold for higher) | Space / ▲ / W | ▲ pad |
-| Talk / Interact | E / Enter / F | ✦ pad |
-| Backpack | I / Tab | top-right bag button |
-| Travel Map | M | top-right map button |
-| Pause | Esc / P | top-right pause button |
-| Advance dialogue | Space / E / click | tap |
-
-Fall in a pit? No worries — your slop just pops right back. There's no way to "die."
-
----
-
-## 🗺️ The Islands
-
-1. **Slop Street** — the tutorial home town. Learn the ropes, find the Mayor's
-   missing grandkid, earn your first medallion, and board the blimp.
-2. **Sloppy Shores** — a sunny beach with a dark lighthouse. Relight it by
-   recovering the magic Tide Shells (features the *Crab Catch* minigame).
-3. **Mount Goop** — a volcano that's about to erupt… pudding. Climb it, gather the
-   Cooling Crystals, and crack the vent code (features the *Memory* minigame).
-   *Requires the Sloppy Shores medallion.*
-4. **Neon Sewer** — a glow-in-the-dark underworld with a haywire power grid and far
-   too many slop-rats (features the *Whack* minigame).
-   *Requires the Mount Goop medallion.*
-
-Progress saves automatically to your browser (`localStorage`). Pick **Continue** on
-the title screen to resume.
-
----
-
-## 🚀 Deploy to GitHub Pages
-
-This repo is a static site with `index.html` at the root, so it deploys as-is.
-
-**Easiest (branch deploy):**
-1. Create a GitHub repo and push this folder to the `main` branch.
-2. Repo **Settings → Pages → Build and deployment → Source: "Deploy from a branch"**,
-   branch `main`, folder `/ (root)`. Save.
-3. Your game goes live at `https://<you>.github.io/<repo>/` in a minute or two.
-
-The included `.nojekyll` file makes sure GitHub Pages serves the `js/` folder
-untouched.
-
-**Optional (GitHub Actions):** a workflow at `.github/workflows/deploy.yml` will run
-the headless smoke test and deploy on every push to `main`. To use it, set
-**Settings → Pages → Source: "GitHub Actions"**.
-
-```bash
-git init
-git add .
-git commit -m "Sloptropica v1.0.0"
-git branch -M main
-git remote add origin git@github.com:<you>/sloptropica.git
-git push -u origin main
+```sh
+./build.sh dist/sloptropica.html
+web/build-web.sh https://sloptropica.org
 ```
 
----
+The second command creates the static deploy in `web/site/`. The source build has no runtime server requirement.
 
-## 🧪 Develop & test
+## Accounts and cloud saves
 
-The game has **no dependencies**, but there's a headless smoke test that runs the
-entire game in Node with a mock canvas/DOM — it boots every scene, walks through all
-islands, runs every dialogue and minigame, and fails on any runtime error. Great for
-catching breakage without opening a browser.
+The game uses Supabase Auth for password handling. Passwords never enter localStorage or the game save. LocalStorage remains the offline save and signed-in saves are mirrored to the private `game_saves` row for the player. The account client can fall back to Supabase user metadata while the dedicated table migration is being applied.
 
-```bash
-npm test          # == node tools/smoketest.js
-```
+Apply [supabase/migrations/202612120001_sloptropica_accounts.sql](supabase/migrations/202612120001_sloptropica_accounts.sql) to the dedicated Sloptropica Supabase project. Use the publishable key in `src/core/account.js` or override `window.SLOPTROPICA_SUPABASE_URL` and `window.SLOPTROPICA_SUPABASE_ANON_KEY` before boot.
 
-### Add your own island
+## Character creator
 
-Islands are pure **data files** in `js/data/islands/`. Copy `home.js`, tweak it, and
-add a `<script>` line for it in `index.html` (before `registry.js`). The schema is
-documented at the top of `js/game/world.js`. Decor sprite types live in
-`js/engine/sprites.js`, item icons in `js/engine/ui.js` (`UI.drawIcon`), and the
-dialogue/quest API in `js/game/dialogue.js`.
+The creator exposes three tabs. Face controls include eye color and monocle glasses. Clothes includes the expanded 3D hat, hair and accessory library plus shoes. Build adds body shapes, brows, lips, beard and mustache. These fields are already rendered by the sculpted 3D avatar rig and survive local and cloud saves.
 
----
+## Rendering checks
 
-## 🏗️ How it's built
-
-```
-index.html              # loads everything; no bundler
-css/style.css
-js/
-  util.js               # namespace, math, color, RNG, event bus
-  engine/
-    audio.js            # procedural Web Audio SFX + chiptune music
-    input.js            # keyboard + mouse + touch
-    storage.js          # localStorage save/load
-    renderer.js         # canvas draw helpers + Camera
-    particles.js        # particle pool
-    sprites.js          # procedural scenery/props
-    physics.js          # AABB platformer resolution
-    ui.js               # HUD, dialogue box, panels, icons, touch pad
-    minigames.js        # memory / catch / whack
-  game/
-    avatar.js           # procedural customizable character renderer
-    state.js            # save state: quests, inventory, medallions, flags
-    dialogue.js         # conversation runner + author API
-    entities.js         # Player, NPC, Item
-    world.js            # data-driven island scene + island registry
-  data/islands/*.js     # island content (pure data)
-  scenes/               # title, creator (character maker), map
-  main.js               # boot, scene manager, game loop
-tools/smoketest.js      # headless full-game test (node)
-```
-
-Design notes:
-- **Data-driven islands.** The engine interprets island config objects, so content
-  is decoupled from code and easy to add or verify.
-- **Everything procedural.** Avatars are drawn from parts (skin, hair, face, shirt,
-  pants, hat) with a walk/idle/jump rig. Scenery is canvas primitives. Audio is
-  synthesized at runtime. Zero binary assets ship.
-- **Runs anywhere.** Classic `<script>` tags + a `window.SLOP` namespace mean it
-  works from `file://` and from any static host with no build.
-
-## 📜 License
-
-MIT — see [LICENSE](LICENSE). Sloptropica is an original parody/homage and is not
-affiliated with Poptropica.
+Build and syntax checks run on the Mac Studio. Visual checks use a local headless Chromium screenshot and should also be run through the Mac Studio WebGL runner when it is available. The target is 55 FPS or better at 1920×1080, fewer than 250 draw calls, fewer than 1.5 million triangles, no more than six point lights per scene and zero console errors.
