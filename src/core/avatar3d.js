@@ -35,18 +35,20 @@ const AV3 = (() => {
   const T3 = window.THREE;
   if (!T3 || typeof M3 === 'undefined') return null;
   const V3 = T3.Vector3, TAU3 = Math.PI * 2, DS = T3.DoubleSide;
-  const BODY3 = { kid: [1, 1], tall: [0.95, 1.14], round: [1.22, 0.96], small: [0.95, 0.86] };
+  const BODY3 = { kid: [1, 1.04], tall: [0.94, 1.17], round: [1.18, 1.0], small: [0.95, 0.9] };
   const clamp3 = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp3 = (a, b, t) => a + (b - a) * t;
   const smooth3 = (a, b, x) => { const t = clamp3((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   // authoring head (hair + hats are modelled on it)
-  const HX = 23.9, HY = 22.1, HZ = 22.3;            // head radii
-  const SC = [0, 2.2, -3.5], SR = [25, 24.5, 23.5];  // hair shell centre + radii (authoring space)
+  // A more intentional head silhouette keeps the friendly read while moving away
+  // from the spherical bobblehead of the previous pass.
+  const HX = 21.7, HY = 20.2, HZ = 20.7;            // head radii
+  const SC = [0, 2.0, -3.2], SR = [22.8, 22.2, 21.8];  // hair shell centre + radii (authoring space)
   const surfZ = (x, y) => HZ * Math.sqrt(Math.max(0, 1 - (x / HX) ** 2 - (y / HY) ** 2));
   const shellZ = (x, y) => SC[2] + SR[2] * Math.sqrt(Math.max(0, 1 - (x / SR[0]) ** 2 - ((y - SC[1]) / SR[1]) ** 2));
   // the real head: authoring space warped wider (fuller at the cheeks and jaw, a little narrower on top,
   // flatter under the chin). Separable: x' = x·Ax(y), y' = Fy(y), z' = z·Bz(y).
-  const WX = 1.26, WY = 1.12, WZ = 1.1, CHIN = 0.06 / HY;
+  const WX = 1.17, WY = 1.06, WZ = 1.08, CHIN = 0.075 / HY;
   const bulge = (y) => Math.exp(-(((y + 8) / 9.5) ** 2));
   const Ax = (y) => WX * (1 + 0.075 * bulge(y) - 0.05 * smooth3(2, 24, y));
   const Bz = (y) => WZ * (1 + 0.05 * bulge(y));
@@ -56,9 +58,9 @@ const AV3 = (() => {
   // face depth of the real head at (x, y), and its half-width at height y
   const surfN = (x2, y2) => { const y = FyInv(y2); return surfZ(x2 / Ax(y), y) * Bz(y); };
   const halfW = (y2) => { const y = FyInv(y2); return Ax(y) * HX * Math.sqrt(Math.max(0, 1 - (y / HY) ** 2)); };
-  const HEAD_UP = 21.5;                              // head centre above the head pivot (no neck)
-  const ER = 10.4, EX = 11.7, EY = 5.4;              // eyeball radius, eye centres (real head space)
-  const MY = -13.6;                                   // mouth height
+  const HEAD_UP = 20.2;                              // head centre above the head pivot (no neck)
+  const ER = 8.2, EX = 9.9, EY = 4.8;                // inset eyes, eye centres (real head space)
+  const MY = -12.8;                                  // mouth height
   const EYE_Z = surfN(EX, EY) - ER * 0.3;            // eye centres sit 70% out of the face: they pop
   const YAW = 0.9, HEAD_YAW = 0.4;                   // body turn for facing ±1 (52°); head turns back toward camera (net 29°)
   const COVER = new Set(['cap', 'beanie', 'tophat', 'bandana', 'chef', 'ranger', 'pirate', 'wizard', 'helmet', 'fez', 'sunhat', 'hood']);
@@ -66,7 +68,7 @@ const AV3 = (() => {
   const HATS3 = new Set(['cap', 'beanie', 'tophat', 'bandana', 'chef', 'ranger', 'pirate', 'wizard', 'helmet', 'fez', 'sunhat', 'hood', 'crown', 'goggles', 'bow', 'flower', 'headphones']);
   const BROWLESS = new Set(['cap', 'beanie', 'bandana', 'chef', 'ranger', 'pirate', 'wizard', 'helmet', 'sunhat', 'goggles']);
   const INK3 = '#241b33';
-  const BROWS_ON = false;                            // the lids carry the expressions; no floating brows
+  const BROWS_ON = true;                             // brows make the face readable at a glance
 
   // ---------- colour helpers ----------
   const shC = new Map();
@@ -288,7 +290,7 @@ const AV3 = (() => {
   // the outline colour of a part comes from its material colour, or from the colour a textured material stands for
   const INKOF = new WeakMap();
   const inked = (m, hex) => { INKOF.set(m, hex); return m; };
-  const skinM = (s) => M3.std(s, { rough: 0.74, glow: 0.05 });
+  const skinM = (s) => M3.std(s, { rough: 0.7, glow: 0.035, tex: 'plain' });
   const clothM = (c, rough = 0.86) => M3.std(c, { rough, tex: 'fabric' });
   const hatM = (c, o = {}) => M3.std(c, { rough: o.rough ?? 0.72, metal: o.metal, glow: o.glow, emissive: o.emissive, tex: o.tex, map: o.map, side: DS });
   const GOLD = () => M3.std('#ffcf3f', { rough: 0.32, metal: 0.45, glow: 0.14, emissive: '#ffb21a' });
@@ -359,7 +361,7 @@ const AV3 = (() => {
 
   // ---------- body dimensions ----------
   // small shirt: a soft rounded block, a touch wider at the hem than at the shoulders
-  const PROF = [[10.6, 0], [11.2, 0.1], [11.3, 0.32], [11.0, 0.56], [10.4, 0.72], [9.3, 0.85], [7.2, 0.95], [4.6, 1]];
+  const PROF = [[11.3, 0], [11.8, 0.1], [11.8, 0.32], [11.5, 0.56], [10.9, 0.72], [10.1, 0.85], [9.2, 0.95], [8.3, 1]];
   function profR(t) {
     if (t <= 0) return PROF[0][0] - t * 9;
     if (t >= 1) return PROF[PROF.length - 1][0];
@@ -370,7 +372,7 @@ const AV3 = (() => {
   }
   function dims(L) {
     const key = BODY3[L.body] ? L.body : 'kid', [bw, bh] = BODY3[key];
-    const hipY = 25 * bh, shY = hipY + 21 * bh, hem = hipY - 2.5;
+    const hipY = 26 * bh, shY = hipY + 23.5 * bh, hem = hipY - 2.5;
     const D = { key, bw, bh, hipY, shY, hem, Ht: shY + 2.5 - hem, legW: bw > 1.1 ? 1.18 : 1, ankle: 3.0 };
     D.rAt = (y) => profR((y - D.hem) / D.Ht) * bw;
     D.zAt = (y) => D.rAt(y) * 0.8;
@@ -696,12 +698,15 @@ const AV3 = (() => {
     for (const k of [-1, 1]) { const y = -3.5; P.push(sdE([k * (halfW(y) - 0.4), y, -1.5], [2.3, 4.4, 3.4], [0, 0, k * -0.12])); }
     return sculptOf(P, 1.9, 1.4, { lo: [-38, -28, -29], hi: [38, 28, 31], aoMin: 0.62, ao1: 1.6, ao2: 4 });
   });
-  const eyeballGeo = () => G('eyeball4', () => new T3.SphereGeometry(ER, 32, 22));
-  // a plain dark pupil: a flattened bead pressed into the front of the eyeball
-  const pupilGeo = () => G('pupil4', () => xf(SPH(), [0, 0, ER - 0.62], [3.35, 3.5, 0.9]));
+  const eyeballGeo = () => G('eyeball5', () => new T3.SphereGeometry(ER, 32, 22));
+  // The iris and pupil are separate layered beads. This gives the face a focal
+  // point and lets the selected eye colour read as colour instead of a flat dot.
+  const irisGeo = () => G('iris5', () => xf(SPH(), [0, 0, ER - 0.45], [3.35, 3.55, 0.78]));
+  const pupilGeo = () => G('pupil5', () => xf(SPH(), [0, 0, ER + 0.12], [1.45, 1.7, 0.34]));
+  const catchlightGeo = () => G('catch5', () => xf(SPH_LO(), [-1.05, 1.25, ER + 0.42], [0.62, 0.72, 0.22]));
   // eyelids: the upper lid is a smooth skin dome a little bigger than the eyeball, with a soft rolled edge;
   // the lower lid is a plain cap that only comes up for smiles, squints and blinks
-  const LID_TH = (76 * Math.PI) / 180, LID_R = 1.09;
+  const LID_TH = (72 * Math.PI) / 180, LID_R = 1.06;
   const lidGeo = (up) => G(up ? 'lidU5' : 'lidL5', () => {
     if (!up) return new T3.SphereGeometry(ER * 1.04, 28, 10, 0, TAU3, Math.PI * 0.4, Math.PI * 0.6);
     const cap = new T3.SphereGeometry(ER * LID_R, 32, 12, 0, TAU3, 0, LID_TH), rm = (ER * (1 + LID_R)) / 2;
@@ -714,6 +719,12 @@ const AV3 = (() => {
     g.computeVertexNormals(); return g;
   });
   const cheekGeo = () => G('cheek3', () => merge([-1, 1].map((k) => { const x = k * 18.2, y = -8.4; return E([x, y, surfN(x, y) - 1.0], [4.6, 3.3, 1.4], [0, k * 0.62, 0]); })));
+  const noseGeo = () => G('nose5', () => merge([
+    E([0, -2.0, surfN(0, -2.0) + 0.35], [1.0, 3.2, 1.05], [0.16, 0, 0]),
+    E([0, -5.2, surfN(0, -5.2) + 1.05], [1.9, 1.65, 1.55], [0.05, 0, 0]),
+  ]));
+  const nostrilGeo = () => G('nostril5', () => merge([-1, 1].map((k) => E([k * 0.92, -6.05, surfN(k * 0.92, -6.05) + 2.15], [0.42, 0.32, 0.16]))));
+  const earGeo = () => G('ears5', () => merge([-1, 1].map((k) => E([k * (halfW(-1.5) + 1.15), -1.5, -1.3], [3.4, 5.7, 2.25], [0, 0, k * 0.12]))));
   const freckGeo = () => G('freck2', () => {
     const P = [], F = [[-4, -1.5], [-1.5, -3.2], [1.2, -0.6], [-2.8, 1.5], [2, -2.8], [-0.4, 2.2], [2.8, 1.2]];
     for (const k of [-1, 1]) for (const [dx, dy] of F) { const x = k * (15 + dx), y = -7 + dy; P.push(E([x, y, surfN(x, y) - 0.3], [0.95, 0.95, 0.6])); }
@@ -881,7 +892,7 @@ const AV3 = (() => {
   }
   // outline width for one material range of a part (0 = none)
   const INKC = new T3.Color('#1a1020');
-  const LINE_K = 0; // global outline weight (game px at scale 1); 0 = no outline at all
+  const LINE_K = 0.42; // a restrained ink contour makes the silhouette read at game scale
   function lineOf(p, m) {
     if (!LINE_K || p.lw === false || !m.isMeshStandardMaterial || m.transparent || m.polygonOffset) return null;
     const hex = INKOF.get(m) || '#' + m.color.getHexString(), c = new T3.Color(hex);
@@ -1065,10 +1076,10 @@ const AV3 = (() => {
     const turn = group(spinIn), mirror = group(turn), body = group(mirror);
     const sk = skinM(skin);
 
-    // ---- legs: thin legs in round sneakers ----
+    // ---- legs: shaped legs in layered sneakers ----
     const legLen = (D.hipY - 2 - D.ankle) / 2, lr = 2.1 * D.legW;
     const legs = [];
-    const shoeM = M3.std(shoeC, { rough: 0.7 }), soleM = M3.std('#f4efe4', { rough: 0.8 });
+    const shoeM = M3.std(shoeC, { rough: 0.58, tex: 'fabric' }), soleM = M3.std('#f4efe4', { rough: 0.78 });
     for (const k of [-1, 1]) {
       const hip = group(body, k * 4.3 * D.bw, D.hipY - 2, 0); hip.rotation.order = 'ZXY'; hip.userData.zone = 'leg';
       part(hip, capsule(`thigh2:${D.key}`, lr, legLen), clothM(pantsC), true, true, null, 0.6);
@@ -1080,6 +1091,11 @@ const AV3 = (() => {
         const upper = new T3.SphereGeometry(1, 24, 14, 0, TAU3, 0, Math.PI * 0.56); upper.scale(4.7, 3.5, 7.6); upper.translate(0, -D.ankle + 1.3, 3.2);
         return merge([upper, [sole, 1]]);
       }), [shoeM, soleM], true, true, null, 0.75);
+      part(ankle, G(`shoeStripe5:${D.key}`, () => merge([
+        new T3.RoundedBoxGeometry(5.2, 1.05, 0.72, 2, 0.3).translate(0, -D.ankle + 2.75, 9.35),
+        [new T3.RoundedBoxGeometry(1.0, 3.0, 0.8, 1, 0.25).translate(-2.35, -D.ankle + 1.25, 8.25), 1],
+        [new T3.RoundedBoxGeometry(1.0, 3.0, 0.8, 1, 0.25).translate(2.35, -D.ankle + 1.25, 8.25), 1],
+      ])), [M3.std(shoeC, { rough: 0.45 }), M3.std('#fffaf0', { rough: 0.62 })], true, true, null, 0.28);
       legs.push({ hip, knee, ankle, k });
     }
     part(body, G(`pelvis2:${D.key}`, () => E([0, D.hipY - 1.2, 0], [9.2 * D.bw, 5.2, 7.4 * D.bw])), clothM(pantsC));
@@ -1099,6 +1115,19 @@ const AV3 = (() => {
         xf(new T3.TorusGeometry(5.6, 1.25, 10, 32), [0, D.shY + 1.5, 0.4], [1, 0.92, 1], [Math.PI / 2 - 0.22, 0, 0]),
       ])), clothM(sh(shirt, lum(shirt) > 0.62 ? -0.08 : 0.14)), true, true, null, 0.45);
     }
+    // Every shirt gets a readable construction pass. The shoulder yoke, top
+    // seam, chest patch and hem rib keep flat colours from collapsing into one
+    // smooth blob when the avatar is viewed at world scale.
+    const yokeY = D.shY - 7.8, yokeZ = frontZ(yokeY) + 1.1;
+    part(tw, G(`yoke5:${D.key}`, () => new T3.RoundedBoxGeometry(15.5 * D.bw, 3.2, 1.35, 2, 0.55).translate(0, yokeY, yokeZ)), clothM(sh(shirt, lum(shirt) > 0.58 ? -0.16 : 0.2), 0.9), true, true, null, 0.32);
+    part(tw, G(`seam5:${D.key}`, () => tube([[-8.4 * D.bw, yokeY + 1.8, yokeZ + 0.5], [-4.5 * D.bw, yokeY + 3.1, yokeZ + 0.9], [0, yokeY + 3.55, yokeZ + 1.0], [4.5 * D.bw, yokeY + 3.1, yokeZ + 0.9], [8.4 * D.bw, yokeY + 1.8, yokeZ + 0.5]], 0.32, 20, 5)), M3.std('#fff8df', { rough: 0.82, tex: 'fabric' }), true, true, null, 0.24);
+    const pocketY = D.hipY + 9.4 * D.bh, pocketZ = frontZ(pocketY) + 1.25;
+    part(tw, G(`pocket5:${D.key}`, () => merge([
+      new T3.RoundedBoxGeometry(6.4 * D.bw, 5.0, 1.0, 2, 0.5).translate(-5.6 * D.bw, pocketY, pocketZ),
+      [new T3.RoundedBoxGeometry(6.8 * D.bw, 1.0, 1.35, 1, 0.3).translate(-5.6 * D.bw, pocketY + 2.2, pocketZ + 0.3), 1],
+    ])), [clothM(sh(shirt, -0.14), 0.9), GOLD()], true, true, null, 0.28);
+    const hemY = D.hem + 1.15, hemR = D.rAt(hemY) + 0.2;
+    part(tw, G(`hem5:${D.key}`, () => xf(new T3.TorusGeometry(hemR, 0.72, 8, 36), [0, hemY, 0], [1, 0.8, 1], [Math.PI / 2, 0, 0])), clothM(sh(shirt, lum(shirt) > 0.58 ? -0.2 : 0.16), 0.95), true, true, null, 0.25);
 
     // ---- arms: short sleeve, noodle arm, ball hand ----
     const arms = [], sleeveC = coat ? coatC : shirt, ua = 7.6 * Math.sqrt(D.bh), fa = 6.2;
@@ -1189,14 +1218,17 @@ const AV3 = (() => {
       part(scarfTail, G('scarfTail2', () => merge([new T3.RoundedBoxGeometry(5, 11.5, 1.9, 2, 0.9).translate(0, -5.6, 0), ...[-1.6, 0, 1.6].map((x) => xf(new T3.CylinderGeometry(0.5, 0.4, 2.4, 5), [x, -12.2, 0]))])), sc, true, true, null, 0.5);
     }
 
-    // ---- head: a big round head straight on the shoulders ----
+    // ---- head: a sculpted face with a jaw, ears and inset features ----
     const headPivot = group(tw, 0, D.headPivot, 0); headPivot.rotation.order = 'YXZ';
     const head = group(headPivot, 0, HEAD_UP, 1.2); head.userData.zone = 'none';
     part(head, skullGeo(), sk, true, true, null, 1.0, 'skin');
+    part(head, earGeo(), sk, true, true, null, 0.8, 'skin');
+    part(head, noseGeo(), sk, true, true, null, 0.7, 'skin');
+    part(head, nostrilGeo(), decalM(sh(skin, -0.62), { rough: 0.7 }), false, false, null, false, 'skin');
     if (L.freckles) part(head, freckGeo(), decalM(sh(skin, -0.42)), false, false, null, null, 'skin');
-    // eyes: big white balls with plain dark pupils and smooth skin lids
+    // eyes: inset whites with an iris, pupil and two catchlights
     const eyeStyle = L.eyes || 'round';
-    const whiteM = M3.std('#ffffff', { rough: 0.2, glow: 0.14 }), pupilM = M3.std(sh(L.eyeColor || '#5b3a24', -0.86), { rough: 0.14 });
+    const whiteM = M3.std('#fffaf2', { rough: 0.18, glow: 0.1 }), irisM = M3.std(L.eyeColor || '#5b3a24', { rough: 0.18, glow: 0.04 }), pupilM = M3.std('#17121d', { rough: 0.1 }), catchM = M3.std('#ffffff', { rough: 0.08, glow: 0.65 });
     const lidMs = [sk, M3.std(sh(skin, -0.34), { rough: 0.74 })];
     const eyes = [];
     for (const k of [-1, 1]) {
@@ -1204,7 +1236,9 @@ const AV3 = (() => {
       const ball = group(g), up = group(g), lo = group(g);
       ball.rotation.order = 'YXZ'; up.rotation.order = lo.rotation.order = 'ZYX';
       part(ball, eyeballGeo(), whiteM, false, true, null, 0.42);
+      part(ball, irisGeo(), irisM, false, true, null, false);
       part(ball, pupilGeo(), pupilM, false, true, null, false);
+      part(ball, catchlightGeo(), catchM, false, false, null, false);
       part(up, lidGeo(true), lidMs, false, true, null, 0.4);
       part(lo, lidGeo(false), sk, false, true, null, false);
       eyes.push({ g, ball, up, lo, k });
