@@ -485,7 +485,11 @@ function render() {
   else { drawMap(ctx); postFx(ctx, 'map'); }
   if (creatorPreview && creatorPreview.isConnected) {
     const c = creatorPreview.getContext('2d'); c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 260, 320); // 3x backing store: sharp on dense screens
-    c.fillStyle = vgrad(c, 0, 320, ['#bfe6fa', '#e8f6ff']); c.fillRect(0, 0, 260, 320); c.fillStyle = '#6cc26a'; c.fillRect(0, 270, 260, 50); c.fillStyle = '#4f9e52'; c.fillRect(0, 270, 260, 5);
+    c.fillStyle = vgrad(c, 0, 320, ['#182b56', '#6c92c7']); c.fillRect(0, 0, 260, 320);
+    const halo = c.createRadialGradient(130, 112, 8, 130, 112, 132); halo.addColorStop(0, 'rgba(255,245,207,.7)'); halo.addColorStop(.42, 'rgba(206,231,255,.2)'); halo.addColorStop(1, 'rgba(22,35,72,0)'); c.fillStyle = halo; c.fillRect(0, 0, 260, 270);
+    c.fillStyle = 'rgba(255,255,255,.14)'; for (let x = -80; x < 340; x += 28) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 105, 270); c.lineTo(x + 116, 270); c.lineTo(x + 11, 0); c.closePath(); c.fill(); }
+    c.fillStyle = '#27344d'; c.fillRect(0, 270, 260, 50); c.fillStyle = '#3e5574'; c.fillRect(0, 270, 260, 4);
+    c.strokeStyle = 'rgba(181,220,255,.28)'; c.lineWidth = 1; for (let y = 283; y < 320; y += 10) { c.beginPath(); c.moveTo(0, y); c.lineTo(260, y); c.stroke(); } for (let x = -20; x < 280; x += 22) { c.beginPath(); c.moveTo(130, 270); c.lineTo(x, 320); c.stroke(); }
     c.translate(130, 278); c.scale(2.7, 2.7); c.lineJoin = 'round'; c.lineCap = 'round';
     const L = { ...draft.look }; drawAvatar(c, L, { facing: 1, t: T, hd: true, live: true });
   }
