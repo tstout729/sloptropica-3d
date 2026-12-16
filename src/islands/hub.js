@@ -1735,8 +1735,13 @@ function hubPerson3(K, look, x, y, z, o = {}) {
   try {
     const inst = buildAvatar3D(look);
     inst.root.position.set(x, -y, z); inst.root.scale.setScalar(o.s || 1);
+    inst.root.userData.figure = inst;
+    if (z < -390) inst.root.traverse(m => { m.castShadow = false; });
     K.add(inst.root, { dynamic: true });
-    K.anim((t, dt) => { try { inst.update({ facing: o.face || 1, t, dt, seed: x, mood: o.mood || null, talking: false, moving: false, look: { x: o.lookX || 0, y: 0 } }); } catch (e) { } });
+    K.anim((t, dt) => {
+      inst.root.visible = Math.abs(x - R3.vx - W/2) * K.depthScale(z) < W/2 + 105;
+      if (inst.root.visible) inst.update({ facing: o.face || 1, t, dt, seed: x, mood: o.mood || null, look: { x: o.lookX || 0, y: 0 } });
+    });
     return inst;
   } catch (e) { return null; }
 }
@@ -1751,12 +1756,14 @@ function hubGull3(K, o) {
     K.box({ x: -16, y: 2, w: 12, h: 3, d: 9, col: '#3a3a48', rz: 0.2 });
     if (!o.fly) for (const k of [-1, 1]) K.cyl({ x: 2, y: 18, z: k * 3, r: 1, h: 10, col: '#ffb020', cast: false });
     for (const k of [-1, 1]) {
-      const wg = K.group({ x: 0, y: -3, z: k * 6 });
+      const wg = K.group({ x: 0, y: -3, z: k * 6, dynamic: true });
       K.box({ parent: wg, x: 0, y: 0, z: k * 15, w: 15, h: 2, d: 30, col: '#eef0f8', cast: !!o.fly });
       K.box({ parent: wg, x: -2, y: 0, z: k * 33, w: 11, h: 2, d: 9, col: '#3a3a48', cast: false });
-      wings.push([wg, k]);
+      M3.bake(wg); wings.push([wg, k]);
     }
   });
+  if (o.fly) g.traverse(m => { m.castShadow = false; });
+  M3.bake(g);
   const ph = M3.hsh(o.x) * 6;
   if (o.fly) {
     const { r = 260, sp = 0.35, rz = 0.4 } = o.fly;
@@ -1795,6 +1802,9 @@ function hubCat3(K, o) {
       K.rope({ parent: tail, pts: [[0, 0, 0], [-10, -2, 0], [-16, -12, 2], [-14, -22, 3]], r: 2.6, col: dk });
     }
   });
+  head.userData.dynamic = true;
+  if (tail) tail.userData.dynamic = true;
+  M3.bake(head); M3.bake(g);
   const ph = M3.hsh(o.x) * 6;
   K.anim((t) => {
     if (tail) tail.rotation.x = Math.sin(t * 1.6 + ph) * 0.5;
@@ -1928,7 +1938,7 @@ function hubBoat3(K, o) {
   const wood = '#8a6040', mast = (x, top) => K.cyl({ parent: hull, x, y: dy, r: 4.2, rt: 3, h: top, col: wood, tex: 'bark', tile: 60 });
   const pennant = (x, y, col) => {
     const f = new T3.Mesh(M3.geo('hubpennant', () => { const s = new T3.Shape(); s.moveTo(0, 0); s.lineTo(0, -10); s.lineTo(30, -5); s.closePath(); return new T3.ShapeGeometry(s); }), M3.std(col, { side, rough: 0.9 }));
-    f.position.set(x, -y, 0); hull.add(f); const ph = M3.hsh(o.x) * 6; K.anim((t) => { f.rotation.y = Math.PI + Math.sin(t * 5 + ph) * 0.35; f.scale.x = 1 + Math.sin(t * 9 + ph) * 0.06; });
+    f.userData.dynamic = true; f.position.set(x, -y, 0); hull.add(f); const ph = M3.hsh(o.x) * 6; K.anim((t) => { f.rotation.y = Math.PI + Math.sin(t * 5 + ph) * 0.35; f.scale.x = 1 + Math.sin(t * 9 + ph) * 0.06; });
   };
   const sail = (a, b, c, e, belly, stripe) => { const m = new T3.Mesh(hubSailGeo(a, b, c, e, belly), hubSailMat(o.sail || '#fff8ea', stripe)); m.castShadow = true; m.receiveShadow = true; hull.add(m); return m; };
   if (o.kind === 'sloop' || o.kind === 'gaff') {
@@ -1971,6 +1981,9 @@ function hubBoat3(K, o) {
     pennant(cx + 20, dy - 84, o.flag || '#fff3d6');
     hubPerson3(K, HUB_SAILOR, o.x - 50 * (o.face < 0 ? -1 : 1), o.y - 4 - (h * 0.42 - 4) - 6, o.z + 4, { face: 1, s: 0.9, mood: 'happy' });
   }
+  // The open sea shader does not sample shadows. Keep the deck lit by the sky.
+  if (o.z < -390) g.traverse(m => { m.castShadow = false; });
+  M3.bake(g);
   // gentle bob + roll
   const y0 = g.position.y, ph = M3.hsh(o.x) * 6;
   K.anim((t) => { g.position.y = y0 + Math.sin(t * 1.3 + ph) * 3; g.rotation.z = Math.sin(t * 1.05 + ph) * 0.025; g.rotation.x = Math.sin(t * 0.8 + ph) * 0.02; });
@@ -2051,9 +2064,14 @@ function hubRopeCoil3(K, x, y, z, r = 13) { for (let k = 0; k < 3; k++) K.torus(
 function hubDockSet3d(K) {
   hubSky3(K, [[-700, -700, -3400, 2.6], [500, -880, -3800, 3.2], [1500, -560, -3000, 2.2], [2400, -820, -3600, 3], [3300, -640, -3200, 2.4]]);
   // open sea, distant islands, lighthouse islet (left) and the harbor town on its hill (right)
-  K.water({ x1: -3800, x2: 5600, y: 492, z1: -6400, z2: 230, col: '#2a91d0', amp: 4, opacity: 0.94, deep: '#0d3f6a' });
-  K.hills({ x1: -5000, x2: 7000, y: 496, h: 20, amp: 80, freq: 5, seed: 3, z: -5600, d: 60, col: '#9ab9cf' });
-  K.hills({ x1: -3600, x2: 900, y: 496, h: 10, amp: 70, freq: 3, seed: 8, z: -3600, d: 60, col: '#86b494' });
+  K.water({ x1: -3800, x2: 5600, y: 492, z1: -6400, z2: 230, col: '#189dc2', amp: 5, opacity: .96, deep: '#13487f',
+    shallow: '#3be8ca', shores: [[-420,-1500,272],[320,-70,495],[1080,-230,420],[1710,-130,500]], rip: 1.3 });
+  K.mountains({ x1:-4300, x2:5300, y:710, z:-3700, n:19, hMin:480, hMax:1350, col:'#6279ae', snow:false });
+  K.hills({ x1:-3900, x2:4300, y:510, h:310, amp:290, freq:5, seed:3, z:-2770, d:90, col:'#4f8f9f' });
+  K.hills({ x1:-2700, x2:4200, y:518, h:118, amp:180, freq:5, seed:8, z:-1890, d:80, col:'#479a80' });
+  for (const [x,y,z,s] of [[-1530,-170,-2400,2.3],[-85,-310,-3040,1.4],[1130,-110,-2280,1.1],[2160,-260,-2000,2.5]]) {
+    K.cloud({x,y,z,s,drift:4});
+  }
   hubLighthouse3(K, -420, -1500);
   hubHarborHill3(K);
   // the dock carries on past the play area
@@ -2077,13 +2095,14 @@ function hubDockSet3d(K) {
   for (const [x, z, c] of [[420, -760, '#e8524a'], [1060, -900, '#ffd25a'], [1380, -700, '#e8524a'], [180, -1100, '#ffd25a']]) {
     const g = K.group({ x, y: 494, z, dynamic: true });
     K.cyl({ parent: g, y: 6, r: 14, rt: 11, h: 18, col: c }); K.cyl({ parent: g, y: -12, r: 5, rt: 2, h: 26, col: '#fff8f0' }); K.sphere({ parent: g, y: -40, r: 4, col: c, glow: 1.2 });
+    g.traverse(m => { m.castShadow = false; });
+    M3.bake(g);
     const ph = M3.hsh(x) * 6; K.anim((t) => { g.position.y = -494 + Math.sin(t * 1.6 + ph) * 4; g.rotation.z = Math.sin(t * 1.2 + ph) * 0.12; });
   }
   // --- Kitefish landing stage + lattice mooring mast ---
   K.box({ x: 200, y: 460, z: -110, w: 200, h: 22, d: 150, col: '#b98a5c', tex: 'planks', tile: 70, r: 3 });
   for (let i = 0; i < 3; i++) K.box({ x: 316 + i * 14, y: 460, z: -110, w: 18, h: 16 - i * 5, d: 120, col: '#a77a4e', tex: 'planks', tile: 50 });
   for (const x of [108, 292]) {
-    K.cyl({ x, y: 438, z: -40, r: 3, h: 76, col: '#e8dcc0', metal: 0.3 }); K.sphere({ x, y: 364, z: -40, r: 5, col: '#ffd25a', metal: 0.6 });
     K.flag({ x, y: 438, z: -40, h: 70, w: 34, fh: 16, col: x < 200 ? '#62c6c9' : '#e8524a' });
   }
   const mx = 360, mz = -150;
@@ -2099,9 +2118,15 @@ function hubDockSet3d(K) {
   { // windsock
     const sock = K.group({ x: mx, y: 160, z: mz, dynamic: true });
     K.into(sock, () => { for (let i = 0; i < 4; i++) K.cyl({ x: 10 + i * 11, y: 0, r: 7 - i * 1.2, rt: 7 - (i + 1) * 1.2, h: 11, col: i % 2 ? '#fff3e0' : '#ff8a4a', rz: -Math.PI / 2 }).position.set(8 + i * 11, 0, 0); });
+    M3.bake(sock);
     K.anim((t) => { sock.rotation.y = -0.4 + Math.sin(t * 0.7) * 0.5; sock.rotation.z = -0.1 + Math.sin(t * 2.3) * 0.05; });
   }
   K.rope({ pts: [[mx - 6, 216, mz + 10], [300, 300, -120], [250, 380, -90]], r: 1.8, col: '#c9a46a' });
+  // Bright planters mark the boardwalk edge, behind the walking line.
+  for (const x of [56,396,813,1140,1550]) {
+    hubFlowerBox3(K,x,455,-162,86,{col:'#266e7a'});
+    K.box({x,y:460,z:-155,w:80,h:9,d:14,r:2,col:'#6f4635',tex:'planks'});
+  }
   // --- dock clutter (behind the play plane) ---
   K.crate({ x: 394, y: 460, z: -160, w: 44, h: 38, d: 40 }); K.crate({ x: 398, y: 422, z: -165, w: 32, h: 28, d: 30, col: '#b57a4c' });
   hubText3(K, { text: 'FISH', x: 394, y: 441, z: -139.4, w: 34, h: 14, ink: '#4a2a18' });
@@ -2199,39 +2224,16 @@ function hubDockSet3d(K) {
   K.motes({ x1: -200, x2: 1900, y1: 120, y2: 440, z1: -400, z2: 60, n: 40, kind: 'float', col: '#fff4d0', size: 5, opacity: 0.5 });
 }
 // the Kitefish, as a 3D model (origin = the actor's feet)
-function hubKitefish3(K, a) {
-  const T3 = K.T, kf = K.group({ x: 0, y: 0, z: -80, s: 0.95, dynamic: true });
-  const tails = [];
-  K.into(kf, () => {
-    // balloon body with orange bands
-    K.sphere({ x: 0, y: -100, r: 1, sx: 92, sy: 46, sz: 50, col: '#ffd25a', rough: 0.45, seg: 32 }).scale.set(92, 46, 50);
-    for (let i = -2; i <= 2; i++) { const x = i * 30, f = Math.sqrt(1 - (x / 92) ** 2); const b = new T3.Mesh(M3.geo('hubkfband', () => new T3.CylinderGeometry(1, 1, 11, 36, 1, true)), M3.std('#ff8a5b', { rough: 0.5, side: T3.DoubleSide })); b.position.set(x, 100, 0); b.rotation.z = Math.PI / 2; b.scale.set(46 * f + 1.4, 1, 50 * f + 1.4); b.castShadow = true; kf.add(b); }
-    K.sphere({ x: -20, y: -128, z: 18, r: 30, sx: 1.6, sy: 0.35, sz: 0.8, col: '#fff6c8', glow: 0.25, cast: false });
-    // fins
-    K.extrude({ pts: [[-14, -142], [8, -178], [44, -140]], d: 6, col: '#62c6c9', bevel: 2 });
-    K.extrude({ pts: [[8, -60], [30, -36], [48, -64]], d: 6, col: '#62c6c9', bevel: 2 });
-    for (const k of [-1, 1]) { const fin = K.extrude({ pts: [[20, -96], [46, -84], [26, -76]], d: 4, z: k * 46, col: '#62c6c9', bevel: 1.5 }); fin.rotation.x = k * 0.3; }
-    const tf = K.group({ x: -86, y: -100 });
-    K.extrude({ parent: tf, pts: [[6, 0], [-34, -40], [-24, 0], [-34, 40]], d: 6, col: '#ff8a5b', bevel: 2 });
-    // eye + smile
-    for (const k of [-1, 1]) { K.sphere({ x: 66, y: -108, z: k * 30, r: 11, sz: 0.6, col: '#ffffff' }); K.sphere({ x: 70, y: -107, z: k * 36, r: 5.5, sz: 0.5, col: '#2a2140' }); K.sphere({ x: 72, y: -110, z: k * 38.5, r: 1.6, col: '#ffffff', glow: 1 }); }
-    K.torus({ x: 82, y: -92, r: 8, t: 1.6, arc: 1.4, col: '#2a2140', rz: -1.9 });
-    // ropes + gondola
-    for (const x of [-40, -10, 20, 44]) for (const z of [-22, 22]) K.rope({ pts: [[x, -62, z * 0.9], [x * 0.8, -20, z]], r: 0.9, col: '#5a4a3a' });
-    K.box({ x: 0, y: 2, w: 96, h: 24, d: 56, col: '#a0623d', tex: 'planks', tile: 30, r: 6 });
-    K.box({ x: 0, y: -20, w: 108, h: 7, d: 64, col: '#c98a5a', r: 3 });
-    K.box({ x: 30, y: -27, w: 4, h: 18, d: 4, z: 24, col: '#3a3350' }); K.box({ x: 30, y: -45, w: 22, h: 14, d: 3, z: 24, col: '#e8524a' });
-    tf.userData.dynamic = true; kf.userData.tail = tf;
-    for (let i = 0; i < 3; i++) {
-      const geo = new T3.PlaneGeometry(110, 5, 14, 1); geo.translate(-55, 0, 0);
-      const m = new T3.Mesh(geo, M3.std(['#ff8a5b', '#ffd25a', '#62c6c9'][i], { side: T3.DoubleSide, rough: 0.8 })); m.position.set(-96, 96 - i * 8, (i - 1) * 12); m.castShadow = true; kf.add(m);
-      tails.push([geo, geo.attributes.position.array.slice(), i]);
-    }
-  });
-  return (t) => {
-    kf.position.y = Math.sin(t * 1.6) * 5; kf.rotation.z = Math.sin(t * 1.1) * 0.03;
-    kf.userData.tail.rotation.y = Math.sin(t * 3) * 0.25;
-    for (const [geo, base, i] of tails) { const p = geo.attributes.position; for (let k = 0; k < p.count; k++) { const x = base[k * 3]; p.setY(k, base[k * 3 + 1] + Math.sin(t * 4 + x * 0.06 + i) * 6 * (-x / 110)); p.setZ(k, Math.cos(t * 3 + x * 0.05 + i) * 4 * (-x / 110)); } p.needsUpdate = true; }
+function hubKitefish3(K) {
+  const fish = buildKitefish(K);
+  fish.position.z = -80;
+  // The model is hovering beyond the rear edge of the landing platform.
+  fish.traverse(m => { m.castShadow = false; });
+  fish.rotation.y = -.23;
+  fish.scale.setScalar(1.08);
+  return t => {
+    fish.position.y = 91 + Math.sin(t*1.6)*5;
+    fish.rotation.z = Math.sin(t*1.1)*.045;
   };
 }
 // the pushable FRAGILE? crate (origin = bottom centre)

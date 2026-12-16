@@ -31,6 +31,7 @@ function updateHud() {
   const inPlay = mode === 'play';
   UI.hud.hidden = !(inPlay || mode === 'map');
   UI.place.hidden = !inPlay;
+  $('btnRace').hidden = mode !== 'map' || !!mapState.to;
   if (inPlay && scene) { UI.placeIsland.textContent = (ISLANDS[scene.island] || {}).name || ''; UI.placeScene.textContent = scene.name; }
   const back = mode === 'map' && typeof mapCanClose === 'function' && !!scene && !!S && !!S.island;
   $('btnBag').hidden = !inPlay; $('btnMap').hidden = !(inPlay || back); $('btnMap').querySelector('span').textContent = back ? 'Back' : 'Map';
@@ -60,6 +61,7 @@ function updateCopyBtn() {
 // ---------------- modal ----------------
 let modalOnClose = null;
 function openModal(html, cls = '', onClose) {
+  clearMovement();
   const fresh = UI.modal.hidden;                                   // a window that was closed pops in; re-drawing an open one (tabs) does not
   UI.modal.className = 'modal ' + cls + (fresh ? ' in' : ''); UI.modalBody.innerHTML = html; UI.modal.hidden = false; paused = true;
   modalOnClose = onClose || null;
@@ -268,7 +270,7 @@ function drawStamp(c, id, R) {
 
 // ---------------- closet, copy outfit, shop ----------------
 const PART_KEYS = {
-  Hat: ['hat', 'hatColor'], Hair: ['hair', 'hairColor'], Face: ['glasses', 'beard', 'mustache', 'freckles', 'eyes', 'lips'],
+  Hat: ['hat', 'hatColor'], Hair: ['hair', 'hairColor'], Face: ['glasses', 'beard', 'mustache', 'freckles', 'eyes', 'eyeColor', 'brows', 'lips'],
   Shirt: ['shirt', 'pattern'], Pants: ['pants', 'shoes'], Extras: ['scarf', 'extra', 'extraColor'],
 };
 function lookPreview(cv, look, s = 2.2) {

@@ -39,8 +39,10 @@ function r3Init() {
   try {
     const T3 = window.THREE; if (!T3 || typeof M3 === 'undefined') return false;
     const cv = document.createElement('canvas'); cv.id = 'gl'; cv.setAttribute('aria-hidden', 'true');
+    const context = cv.getContext('webgl2', { antialias: false, powerPreference: 'high-performance', stencil: false });
+    if (!context) return false;
+    const renderer = new T3.WebGLRenderer({ canvas: cv, context });
     $('stage').insertBefore(cv, $('game'));
-    const renderer = new T3.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', stencil: false });
     renderer.setPixelRatio(1);
     renderer.outputColorSpace = T3.SRGBColorSpace;
     renderer.toneMapping = T3.ACESFilmicToneMapping;
@@ -798,8 +800,9 @@ const K3 = (() => {
     box(o) {
       const w = o.w || 40, h = o.h || 40, d = o.d ?? w;
       let g;
-      if (o.r) { g = new T3.RoundedBoxGeometry(w, h, d, o.seg || 2, Math.min(o.r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01)); if (o.tex) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / (o.tile || 128), uv.getY(i) * h / (o.tile || 128)); } }
-      else { g = new T3.BoxGeometry(w, h, d); if (o.tex) M3.boxUV(g, w, h, d, o.tile || 128); }
+      if (o.r) { g = new T3.RoundedBoxGeometry(w, h, d, o.seg || 2, Math.min(o.r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01)); }
+      else g = new T3.BoxGeometry(w, h, d);
+      if (o.tex) M3.boxUV(g, w, h, d, o.tile || 128);
       const m = new T3.Mesh(g, mat(o)); m.position.copy(V(o.x || 0, (o.y || 0) - h / 2, o.z || 0));
       return put(m, o);
     },
@@ -939,6 +942,7 @@ const K3 = (() => {
       const s = o.s || 1, g = K.group({ x: o.x, y: o.y, z: o.z ?? -2500, s, dynamic: true });
       const c = o.col || '#ffffff', sh = o.shade || '#dfe6f4';
       for (let i = 0; i < 7; i++) K.sphere({ parent: g, x: (i - 3) * 34 + M3.hsh(i + o.x) * 10, y: -Math.sin(i / 6 * Math.PI) * 34 - M3.hsh(i * 3 + o.x) * 16, z: M3.hsh(i * 9) * 20, r: 34 + Math.sin(i / 6 * Math.PI) * 22, col: i % 3 ? c : sh, ico: 2, rough: 1, cast: false, recv: false });
+      M3.bake(g);
       if (o.drift !== 0) { const x0 = g.position.x, sp = o.drift || 8, span = o.span || 4000; R3.anims.push((t) => { g.position.x = x0 + ((t * sp) % span); }); }
       return g;
     },
@@ -1001,18 +1005,39 @@ const K3 = (() => {
       const g = K.group({ x: 0, y: 0, z: o.z || 0, dynamic: true }), n = o.n || 12, cols = o.cols || ['#e8524a', '#ffd25a', '#4fb0e8', '#6cc26a', '#f08ad8'];
       const pts = []; for (let i = 0; i <= 20; i++) { const u = i / 20; pts.push(V(lerp(o.x1, o.x2, u), lerp(o.y1, o.y2, u) + Math.sin(u * Math.PI) * (o.sag ?? 40), 0)); }
       const curve = new T3.CatmullRomCurve3(pts); const tube = new T3.Mesh(new T3.TubeGeometry(curve, 40, 1.2, 5), M3.std('#5a4a3a')); g.add(tube);
-      const flags = [];
-      for (let i = 0; i < n; i++) { const p = curve.getPoint((i + 0.5) / n); const f = new T3.Mesh(M3.geo('pennant', () => { const s = new T3.Shape(); s.moveTo(-10, 0); s.lineTo(10, 0); s.lineTo(0, -26); s.closePath(); return new T3.ShapeGeometry(s); }), M3.std(cols[i % cols.length], { side: T3.DoubleSide, rough: 0.9 })); f.position.copy(p); f.castShadow = true; g.add(f); flags.push(f); }
-      R3.anims.push((t) => { for (let i = 0; i < flags.length; i++) { const f = flags[i]; f.rotation.x = Math.sin(t * 3 + i) * 0.3 + Math.sin(t * 7.3 + i * 2.1) * 0.12; f.rotation.z = Math.sin(t * 2.1 + i * 1.3) * 0.07; } });
+      // One cloth mesh per string. Bend each pennant more towards its free end.
+      const geo = new T3.PlaneGeometry(20,26,2,6);
+      const pos = geo.attributes.position;
+      for (let i=0; i<pos.count; i++) {
+        const v = geo.attributes.uv.getY(i);
+        pos.setXYZ(i,pos.getX(i)*v,26*(v-1),Math.sin(v*Math.PI)*2);
+        geo.attributes.uv.setXY(i,pos.getX(i)/30,pos.getY(i)/30);
+      }
+      geo.computeVertexNormals();
+      const flags = new T3.InstancedMesh(geo,M3.std('#ffffff',{side:T3.DoubleSide,tex:'fabric'}),n);
+      const poses = Array.from({length:n},(_,i) => {
+        const f = new T3.Object3D(); f.position.copy(curve.getPoint((i+.5)/n));
+        flags.setColorAt(i,new T3.Color(cols[i%cols.length])); return f;
+      });
+      flags.castShadow = true; g.add(flags);
+      R3.anims.push(t => {
+        for (let i=0; i<n; i++) {
+          const f = poses[i], phase = t*3-i*.67;
+          f.rotation.x = .26+.37*Math.sin(phase)+.13*Math.sin(phase*2.3);
+          f.rotation.z = .12*Math.sin(phase*.7);
+          f.updateMatrix(); flags.setMatrixAt(i,f.matrix);
+        }
+        flags.instanceMatrix.needsUpdate = true;
+      });
       return g;
     },
     // waving flag on a pole. x,y = pole foot
     flag(o) {
-      const h = o.h || 160, g = K.group({ x: o.x, y: o.y, z: o.z || 0, dynamic: true });
+      const h = o.h || 160, g = K.group({ x: o.x, y: o.y, z: o.z || 0 });
       K.cyl({ parent: g, x: 0, y: 0, r: 3, h, col: '#d8d8e0', metal: 0.6, rough: 0.3 }); K.sphere({ parent: g, x: 0, y: -h - 4, r: 6, col: '#e0b04e', metal: 0.8, rough: 0.3 });
       const geo = new T3.PlaneGeometry(o.w || 70, o.fh || 44, 12, 4); geo.translate((o.w || 70) / 2, 0, 0);
       const base = geo.attributes.position.array.slice();
-      const fm = new T3.Mesh(geo, o.map ? new T3.MeshStandardMaterial({ map: o.map, side: T3.DoubleSide, roughness: 0.9 }) : M3.std(o.col || '#e8524a', { side: T3.DoubleSide, rough: 0.9 })); fm.position.set(3, h - (o.fh || 44) / 2 - 4, 0); fm.castShadow = true; g.add(fm);
+      const fm = new T3.Mesh(geo, o.map ? new T3.MeshStandardMaterial({ map: o.map, side: T3.DoubleSide, roughness: 0.9 }) : M3.std(o.col || '#e8524a', { side: T3.DoubleSide, tex: 'fabric' })); fm.userData.dynamic = true; fm.position.set(3, h - (o.fh || 44) / 2 - 4, 0); fm.castShadow = true; g.add(fm);
       const nr = geo.attributes.normal;
       R3.anims.push((t) => {
         const p = geo.attributes.position;
@@ -1294,7 +1319,13 @@ function r3PlatMesh(K, p) {
 
 // ---------- building a scene ----------
 function r3Dispose(obj) {
-  obj.traverse((o) => { if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose(); });
+  const figures = [];
+  obj.traverse(o => { if (o.userData.figure) figures.push(o.userData.figure); });
+  for (const figure of figures) figure.dispose();
+  obj.traverse(o => {
+    if (o.isInstancedMesh) o.dispose();
+    if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
+  });
 }
 function r3Build(sc) {
   const T3 = THREE, S3 = R3.scene;
@@ -1327,7 +1358,7 @@ function r3Build(sc) {
   });
   // dark scenes: light pool for the player's lantern and scene.lights()
   if (sc.dark) {
-    for (let i = 0; i < 7; i++) { const l = new T3.PointLight(sc.lightCol || '#ffd9a0', 0, 300, 0); S3.add(l); R3.pool.push(l); }
+    for (let i = 0; i < 6; i++) { const l = new T3.PointLight(sc.lightCol || '#ffd9a0', 0, 300, 0); S3.add(l); R3.pool.push(l); }
   }
   M3.bake(root);
   r3Sharpen(root);
@@ -1447,7 +1478,7 @@ function r3Frame(dt) {
           if (cr.label) K3.picture({ x: 0, y: -cr.h / 2, z: cz + cd / 2 + 1.5, w: cr.w * 0.7, h: cr.h * 0.45, alpha: true, key: 'crate' + cr.label, draw(c, w, h) { let fz = h * 0.6; c.font = `800 ${fz}px Sniglet, Nunito, sans-serif`; const tw = c.measureText(cr.label).width; if (tw > w * 0.92) { fz *= w * 0.92 / tw; c.font = `800 ${fz}px Sniglet, Nunito, sans-serif`; } c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(40,20,10,.85)'; c.fillText(cr.label, w / 2, h / 2); } });
         }
       });
-      R3.root.add(m); R3.crates.set(cr, m);
+      M3.bake(m); R3.root.add(m); R3.crates.set(cr, m);
     }
     m.position.set(cr.x, -cr.y, 0); seen.add(cr);
   }
@@ -1468,12 +1499,15 @@ function r3Frame(dt) {
     const hidden = a.hideWhen && a.hideWhen();
     if (a.look && typeof buildAvatar3D === 'function') {
       const inst = r3Avatar(a, a.look); live.add(a);
-      inst.root.visible = !hidden;
+      // Keep a shadow margin, but skip rigs well beyond the visible stage.
+      const margin = 156 * Math.max(1, a.scale || 1);
+      inst.root.visible = !hidden && Math.abs(a.x-cx) < W/2+margin && Math.abs(a.y-cy) < H/2+margin;
+      if (!inst.root.visible) continue;
       const face = a.face != null && (a.moving || a.fixedFace) ? a.face : (P.x < a.x ? -1 : 1);
       if (!a.moving) a.face = face;
       const az0 = a.behind ? -40 : a.front ? 40 : 0, s0 = a.scale || 1;
       let zo = a._zo || 0;
-      if (!hidden) {
+      {
         const lt = clamp((Math.abs(P.x - a.x) - 60 * s0) / (64 * s0), 0, 1), c = Math.abs(P.y - a.y) < 150 ? 1 - lt * lt * (3 - 2 * lt) : 0;
         const pz = az0 > 20 ? az0 - 58 : clamp(az0 + 58, 12, 36);          // where the player should walk to clear this figure
         if (c > laneC) { laneC = c; laneZ = pz; }
@@ -1481,7 +1515,7 @@ function r3Frame(dt) {
       }
       inst.root.position.set(a.x, -a.y, az0 + zo);
       inst.root.scale.setScalar(a.scale || 1);
-      if (!hidden) nb = r3BlobAt(nb, sc, a.x, a.y, inst.root.position.z, a.scale || 1);
+      nb = r3BlobAt(nb, sc, a.x, a.y, inst.root.position.z, a.scale || 1);
       const talking = isTalking(a.name);
       inst.update({ viewYaw: Math.atan2(cx - a.x, R3.D), facing: face, t: T, dt, seed: a.x, talking, moving: a.moving, walk: a.walkT, mood: (talking && dlg.mood) || a.mood, look: { x: P.x - a.x, y: (P.y - 60) - (a.y - 90) } });
     } else if (a.model3d) {

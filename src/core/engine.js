@@ -15,7 +15,7 @@ const SONGS = {};
 
 let S = null;            // the save file
 let scene = null;        // active scene definition
-let mode = 'title';      // title | creator | play | map
+let mode = 'title';      // title | creator | play | map | rally
 let T = 0;
 let paused = false;
 const cam = { x: 0, y: 0, shake: 0, shakeT: 0, lead: 0 };   // lead: how far the view looks ahead of the player
@@ -73,6 +73,7 @@ function goScene(id, spawn, instant) {
     scene = SCENES[id];
     S.scene = id; S.spawn = { x: spawn.x, y: spawn.y };
     if (scene.island) { S.island = scene.island; (S.last || (S.last = {}))[scene.island] = { scene: id, x: spawn.x, y: spawn.y }; }   // last: where you were on each island, so flying back picks up there
+    clearMovement(); P.coyote = P.drop = 0;
     P.x = spawn.x; P.y = spawn.y; P.vx = 0; P.vy = 0; P.climb = null; P.target = null; P.pending = null; P.plat = null; P.hurtT = 0; P.onGround = false;
     if (spawn.facing) P.facing = spawn.facing;
     lastEntry = { x: spawn.x, y: spawn.y };
@@ -96,6 +97,7 @@ function goScene(id, spawn, instant) {
 let sceneTitle = null;
 function startFade(cb) { if (fade.dir) return; fade.dir = 1; fade.cb = cb; sfx('whoosh'); }
 function respawn() {
+  clearMovement(); P.plat = null; P.onGround = false; P.coyote = P.drop = 0;
   sfx('hurt'); shake(6, 0.25);
   startFade(() => { P.x = lastEntry.x; P.y = lastEntry.y; P.vx = 0; P.vy = 0; P.climb = null; P.target = null; snapCamera(); });
 }
@@ -221,7 +223,7 @@ function movePlats(dt) {
   }
 }
 const keys = {};
-let jumpQueued = false;
+let jumpQueued = false, jumpBuffer = 0;
 function updatePlayer(dt) {
   const L = keys.ArrowLeft || keys.KeyA, R = keys.ArrowRight || keys.KeyD;
   const U = keys.ArrowUp || keys.KeyW, D = keys.ArrowDown || keys.KeyS;
@@ -238,6 +240,9 @@ function updatePlayer(dt) {
   if (P.hurtT > 0) P.hurtT -= dt;
   P.squash *= Math.pow(0.0001, dt);
 
+  // A press just before landing is still valid on the next grounded step.
+  jumpBuffer = jumpQueued ? .11 : Math.max(0, jumpBuffer - dt);
+  jumpQueued = false;
   if (P.onGround && P.plat && P.plat.move) { P.x += P.plat.dx; P.y = P.plat.y; }
 
   // ladders
@@ -250,26 +255,30 @@ function updatePlayer(dt) {
     if (U || D) { P.walk += dt * 10; P.stepT += dt; if (P.stepT > 0.22) { P.stepT = 0; sfx('step'); } }
     if (P.y <= l.top) { P.y = l.top; P.climb = null; P.onGround = true; P.vy = 0; }
     else if (P.y >= l.bot) { P.y = l.bot; P.climb = null; }
-    if (jumpQueued && dir) { P.climb = null; P.vy = -JUMP * 0.65; P.vx = dir * SPEED; }
-    jumpQueued = false;
+    if (jumpBuffer && dir) { P.climb = null; P.plat = null; P.onGround = false; P.coyote = 0; P.vy = -JUMP * 0.65; P.vx = dir * SPEED; }
+    jumpBuffer = 0;
     if (P.climb) return;
   }
 
   const ice = P.onGround && P.plat && (P.plat.ice || P.plat.s === 'ice');
-  const accel = ice ? 2.2 : P.onGround ? 16 : 6.5;
+  const reversing = dir * P.vx < 0;
+  const accel = ice ? 2.25 : P.onGround ? (!dir || reversing ? 26 : 19) : reversing ? 9 : 7;
   const hurtSlow = P.hurtT > 0.7 ? 0 : 1;
   const M_ = P.mods || {};
-  P.vx += (dir * SPEED * (M_.speed || 1) * hurtSlow - P.vx) * Math.min(1, dt * accel);
+  P.vx += (dir * SPEED * (M_.speed || 1) * hurtSlow - P.vx) * (1 - Math.exp(-dt * accel));
   if (dir) P.facing = dir;
   if (P.onGround) P.coyote = 0.09; else P.coyote -= dt;
-  if (jumpQueued && (P.onGround || P.coyote > 0)) {
-    P.vy = -(P.jumpPower || JUMP * (M_.jump || 1)); P.onGround = false; P.plat = null; P.coyote = 0; sfx('jump'); P.squash = -0.6;
-  } else if (jumpQueued && P.airLeft > 0) {
+  if (jumpBuffer && (P.onGround || P.coyote > 0)) {
+    jumpBuffer = 0;
+    // Carry some lift momentum without making a descending platform shorten a jump.
+    const lift = P.onGround && P.plat?.move && dt > 0 ? clamp(-P.plat.dy / dt * .32, 0, 70) : 0;
+    P.vy = -(P.jumpPower || JUMP * (M_.jump || 1)) - lift; P.onGround = false; P.plat = null; P.coyote = 0; sfx('jump'); P.squash = -0.6;
+  } else if (jumpBuffer && P.airLeft > 0) {
+    jumpBuffer = 0;
     P.airLeft--; P.vy = -JUMP * 0.85 * (M_.jump || 1); sfx('boing'); P.squash = -0.6; sparkle(P.x, P.y - 10, '#c9f0ff', 10);
   }
   P.jumpPower = 0;
-  jumpQueued = false;
-  if (D && P.onGround && P.plat && !P.plat.ground && !P.plat.crate) { P.drop = 0.25; P.onGround = false; P.plat = null; }
+  if (D && P.onGround && P.plat && !P.plat.ground && !P.plat.crate) { jumpBuffer = P.coyote = 0; P.drop = 0.25; P.onGround = false; P.plat = null; }
   if (P.drop > 0) P.drop -= dt;
 
   P.vy += G * dt; if (P.vy > 1500) P.vy = 1500;
@@ -295,10 +304,10 @@ function updatePlayer(dt) {
   if (P.vy >= 0) {
     for (const p of allPlats()) {
       if (P.drop > 0 && !p.ground && !p.crate) continue;
-      const top = p.y, prevTop = p.py ?? p.y;
+      const top = p.y, prevTop = was && P.plat === p ? top : p.py ?? top;
       if (P.x > p.x - 8 && P.x < p.x + p.w + 8 && py <= prevTop + 3 && P.y >= top) {
         P.y = top; P.onGround = true; P.plat = p;
-        if (p.bounce) { P.vy = -p.bounce; P.onGround = false; P.plat = null; sfx('boing'); P.squash = 0.8; if (p.onBounce) p.onBounce(); break; }
+        if (p.bounce) { jumpBuffer = P.coyote = 0; P.vy = -p.bounce; P.onGround = false; P.plat = null; sfx('boing'); P.squash = 0.8; if (p.onBounce) p.onBounce(); break; }
         if (!was) { if (P.vy > 900) { sfx('thud'); shake(2, 0.1); } else sfx('land'); dust(P.x, P.y); P.squash = Math.min(1, P.vy / 1400); if (p.onLand) p.onLand(); }
         P.vy = 0;
         break;
@@ -341,6 +350,7 @@ function travelExit(e) {
 }
 function hurt(fromX, power = 1) {
   if (P.hurtT > 0) return;
+  jumpQueued = false; jumpBuffer = P.coyote = 0;
   P.hurtT = 1.2; P.climb = null;
   P.vx = Math.sign(P.x - fromX || 1) * 430 * power; P.vy = -500 * power; P.onGround = false; P.plat = null; P.target = null;
   sfx('hurt'); shake(5, 0.2); burst(P.x, P.y - 50, ['#fff', '#ffb3b3'], 10);
@@ -384,8 +394,9 @@ function confetti(n = 80) {
 }
 function sparkle(x, y, col = '#fff6c8', n = 8) { for (let i = 0; i < n; i++) particles.push({ x: x + (Math.random() - 0.5) * 30, y: y + (Math.random() - 0.5) * 30, vx: (Math.random() - 0.5) * 40, vy: -40 - Math.random() * 60, g: 0, life: 0.7 + Math.random() * 0.5, t: 0, col, r: 2.5, star: true }); }
 // dust: soft puffs that swell and slow as they fade (puff: true draws the soft sprite)
-function stepDust(x, y) { for (let i = 0; i < 2; i++) particles.push({ x: x + (Math.random() - 0.5) * 8, y: y - 2, vx: (Math.random() - 0.5) * 50, vy: -16 - Math.random() * 22, g: 0, life: 0.36, t: 0, col: '#fff', r: 3.4, puff: true, a: 0.34 }); }
-function dust(x, y) { for (let i = 0; i < 7; i++) particles.push({ x: x + (Math.random() - 0.5) * 24, y: y - 2, vx: (Math.random() - 0.5) * 170, vy: -24 - Math.random() * 46, g: 0, life: 0.5 + Math.random() * 0.15, t: 0, col: '#fff', r: 5, puff: true, a: 0.62 }); }
+const footfallColors = { dock:'#fad397', floor:'#f0c198', sand:'#ffe5af', grass:'#b2de7b', ice:'#b3f4ff', stone:'#d7cec6', brass:'#ffce63' };
+function stepDust(x, y) { for (let i = 0; i < 2; i++) particles.push({ x: x + (Math.random() - 0.5) * 8, y: y - 2, vx: (Math.random() - 0.5) * 50, vy: -16 - Math.random() * 22, g: 0, life: 0.36, t: 0, col: footfallColors[P.plat?.s] || '#fff', r: 3.4, puff: true, a: 0.34 }); }
+function dust(x, y) { for (let i = 0; i < 7; i++) particles.push({ x: x + (Math.random() - 0.5) * 24, y: y - 2, vx: (Math.random() - 0.5) * 170, vy: -24 - Math.random() * 46, g: 0, life: 0.5 + Math.random() * 0.15, t: 0, col: footfallColors[P.plat?.s] || '#fff', r: 5, puff: true, a: 0.62 }); }
 let _puff = null;
 function puffSprite() {
   if (_puff) return _puff;

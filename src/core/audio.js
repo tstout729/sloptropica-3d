@@ -104,3 +104,8 @@ function setSound(on) { soundOn = on; if (master) master.gain.value = on ? 0.55 
 // Shared songs (islands add their own)
 SONGS.map = { bpm: 96, root: 349, wave: 'triangle', mel: [0, null, 2, 4, 7, null, 9, 7, 4, null, 2, 4, 0, null, null, null, 0, null, 4, 7, 9, null, 12, 9, 7, null, 4, 2, 4, null, null, null], bass: [0, null, 0, null, 7, null, 7, null, 9, null, 9, null, 5, null, 7, null], chords: [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]], drums: 'k...h...k.k.h...', pad: 'sine' };
 SONGS.title = { bpm: 104, root: 392, wave: 'square', mel: [0, 4, 7, 12, null, 11, 9, 7, 9, null, 7, 4, 2, null, null, null, 4, 5, 7, 9, null, 7, 4, 2, 0, null, 2, 4, 0, null, null, null], bass: [0, null, 0, 7, 5, null, 5, 0, 9, null, 9, 4, 7, null, 7, 2], chords: [[0, 4, 7], [5, 9, 12], [9, 12, 16], [7, 11, 14]], drums: 'k...s...k.k.s..h', pad: 'triangle' };
+SONGS.rally = {
+  bpm: 142, root: 392, wave: 'triangle', drums: 'k.h.s.h.kkh.s.kh', pad: 'sine',
+  mel: [7,null,9,12,14,null,12,9,7,4,7,null,9,7,4,null,5,null,7,9,12,9,7,null,2,4,7,9,11,null,14,null],
+  bass: [0,7,0,7,9,4,9,4,5,0,5,0,7,2,7,2], chords: [[0,4,7],[9,12,16],[5,9,12],[7,11,14]]
+};

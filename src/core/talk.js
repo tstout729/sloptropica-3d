@@ -13,7 +13,7 @@ let dlg = null;
 function say(lines, onDone) {
   if (dlg) { dlg.lines.splice(dlg.i + 1, 0, ...lines); if (onDone) { const prev = dlg.onDone; dlg.onDone = () => { if (prev) prev(); onDone(); }; } return; }
   dlg = { lines: lines.slice(), i: -1, onDone, text: '', shown: 0, wait: 0, choices: null, hover: -1, rects: [] };
-  paused = true; P.target = null; P.pending = null; P.vx = 0;   // (no walking on the spot while talking)
+  clearMovement(); paused = true; P.target = null; P.pending = null; P.vx = 0;   // (no walking on the spot while talking)
   nextLine();
 }
 function dlgActor() {
@@ -186,9 +186,13 @@ function drawCaption(c, text, name, more, portraitActor) {
   c.fillStyle = 'rgba(34,28,53,.12)'; c.fillRect(bx + 4, by + bh, bw - 4, 5);
   if (hasP) {
     c.save(); rr(c, bx + 12, by + 12, 72, 72, 36); c.fillStyle = '#ffe1a0'; c.fill(); c.clip();
-    c.translate(bx + 48, by + 12 + 72 * 0.5 + 40 * (portraitActor.portraitY ?? 1)); const s = portraitActor.portraitScale || 0.8; c.scale(s, s);
-    if (portraitActor.look) drawAvatar(c, portraitActor.look, { facing: 1, t: T, talking: dlg.shown < dlg.text.length, noShadow: true });
-    else if (portraitActor.draw) portraitActor.draw(c, T, portraitActor);
+    const face = portraitActor.look && avatarPortrait(portraitActor.look, portraitActor.mood);
+    if (face) c.drawImage(face, bx + 12, by + 12, 72, 72);
+    else {
+      c.translate(bx + 48, by + 12 + 72 * 0.5 + 40 * (portraitActor.portraitY ?? 1)); const s = portraitActor.portraitScale || 0.8; c.scale(s, s);
+      if (portraitActor.look) drawAvatar(c, portraitActor.look, { facing: 1, t: T, talking: dlg.shown < dlg.text.length, noShadow: true });
+      else if (portraitActor.draw) portraitActor.draw(c, T, portraitActor);
+    }
     c.restore(); rr(c, bx + 12, by + 12, 72, 72, 36); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
   }
   const tx = bx + 22 + (hasP ? 86 : 0);

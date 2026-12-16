@@ -26,7 +26,7 @@ function rmBuild() {
     RM.cam.position.set(480, 820, 900); RM.cam.lookAt(480, 0, -80); RM.cam.updateMatrixWorld();
     RM.ray = new T3.Raycaster();
   }
-  if (RM.scene) { RM.scene.traverse((o) => { if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose(); }); }
+  if (RM.scene) { RM.rider?.dispose(); RM.sun.shadow.dispose(); RM.scene.traverse((o) => { if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose(); }); }
   const sc = new T3.Scene(); RM.scene = sc; RM.isl = {}; RM.anims = []; RM.fish = null; RM.rider = null; RM.riderKey = '';
   sc.background = gradTex(['#3d8fd6', '#8fd0f4', '#fde7c8']);
   sc.fog = new T3.Fog('#cfe7f5', 1800, 5200);
@@ -48,8 +48,9 @@ function rmBuild() {
       K3.motes({ x1: -400, x2: 1400, y1: -6, y2: -2, z1: -1600, z2: 600, n: 260, size: 5, col: '#ffffff', opacity: 0.8 });
       // drifting clouds high above
       for (let i = 0; i < 9; i++) {
-        const g = K3.group({ x: -600 + i * 330, y: -330 - (i % 3) * 60, z: -1200 + (i * 517 % 1500), s: 0.9 + M3.hsh(i) * 0.6, dynamic: true });
+        const g = K3.group({ x: -600 + i * 330, y: -330 - (i % 3) * 60, z: -1200 + (i * 517 % 1500), s: 0.42 + M3.hsh(i) * 0.32, dynamic: true });
         for (let k = 0; k < 6; k++) K3.sphere({ parent: g, x: (k - 2.5) * 34, y: -Math.sin(k / 5 * Math.PI) * 26, z: M3.hsh(k + i) * 30, r: 30 + Math.sin(k / 5 * Math.PI) * 20, col: k % 2 ? '#ffffff' : '#e6eef8', ico: 2, rough: 1, cast: true, recv: false });
+        M3.bake(g);
         const x0 = g.position.x; RM.anims.push((t) => { g.position.x = -900 + ((x0 + 900 + t * 10) % 3400); });
       }
       // islands
@@ -129,28 +130,66 @@ function rmIsland(id, R) {
 function rmFog(R, col) {
   const K = K3, g = K.group({ x: 0, y: 0, z: 0, dynamic: true });
   for (let i = 0; i < 9; i++) K.sphere({ parent: g, x: Math.cos(i * 0.7) * R * 0.6, y: -R * 0.25 - (i % 3) * R * 0.12, z: Math.sin(i * 0.7) * R * 0.5, r: R * (0.35 + M3.hsh(i) * 0.15), col: col || '#eef2fa', ico: 2, rough: 1 });
+  M3.bake(g);
   RM.anims.push((t) => { g.rotation.y = t * 0.05; });
 }
-// a kite-winged fish the player rides between islands
-function rmFishBuild() {
-  const T3 = THREE, g = new T3.Group();
-  const saveA = R3.anims; R3.anims = RM.anims;
-  K3.into(g, () => {
-    K3.sphere({ x: 0, y: 0, r: 34, sx: 1.6, sy: 0.85, sz: 0.85, col: '#ff8a5b', rough: 0.5 });
-    K3.sphere({ x: 10, y: 8, r: 26, sx: 1.6, sy: 0.6, sz: 0.8, col: '#ffe0b0', rough: 0.5 });
-    for (const k of [-1, 1]) { K3.sphere({ x: 38, y: -8, z: k * 20, r: 8, col: '#ffffff', rough: 0.2 }); K3.sphere({ x: 42, y: -8, z: k * 25, r: 4.5, col: '#1a1a2a', rough: 0.2 }); }
-    const sail = K3.extrude({ pts: [[0, 0], [-40, -46], [0, -120], [40, -46]], d: 2, col: '#62c6c9', rough: 0.8, side: THREE.DoubleSide }); sail.position.set(-6, 26, 0); sail.rotation.y = 1.2;
-    K3.extrude({ pts: [[0, -2], [-36, -46], [0, -60]], d: 2.4, col: '#ffd25a', rough: 0.8 }).position.set(-6, 26, 0);
-    K3.rope({ pts: [[-10, -10, 0], [-6, -60, 0], [4, -100, 0]], r: 1.5, col: '#5a4a3a' });
-    const tail = K3.group({ x: -54, y: 0, z: 0, dynamic: true });
-    K3.extrude({ parent: tail, pts: [[0, 0], [-34, -30], [-24, 0], [-34, 30]], d: 6, col: '#ff8a5b' });
-    RM.anims.push((t) => { tail.rotation.y = Math.sin(t * 6) * 0.35; });
-    const ribs = []; for (let i = 0; i < 3; i++) { const r = K3.rope({ pts: [[-60, -4 + i * 6, 0], [-100, -4 + i * 6, 8], [-140, -4 + i * 6, -6]], r: 2, col: ['#ff8a5b', '#ffd25a', '#62c6c9'][i], dynamic: true }); ribs.push(r); }
-    RM.anims.push((t) => ribs.forEach((r, i) => { r.rotation.x = Math.sin(t * 4 + i) * 0.15; }));
+// Build a fresh model for each scene so animation and disposal stay local.
+function buildKitefish(K) {
+  const mount = K.group({dynamic:true});
+  K.into(mount, () => {
+    K.sphere({r:1,sx:86,sy:28,sz:36,seg:42,col:'#f87731',tex:'fabric'});
+    K.sphere({x:9,y:10,r:1,sx:77,sy:22,sz:31,seg:42,col:'#ffe29d'});
+    for (const side of [-1,1]) {
+      const z = side*26;
+      K.sphere({x:55,y:-6,z,r:10,sz:.62,seg:32,col:'#fff9e6'});
+      K.sphere({x:58,y:-6,z:side*30,r:6.6,sz:.66,seg:32,col:'#16233e'});
+      K.sphere({x:59,y:-9,z:side*34,r:2.05,col:'#ffffff',glow:.8});
+      K.rope({pts:[[66,6,side*21],[75,9,side*15],[85,6,side*5]],r:1.15,col:'#722f35'});
+      for (let i=0;i<4;i++) K.sphere({x:30-i*11,y:2,z:side*(34+i*.5),r:2.8-i*.23,sz:.56,col:'#ffda51'});
+      const wing = K.group({x:-16,y:0,z:side*28,dynamic:true});
+      K.into(wing, () => {
+        const pts=[[-34,0],[20,0],[-55,32],[-107,45],[-83,17]];
+        K.extrude({pts,d:5,col:'#12949d',bevel:2,tex:'fabric',tile:80});
+        K.extrude({pts:[[-73,32],[-107,45],[-83,17],[-64,13]],z:side*3,d:1,col:'#ffd656'});
+        K.rope({pts:[[-82,29,side*3.2],[-60,22,side*3.2],[-19,10,side*3.2]],r:1.8,col:'#fff3be'});
+      });
+      M3.bake(wing);
+      K.anim(t=>{wing.rotation.x=side*(-.65+Math.sin(t*4)*.28); wing.rotation.y=side*.42;});
+    }
+    const tail = K.group({x:-75,dynamic:true});
+    K.extrude({parent:tail,pts:[[12,0],[-49,-35],[-37,0],[-49,35]],d:9,col:'#e9482d',bevel:3});
+    K.anim(t=>{tail.rotation.y=Math.sin(t*4)*.44;tail.rotation.z=Math.sin(t*3.6)*.16;});
+    for (const i of [-1,0,1]) {
+      const g = new THREE.PlaneGeometry(115,4.5,24,1);
+      const m = new THREE.Mesh(g,M3.std(['#20c3c6','#ffce34','#ec4531'][i+1],{side:THREE.DoubleSide}));
+      m.userData.dynamic=true; m.position.set(-159,i*6,0); mount.add(m);
+      const pos=g.attributes.position;
+      K.anim(t=>{
+        for(let j=0;j<pos.count;j++) {
+          const u=1-g.attributes.uv.getX(j);
+          pos.setY(j,(g.attributes.uv.getY(j)-.5)*4.5+u*(Math.sin(8*u-5*t+i)*12+9*i));
+        }
+        pos.needsUpdate=true; g.computeVertexNormals();
+      });
+    }
+    K.box({w:58,h:10,d:52,y:-21,col:'#673c35',r:5});
+    K.box({w:62,h:5,d:54,y:-28,col:'#ffc244',r:2});
+    for (const x of [-26,23]) {
+      const band=K.torus({x,r:34,t:2.2,ry:Math.PI/2,col:'#90452c'});
+      band.scale.y=.84;
+    }
   });
-  R3.anims = saveA;
-  g.scale.setScalar(0.55);
-  return g;
+  M3.bake(mount);
+  return mount;
+}
+
+function rmFishBuild() {
+  const parent = new THREE.Group(), saved = R3.anims;
+  R3.anims = RM.anims;
+  try { K3.into(parent, () => buildKitefish(K3)); }
+  finally { R3.anims = saved; }
+  parent.scale.setScalar(.52);
+  return parent;
 }
 function rmFrame(dt) {
   const T3 = THREE;
@@ -168,10 +207,11 @@ function rmFrame(dt) {
   RM.fish.rotation.z = Math.sin(T * 1.3) * 0.06;
   if (S && S.look && typeof buildAvatar3D === 'function') {
     const k = JSON.stringify(S.look);
-    if (RM.riderKey !== k) { if (RM.rider) { RM.fish.remove(RM.rider.root); RM.rider.dispose && RM.rider.dispose(); } RM.rider = buildAvatar3D(S.look); RM.rider.root.position.set(0, 26, 0); RM.rider.root.scale.setScalar(0.9); RM.fish.add(RM.rider.root); RM.riderKey = k; }
-    RM.rider.update({ facing: 1, t: T, dt, air: false, moving: false, mood: mapState.to ? 'happy' : null });
+    if (RM.riderKey !== k) { if (RM.rider) { RM.fish.remove(RM.rider.root); RM.rider.dispose && RM.rider.dispose(); } RM.rider = buildAvatar3D(S.look); RM.rider.root.position.set(0, 32, 0); RM.rider.root.scale.setScalar(1.15); RM.fish.add(RM.rider.root); RM.riderKey = k; }
+    RM.rider.update({ facing: 1, wind: mapState.to ? 1.4 : .45, t: T, dt, air: false, moving: false, mood: mapState.to ? 'happy' : null });
   }
   RM.cam.aspect = W / H; RM.cam.updateProjectionMatrix();
+  R3.renderer.info.reset();
   R3.renderPass.scene = RM.scene; R3.renderPass.camera = RM.cam;
   if (R3.gradeFor !== 'map') r3ApplyPost({ bloom: [0.3, 0.5, 0.88], exposure: 1.0, grade: { sat: 1.12, con: 1.04, vig: 0.34, warm: [1.04, 1.0, 0.95], cool: [0.94, 0.98, 1.06] } }, 'map');
   R3.grade.uniforms.time.value = T % 10;
@@ -202,9 +242,126 @@ function drawMapOverlay(c) {
   }
   drawParticles(c);
   if (mode === 'map' && !mapState.to) {
-    c.font = '800 24px Sniglet, Nunito, sans-serif'; c.fillStyle = '#fff6e0'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.font = '800 19px Sniglet, Nunito, sans-serif'; c.fillStyle = '#fff6e0'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     c.lineWidth = 5; c.strokeStyle = 'rgba(16,40,70,.6)'; c.strokeText('Where to, captain?', 26, 506); c.fillText('Where to, captain?', 26, 506);
-    const tip = typeof TOUCH !== 'undefined' && TOUCH ? 'Tap an island to fly there' : 'Click an island, or use the arrow keys and Enter';
-    c.font = '700 13px Nunito, sans-serif'; c.lineWidth = 3.5; c.strokeText(tip, 27, 526); c.fillText(tip, 27, 526);
+    const tip = TOUCH ? 'Tap an island to fly there' : 'Click an island or use arrows and Enter';
+    c.font = '800 13px Nunito, sans-serif'; c.lineWidth = 3.5; c.strokeText(tip, 27, 526); c.fillText(tip, 27, 526);
   }
+}
+
+// The title and Sky Rally share a flight scene. Keep its animation callbacks
+// separate so a flight from the map never disturbs a paused island.
+const airway = { scene: null, anims: [], clouds: [], islets: [], rider: null, pilot: '', gates: [] };
+const flightSky = ['#247bcd', '#65ceee', '#ffe1b0', '#ed907c'];
+function buildAirway() {
+  const K = K3, sc = airway.scene = new THREE.Scene();
+  sc.background = gradTex(flightSky);
+  sc.fog = new THREE.Fog('#ffe6c8', 1650, 5700);
+  airway.camera = new THREE.PerspectiveCamera(R3.FOV, W / H, 20, 16000);
+  airway.camera.position.set(480,-270,R3.D);
+  sc.add(new THREE.HemisphereLight('#fff6f2','#b5caff',1.58));
+  const key = new THREE.DirectionalLight('#ffebcf',3.1), rim = new THREE.DirectionalLight('#fff1be',3.2);
+  key.position.set(-3,6,5); rim.position.set(2,3,-4); sc.add(key,rim);
+  const root = new THREE.Group(); sc.add(root);
+  const old = R3.anims; R3.anims = airway.anims;
+  try {
+    K.into(root, () => {
+      const sun = new THREE.Mesh(new THREE.CircleGeometry(260,48), new THREE.MeshBasicMaterial({ color: 0xfff4c6, fog:false }));
+      sun.position.set(2150,450,-3000); root.add(sun);
+      K.glow({ x:2150, y:-450, z:-2970, r:980, col:'#ffedb1', opacity:.68, map:haloTex() });
+      K.mountains({ x1:-2700, x2:3500, y:1400, z:-3100, n:11, hMin:600, hMax:1160, col:'#778cc4', snow:false });
+      K.hills({ x1:-2100, x2:3000, y:1270, z:-2290, h:535, amp:380, seed:6, col:'#477eaa' });
+      const sea = r3Wenv(); r3WaterSky(sea,flightSky);
+      sea.uSunDir.value.set(.5,.2,-1).normalize();
+      K.water({x1:-3200,x2:4000,z1:-5100,z2:240,y:805,col:'#11b6c5',deep:'#195c90',amp:7,env:sea});
+      hubLighthouse3(K, 210, -840, 332);
+      for (const [x,y,z,s] of [[1440,615,-825,1.8],[-380,740,-850,1.4],[730,670,-1120,1.3]]) {
+        const g = K.group({x,y,z,s,dynamic:true});
+        K.into(g, () => {
+          K.cyl({y:310,rt:117,rb:160,h:310,seg:9,flat:true,col:'#7e697a',tex:'stone'});
+          K.cyl({y:20,rt:115,rb:120,h:24,seg:9,col:'#65af66',tex:'grass'});
+          for (let i=0;i<4;i++) K.tree({x:-85+i*46,y:0,s:.43+i*.11,kind:i%2?'pine':'round',col:'#2a976e'});
+        });
+        M3.bake(g); airway.islets.push({g,x,depth:K.depthScale(z)});
+      }
+      for (let i=0;i<14;i++) {
+        const z = -370 - M3.hsh(i+3)*1450, x = 1500*M3.hsh(i+7)-270;
+        const g = K.cloud({x,y:i%3 ? 595+M3.hsh(i+9)*230 : -175+M3.hsh(i)*280,z,s:1.3+M3.hsh(i+34)*1.9,drift:0});
+        airway.clouds.push({g,x,depth:K.depthScale(z)});
+      }
+      for (let i=0;i<3;i++) hubGull3(K,{x:510+i*87,y:120+i*45,z:-525-i*170,s:1.3,fly:{r:290,sp:.23+i*.04}});
+      K.motes({x1:-100,x2:1050,y1:65,y2:565,n:100,size:5,col:'#fffbd4'});
+      // The same three hoops cycle past the camera as the course scrolls.
+      for (let i = 0; i < 3; i++) {
+        const hoop = K.group({dynamic:true});
+        K.into(hoop, () => {
+          K.torus({r:ringRadius+4,t:6,col:'#ffac21',metal:.4,rough:.28,glow:.28});
+          K.torus({r:ringRadius-2,t:1.8,col:'#fffab9',glow:1.15});
+          for (let j = 0; j < 8; j++) {
+            const a = j * TAU / 8;
+            K.sphere({x:Math.cos(a)*71,y:Math.sin(a)*71,r:7,col:j%2?'#f36430':'#fff6bf'});
+          }
+        });
+        M3.bake(hoop); airway.gates.push(hoop);
+      }
+      airway.mount = buildKitefish(K);
+    });
+  } finally { R3.anims=old; }
+  M3.bake(root);
+}
+
+function drawAirway(c, dt) {
+  const racing = mode === 'rally', flight = racing ? rally.flight : null;
+  const look = racing ? rally.look : titleLook;
+  const t = racing ? flight.time : T, x = racing ? saddleX : 733, y = racing ? flight.y : 370 + Math.sin(t*1.7)*7;
+  const scale = racing ? .69 : 2.18, roll = racing ? -flight.vy*.00077 : .085 + Math.sin(t*1.6)*.03;
+  const travel = racing ? flight.distance : t * 13;
+  if (R3.ok && !R3.off) {
+    if (!airway.scene) buildAirway();
+    const a=airway, key=JSON.stringify(look);
+    if (a.pilot !== key) {
+      a.rider?.dispose();
+      a.rider=buildAvatar3D(look); a.pilot=key;
+      a.rider.root.position.y=32; a.mount.add(a.rider.root);
+    }
+    for (let i = 0; i < a.gates.length; i++) {
+      const hoop = a.gates[i], g = flight?.gates[flight.next+i];
+      const gx = g ? saddleX + g.at - travel : Infinity;
+      hoop.visible = gx < W+150;
+      if (!hoop.visible) continue;
+      hoop.position.set(gx,-g.y,0);
+      hoop.rotation.y = Math.atan2(480-gx,R3.D) + 1.0;
+      hoop.rotation.z = t*.85;
+    }
+    a.mount.visible = mode !== 'creator';
+    a.mount.position.set(x,-y,0); a.mount.scale.setScalar(scale);
+    a.mount.rotation.set(.1,racing ? -.1 : -.26,roll);
+    const latest = flight?.gates[flight.next - 1];
+    const reaction = latest && t-latest.passedAt < .58 ? (latest.points ? 'happy' : 'wow') : null;
+    a.rider.update({
+      facing: racing ? 1 : -1, t, dt, wind: racing ? 1.1+flight.distance/9000 : 1.1,
+      _yaw: racing ? .86 : -.32, mood: reaction, cheer: !!reaction && flight.streak >= 3
+    });
+    R3.time.value=t;
+    for(const fn of a.anims) fn(t,dt);
+    for (const {g,x,depth} of a.islets) {
+      const u = (x-480)*depth - (racing ? travel*.36*depth : 0);
+      g.position.x = 480 + (((u+800)%1600+1600)%1600-800)/depth;
+    }
+    for(const {g,x,depth} of a.clouds) g.position.x=480+(((x+300-travel*depth*.75)%1600+1600)%1600-780)/depth;
+    R3.renderer.info.reset();
+    R3.renderPass.scene=a.scene; R3.renderPass.camera=a.camera;
+    if (R3.gradeFor !== a.scene) r3ApplyPost({bloom:[.24,.56,.86],dof:.55,exposure:1.08,grade:ENV3.default.grade},a.scene);
+    R3.grade.uniforms.time.value=t%10;
+    R3.composer.render(dt);
+  } else {
+    c.fillStyle=vgrad(c,0,H,flightSky); c.fillRect(0,0,W,H);
+    for(let i=0;i<12;i++) cloud(c,((i*181-travel*.32)%1250+1250)%1250-140,50+(i*83)%480,1+i%3*.7);
+    if(mode!=='creator') {
+      c.save(); c.translate(x,y); c.rotate(-roll); c.scale(scale,scale);
+      c.save(); c.translate(0,78); drawKitefish(c,t,.78); c.restore();
+      c.translate(0,-33); drawAvatar2D(c,look,{facing:racing?1:-1,t,noShadow:true}); c.restore();
+    }
+  }
+  if (racing) drawRally(c);
 }
