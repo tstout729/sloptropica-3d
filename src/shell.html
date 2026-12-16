@@ -352,6 +352,96 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0.1em 0.4em; margin: 0 0
 
 @media (prefers-reduced-motion: reduce) { #toast.pop, .title-card .logo, .modal.in, .modal.in #modalBody > *, .coins-pill.bump { animation: none; } .cpanel { transition: none; } }
 
+/* Illustrated investigations */
+.post-paper {display:grid;gap:.16em;background:#fffdf7;font:800 .88em/1.26 var(--font-body);padding:.62em .8em;border-radius:.45em;border-left:.28em solid var(--hue)}
+.post-paper.fresh {background:#ffe49c}
+.post-paper small {color:#216278}
+.post-line {display:grid;grid-template-columns:1fr 1fr;gap:.6em}
+.post-title {display:flex;align-items:center;gap:.55em}
+#postIcon {width:3.5em;height:3.5em;flex:none}
+.a-spread .post-link {justify-self:start;background:#b9efeb;order:2}
+
+#btnLeads { background:#82e5da; position:relative }
+#btnLeads[data-mail=true]::after {content:"✉";position:absolute;top:-.6em;right:-.6em;border:.15em solid var(--ink);border-radius:2em;background:#ffce54;line-height:1.45em;width:1.45em}
+#btnLeads[data-done=true]{background:#e1f7ea}
+.atlas-jump { display:flex; flex-direction:column; align-items:flex-start; text-align:left; border-radius:.85em; background:#d8f4e9; margin:.75em 0; line-height:1.18 }
+.atlas-jump span { color:#176055; font-size:.85em }
+#stage .atlas-modal { font-size:1em; background:rgba(6,22,41,.76); padding:.5em; }
+.atlas { color:var(--ink); width:53em; background:var(--paper); border:.22em solid var(--ink); border-radius:1.1em; overflow:hidden; box-shadow:0 .32em 0 var(--ink) }
+.atlas header { display:flex; align-items:center; justify-content:space-between; gap:1em; padding:.78em 1.15em; background:linear-gradient(108deg,#13384d,#242246); color:var(--paper); border-bottom:.25em solid var(--hue) }
+.atlas header .eyebrow { color:#9ce6df; margin-bottom:.2em; font-size:.7em }
+.atlas header h2 { font-size:1.37em }
+.atlas button { touch-action:manipulation; cursor:pointer }
+.atlas button:disabled { cursor:default }
+.atlas button:focus-visible { outline:.15em solid #f76c54; outline-offset:-.1em; z-index:2 }
+.atlas button:focus:not(:focus-visible){outline:none}
+.atlas p,.atlas h3 { margin:0; line-height:1.29; text-wrap:pretty }
+.a-spread { display:grid; grid-template-columns:1fr 1.05fr; gap:1.25em; padding:1.1em; align-items:center }
+.a-spread section,.a-spread aside { display:grid; align-content:center; gap:.68em; min-width:0 }
+.a-spread p { font-weight:700; font-size:.94em }
+.a-spread #aArt { width:100%; border-radius:.6em; background:#9cdee0; box-shadow:0 0 0 .15em var(--ink) }
+.a-spread nav,.a-controls,.a-spread footer,.a-cross { display:flex; align-items:center; gap:.55em; justify-content:space-between; font-weight:800 }
+.a-controls {justify-content:start}
+.a-spread nav span { font-size:.8em; text-transform:uppercase; letter-spacing:.08em }
+.a-spread nav button { font:800 .85em var(--font-body); min-width:2.35em; border:.13em solid var(--ink); padding:.3em; border-radius:.55em; background:#fff; color:var(--ink) }
+.a-spread nav button:disabled { opacity:.35 }
+.a-spread nav button[aria-pressed=true],.a-lead[aria-pressed=true] { background:var(--sun) }
+.a-status { color:#185563; background:#d7efea; padding:.68em .85em; border-radius:.58em }
+.a-lead { display:flex; width:100%; align-items:center; text-align:left; gap:.8em; color:var(--ink); border:.13em solid #493450; border-radius:.72em; background:#fffdf4; font:800 .91em/1.22 var(--font-body); box-shadow:0 .18em #493450; padding:.6em .78em; min-height:3.48em }
+.a-lead b { display:grid; place-items:center; border-radius:100%; font:800 1.14em var(--font-display); background:#18465a; color:#fff; width:1.86em; height:1.86em; flex:none }
+.a-lead:hover:not(:disabled),.a-spread nav button:hover:not(:disabled){border-color:#148079;box-shadow:0 .14em #148079}
+.a-lead small { display:block; margin-top:.13em; color:#337372 }
+.a-lead:disabled { background:#ecf4df; border-color:#86a79b; box-shadow:none }
+.atlas .btn:disabled { opacity:.55; box-shadow:none }
+.a-play { grid-template-columns:1.11fr 1fr }
+.a-play .a-board { background:linear-gradient(145deg,#23364e,#292340); color:#fff6df; padding:.78em; border-radius:.82em; text-align:center }
+.a-grid { height:21em; aspect-ratio:1; max-width:100%; margin:auto; display:grid; grid-template-columns:repeat(var(--n),1fr); grid-template-rows:repeat(var(--n),1fr); gap:.12em }
+.a-grid.walking { height:17.4em }
+.a-cell { box-sizing:border-box; display:grid; position:relative; place-items:center; border:0; border-radius:.21em; color:#f9faff; background:#456078; font:800 1.27em/1 var(--font-body); padding:0; min-width:0; min-height:0; user-select:none }
+button.a-cell:hover:not(:disabled){filter:brightness(1.25)}
+.a-cell svg { position:absolute; top:0; left:0; width:100%; height:100% }
+.a-scraps { display:grid; gap:.32em; justify-items:center }
+.a-scraps .a-cell { width:94%; white-space:pre; color:#412c26; background:#ffe9be; font:700 1.02em/1.3 ui-monospace,monospace; padding:.47em; clip-path:polygon(0 0,100% 0,98% 32%,100% 60%,98% 100%,0 100%,2% 70%,0 43%,2% 24%) }
+.a-scraps .chosen { background:#75e4e0 }
+.a-scraps .suggest { background:#ffd03a }
+.a-out { text-decoration:line-through; opacity:.63 }
+.a-wall,.a-ink {background:#0d182e}
+.a-ink {box-shadow:inset 0 0 0 .1em #68eed3; background:#0eb69e}
+.a-fixed {color:#ffe38a; background:#182238}
+.a-me {background:#f06a48; color:#2b1730}
+.a-water {background:#1169a0; color:#6ce4ff}
+.a-inlet {box-shadow:inset 0 0 0 .16em #ffc432}
+.a-safe {background:#187863;color:white}
+.a-region {background:var(--tile);color:#302344}
+.a-star,.a-box,.a-cell.chosen {background:#ffce63; color:var(--ink)}
+.a-finish {background:repeating-linear-gradient(-45deg,#308484 0 .3em,#206a75 .3em .6em)}
+.a-ring {box-shadow:inset 0 0 0 .1em #83ffda}
+.a-wrong {background:#cb3450; color:#fff}
+.a-mark {display:grid;place-items:center;font:800 .84em/1 var(--font-body);white-space:nowrap}
+.a-mark.a-ok {color:#84efb0}
+.a-board .suggest { outline:.15em solid #ffb333!important; box-shadow:inset 0 0 0 .1em #522d27; z-index:1 }
+.a-arrows,.a-signs,.a-bank,.a-jugs {display:flex;gap:.45em;align-items:center;justify-content:center}
+.a-arrows .a-cell,.a-signs .a-cell { width:2.4em;height:2em }
+.a-bank {flex-wrap:wrap;min-height:6em;padding:1em 0;background:#182941;border-radius:.8em}
+.a-bank h3 {width:100%;font-size:1em}
+.a-bank .a-cell {font-size:.87em;width:4.5em;height:2.8em}
+.a-bank .a-cell:disabled {opacity:.7}
+.a-cross {margin:.5em}
+.a-jugs {align-items:end;min-height:16em}
+.a-jugs .a-cell {width:30%;height:15em; font-size:1em;display:flex;justify-content:space-between;flex-direction:column;overflow:hidden;padding:.6em 0}
+.a-jugs .a-cell i {position:absolute;bottom:0;left:0;width:100%;background:#148499;box-shadow:inset 0 .32em #82e5da}
+.a-jugs .a-cell span,.a-jugs .a-cell b {background:#152d47; color:white; padding:.4em;border-radius:.35em;z-index:1}
+.a-log {max-height:12em;overflow:auto;font-weight:800}
+.a-log div {display:flex;justify-content:space-between;align-items:center;padding:.3em .55em;background:#17243f;border-bottom:1px solid #435374}
+.a-log small {color:#94efd1}
+.a-guess {font-size:2em;letter-spacing:.1em;color:#ffcc54}
+@media (max-width:600px) and (orientation:portrait) {
+ #stage .atlas-modal { position:fixed; inset:0; z-index:6; font-size:clamp(13px,3.55vw,17px); padding:.4em }
+ .a-spread,.a-play { grid-template-columns:1fr; padding:.78em; gap:.8em }
+ .a-spread #aArt { max-height:6em; object-fit:cover }
+ .a-grid {height:auto;width:min(78vw,21em)}
+ .a-grid.walking {height:auto;width:min(71vw,18em)}
+}
 </style>
 
 <div id="app">
@@ -362,6 +452,7 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0.1em 0.4em; margin: 0 0
       <div class="hud-btns">
         <span class="coins-pill" title="Coins"><i class="coin-ico"></i><span id="coinCount">0</span></span>
         <button class="btn power" id="btnPower" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Power</span></button>
+        <button class="btn" id="btnLeads" hidden aria-label="Island leads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><span>Leads</span></button>
         <button class="btn" id="btnBag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span>Bag</span></button>
         <button class="btn" id="btnLog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg><span>Journal</span></button>
         <button class="btn primary" id="btnRace" hidden>Sky Rally</button>

@@ -1,6 +1,6 @@
 // ============================================================
 // THE STORMCROWN — the saga finale.
-// The Gale's flying fortress, built from every island's stolen wind,
+// The Gale's flying fortress, built to lift eight boats out of the sea,
 // hangs in a storm over Driftwind Harbor. Ride a storm-kite up a
 // thermal, sneak through the lower decks, run the eight-power
 // gauntlet, face Captain Corvina Vex on the storm deck, learn the
@@ -23,17 +23,16 @@ const CROWN_PW = {
 const CROWN_PW_IDS = Object.keys(CROWN_PW);
 
 ISLANDS.crown = {
-  name: 'The Stormcrown', tag: 'Vex puts a price on the wind at dawn. Old Pim has one last length of rope.', order: 99,
+  name: 'The Stormcrown', tag: 'Eight boats are rising out of the water. Nobody called for a rescue.', order: 99,
   get start() { return !F('crown_launched') ? 'crown_pier' : !F('crown_boarded') ? 'crown_updraft' : F('crown_done') || F('crown_escaped') ? 'crown_party' : F('crown_boss_won') ? 'crown_collapse' : F('crown_atrium_met') ? 'crown_atrium' : F('crown_hold_clear') ? 'crown_barracks' : 'crown_hold'; },
   get spawn() { const s = this.start; return s === 'crown_updraft' ? { x: 700, y: 3140 } : s === 'crown_collapse' ? { x: 160, y: 460 } : s === 'crown_party' ? { x: 700, y: 460 } : s === 'crown_atrium' ? { x: 1000, y: 460 } : s === 'crown_hold' ? { x: 180, y: 460 } : s === 'crown_barracks' ? { x: 120, y: 460 } : { x: 320, y: 460 }; },
   map: { x: 602, y: 254, lx: 52 }, stampColor: '#5b6fe0', secrets: 6, music: 'crown',
-  length: 'About 45–60 minutes',
   // opens once all 8 stamps are in AND the harbor has watched it rise (hub.js sets saga_crown_risen)
   locked: () => crownStampCount() < 8 || !(S && S.flags && S.flags.saga_crown_risen),
   lockedLabel: 'Storm Clouds', lockedFog: '#55548a', lockedFogSize: 0.6,
   get lockedHint() { return crownStampCount() < 8 ? 'Earn all 8 island stamps to reach it' : 'Fly home to Driftwind Harbor first!'; },
   mapNote: () => (crownStampCount() >= 8 && !(S && S.flags && S.flags.saga_crown_risen) ? 'A storm is breaking over Driftwind Harbor. Fly home to the dock!' : null),
-  intro: 'It rose out of the storm above Driftwind Harbor: the Stormcrown, a fortress built from every gust the Gale ever stole. Captain Corvina Vex is about to make every island pay for the wind. You have eight powers, one storm-kite and a harbor full of friends. Time to finish this.',
+  intro: 'Six red lamps mean abandon ship. They are shining over a harbor full of perfectly good boats. Vex is winching the fleet into her flying fortress, with the crews still aboard. Old Pim knows that distress call. Thirty years ago it was his.',
   goal: () => crownGoal(), quests: () => crownQuests(), bonus: () => crownBonus(),
   rewardCoins: 300, rewardOutfit: 'crown_stormbreaker',
   env3d: { sky: ['#141030', '#2a2a5a', '#4a4a78'], ground: '#1a1a2a', fog: ['#2a2a4a', 1600, 8200], sun: ['#b8c8ff', 1.5, [-0.4, 0.8, 0.5]], hemi: ['#7a8ae0', '#2a2230', 1.0], env: 0.5, exposure: 1.05, bloom: [0.55, 0.6, 0.78], grade: { sat: 1.1, con: 1.08, vig: 0.42, warm: [1.02, 0.98, 1.0], cool: [0.9, 0.95, 1.12] } },
@@ -73,9 +72,8 @@ OUTFITS.crown_stormbreaker = { name: 'Stormbreaker', price: 0, look: { hat: 'gog
 // ---------- the cast ----------
 const CROWN_LOOK = {
   vex: { skin: '#e9c2a0', hair: 'long', hairColor: '#1d1a26', hat: 'goggles', hatColor: '#c98a3a', shirt: '#5a6274', pattern: 'plain', extra: 'cape', extraColor: '#3a4256', pants: '#2a2838', shoes: '#4a3424', scarf: '#c9a24a', body: 'tall', eyes: 'sleepy', lips: true },
-  // Six people in the finale come from other islands. These are copies of the looks they have there (crownSyncLooks, below,
-  // re-reads the originals when those islands are loaded): tock = tangle.js TG_TOCK, bramble / brine / fennick / fennickGale =
-  // hub.js HUBLOOK, sleet = frost.js FROST_LOOK.sleetGale, polisher (Buffo Brassbuckle) = moss.js MOSS_BUFFO_GALE.
+  // The deck hands belong to this crew. Only harbor residents share a look across islands.
+
   tock: { skin: '#d8d2c0', hair: 'bald', hairColor: '#2a2838', hat: 'tophat', hatColor: '#2a2838', shirt: '#7a5a3a', pattern: 'stripe', extra: 'vest', extraColor: '#c9a24a', pants: '#3a3350', shoes: '#2a2030', glasses: 'monocle', body: 'tall', eyes: 'sleepy' },
   grunt: { skin: '#c98d62', hair: 'tuft', hairColor: '#2a1a14', shirt: '#5a6274', pattern: 'stripe', extra: 'vest', extraColor: '#3a4256', hat: 'beanie', hatColor: '#3a4256', pants: '#2a2838', shoes: '#2a2030', eyes: 'sleepy' },
   grunt2: { skin: '#f2c9a0', hair: 'bob', hairColor: '#6a3a22', shirt: '#5a6274', pattern: 'stripe', extra: 'vest', extraColor: '#3a4256', hat: 'beanie', hatColor: '#3a4256', pants: '#2a2838', shoes: '#2a2030', eyes: 'round', freckles: true },
@@ -84,8 +82,8 @@ const CROWN_LOOK = {
   fennick: { skin: '#e7b48e', hair: 'curly', hairColor: '#c98a3a', hat: 'ranger', hatColor: '#6a5a3a', shirt: '#e9d2a8', pattern: 'plaid', extra: 'vest', extraColor: '#5a6274', scarf: '#c9a24a', pants: '#3a3350', shoes: '#4a3424', glasses: 'round', mustache: '#c98a3a', body: 'tall', eyes: 'happy' },
   fennickGale: { skin: '#e7b48e', hair: 'curly', hairColor: '#c98a3a', hat: 'goggles', hatColor: '#c9a24a', shirt: '#5a6274', pattern: 'stripe', extra: 'cape', extraColor: '#3a4256', scarf: '#c9a24a', pants: '#2a2838', shoes: '#4a3424', glasses: 'shades', mustache: '#c98a3a', body: 'tall', eyes: 'round' },
   tamsin: { skin: '#7a4e32', hair: 'bun', hairColor: '#2a1a14', hat: 'bandana', hatColor: '#e8524a', shirt: '#fff3d6', pattern: 'stripe', extra: 'apron', extraColor: '#c98a5a', pants: '#2f5f9a', shoes: '#4a3424', freckles: true, body: 'tall' },
-  sleet: { skin: '#efd9c6', hair: 'spiky', hairColor: '#aab4c8', hat: 'goggles', hatColor: '#c9a24a', shirt: '#5a6274', pattern: 'stripe', extra: 'cape', extraColor: '#3a4256', scarf: '#c9a24a', pants: '#2a2838', shoes: '#2a2030', glasses: 'monocle', mustache: '#aab4c8', body: 'tall', eyes: 'sleepy' },
-  polisher: { skin: '#f2c8a2', hair: 'tuft', hairColor: '#8a4a2a', hat: 'goggles', hatColor: '#c9a24a', shirt: '#5a6274', pattern: 'stripe', extra: 'vest', extraColor: '#3a4256', pants: '#2a2838', shoes: '#4a3424', mustache: '#8a4a2a', body: 'round', eyes: 'sleepy', brows: true, scarf: '#c9a24a' },
+  sleet: { skin: '#995333', hair: 'curly', hairColor: '#302044', hat: 'beanie', hatColor: '#187679', shirt: '#ee772d', pattern: 'stripe', pants: '#343751', glasses: 'round' },
+  polisher: { skin: '#f2c89d', hair: 'bob', hairColor: '#be5337', shirt: '#327a83', pants: '#624539', hat: 'none', scarf: '#ffcb52', extra: 'backpack', extraColor: '#884e33' },
   // harbor folk: borrowed from the hub when it defines them, so they look the same everywhere
   wren: { skin: '#c98d62', hair: 'bun', hairColor: '#e8e8f0', hat: 'pirate', hatColor: '#2f5f9a', shirt: '#fff3d6', pattern: 'stripe', extra: 'vest', extraColor: '#2f5f9a', pants: '#3a3350', eyes: 'happy', body: 'tall' },
   pim: { skin: '#e7b48e', hair: 'long', hairColor: '#cfd2dc', hat: 'beanie', hatColor: '#4fb06a', shirt: '#c98a5a', pattern: 'plaid', pants: '#5a4a3a', beard: '#cfd2dc', eyes: 'sleepy', body: 'small' },
@@ -100,9 +98,9 @@ function crownSyncLooks() {
   if (crownSyncLooks.done) return; crownSyncLooks.done = true;
   const put = (k, src) => { const d = CROWN_LOOK[k]; if (!d || !src || typeof src !== 'object') return; for (const p of Object.keys(d)) delete d[p]; Object.assign(d, src); };
   try { if (typeof HUBLOOK !== 'undefined') for (const k of ['fennick', 'fennickGale', 'bramble', 'brine']) put(k, HUBLOOK[k]); } catch (e) { }
-  try { if (typeof FROST_LOOK !== 'undefined') put('sleet', FROST_LOOK.sleetGale); } catch (e) { }
-  try { if (typeof MOSS_BUFFO_GALE !== 'undefined') put('polisher', MOSS_BUFFO_GALE); } catch (e) { }
-  try { if (typeof TG_TOCK !== 'undefined') put('tock', TG_TOCK); } catch (e) { }
+
+
+
 }
 function crownL(k) { try { if (CROWN_HUBKEY[k] && typeof HUBLOOK !== 'undefined' && HUBLOOK[CROWN_HUBKEY[k]]) return HUBLOOK[CROWN_HUBKEY[k]]; } catch (e) { } return CROWN_LOOK[k]; }
 
@@ -130,7 +128,7 @@ function crownGateSay(id, what, after) {
     ] }], after); return;
   }
   if (st === 'missing') {
-    say([[null, what], [null, `The stolen wind in the walls hums a tune you know: the wind of ${home}. It remembers the hero who saved that island.`], { choices: [
+    say([[null, what], [null, `Think back to ${home}. You learned a trick there that would work here.`], { choices: [
       ['Reach for it', [() => { grantPower(id); }, [null, `The power of ${home} comes home to you!`]]],
       ['Not now', []],
     ] }], after); return;
@@ -175,20 +173,20 @@ ITEMS.crown_notes = { name: 'Tamsin’s Wind Notes', desc: 'A sailmaker’s chea
   read: { title: 'Tamsin’s Wind Notes', style: 'paper', text: '*Where wind comes from:* the sun warms some air more than other air. Warm air is lighter, so it rises. Cooler air slides in underneath to take its place. That sliding air is WIND.\n*Pressure:* air always flows from HIGH pressure to LOW pressure, like a ball rolling downhill.\n*Thermals:* a fire, a sunny rock or a hot chimney makes a column of rising warm air. Gliders and kites ride them up like an elevator.\n*Lift:* tilt a sail a little into the wind (about 15°) and the air pushes it UP. Too flat: no lift. Too steep (45°): the air tumbles off the back. That’s a STALL.\n*The line:* a kite only flies because someone holds the line. Let go, and it just blows away. — T.R.' } };
 ITEMS.crown_keyring = { name: 'Brig Keyring', desc: 'Big iron keys for the brig. Jingly.', icon(c) { crownIco(c, (c) => { circ(c, 22, 22, 12); c.lineWidth = 4; c.strokeStyle = '#9aa3b8'; c.stroke(); for (let i = 0; i < 3; i++) { c.save(); c.translate(26 + i * 8, 32); c.rotate(0.3 - i * 0.25); rr(c, -3, 0, 6, 24, 2); fs(c, '#c9a24a', 2); rr(c, -3, 18, 10, 4, 1); fs(c, '#c9a24a', 1.5); c.restore(); } }); } };
 ITEMS.crown_plan = { name: 'Stormcrown Deck Plan', desc: 'A Gale crew map of the fortress.', icon(c) { crownIco(c, (c) => { rr(c, 6, 12, 52, 40, 3); fs(c, '#d8e4f0'); c.strokeStyle = '#3a4a8a'; c.lineWidth = 2; c.beginPath(); c.moveTo(32, 16); c.lineTo(32, 48); c.moveTo(12, 36); c.lineTo(52, 36); c.stroke(); circ(c, 32, 24, 6); fs(c, '#e8524a', 1.5); }); },
-  read: { title: 'Stormcrown Deck Plan (crew copy)', style: 'paper', text: '*THE CROWN LIFT* (Windwell Atrium, centre) goes to the Storm Deck. Captain’s orders: it stays SEALED with three Gale Sigils.\n*Deep Sigil:* brig evidence locker. Lower Decks: broken gantry, blackout hold, brig.\n*Chart Sigil:* Mr. Quill, chart room. Wind Wing: the wind shaft, then the vent run.\n*Clock Sigil:* Mr. Tock, turbine hall. Upper Wing: up the great mast.\n*NOTE:* the lift rides on air pressure. Open the valves from HIGH to LOW or it won’t budge. — Deck Officer' } };
+  read: { title: 'Stormcrown Deck Plan (crew copy)', style: 'paper', text: '*THE CROWN LIFT* (Windwell Atrium, centre) goes to the Storm Deck. Captain’s orders: it stays SEALED with three Gale Sigils.\n*Deep Sigil:* brig evidence locker. Lower Decks: broken gantry, blackout hold, brig.\n*Chart Sigil:* Mr. Quill, chart room. Wind Wing: the wind shaft, then the vent run.\n*Clock Sigil:* Chief Ratchet, turbine hall. Upper Wing: up the great mast.\n*NOTE:* the lift rides on air pressure. Open the valves from HIGH to LOW or it won’t budge. — Deck Officer' } };
 ITEMS.crown_sigil1 = { name: 'Deep Sigil', desc: 'A brass Gale Sigil with a blue anchor-stone. One of three keys to the Crown Lift.', icon(c) { crownEmblem2D(c, 32, 32, 24, '#c9a24a', '#2f5f9a'); } };
 ITEMS.crown_sigil2 = { name: 'Chart Sigil', desc: 'A brass Gale Sigil with a green compass-stone. One of three keys to the Crown Lift.', icon(c) { crownEmblem2D(c, 32, 32, 24, '#c9a24a', '#2f8a5a'); } };
 ITEMS.crown_sigil3 = { name: 'Clock Sigil', desc: 'A brass Gale Sigil with a red clock-stone. One of three keys to the Crown Lift.', icon(c) { crownEmblem2D(c, 32, 32, 24, '#c9a24a', '#b0405a'); } };
 
-// ---------- badges and the last Gale File ----------
+// ---------- badges and the last Island File ----------
 BADGES.crown_stowaway = { name: 'Unseen Stowaway', desc: 'Sneaked through the hold and the barracks without being spotted once.' };
-BADGES.crown_eightwinds = { name: 'Eight Winds', desc: 'Used all eight island powers on the Stormcrown.' };
+BADGES.crown_eightwinds = { name: 'Harbor Watch', desc: 'Used all eight island powers on the Stormcrown.' };
 BADGES.crown_calm = { name: 'Eye of the Storm', desc: 'Defeated Captain Vex without being hit.' };
 BADGES.crown_stormrun = { name: 'Storm Runner', desc: 'Escaped the collapsing Stormcrown in under 22 seconds.' };
-BADGES.crown_hero = { name: 'Keeper of the Eight Winds', desc: 'Finished the Stormcrown saga and brought the winds home.' };
+BADGES.crown_hero = { name: 'Captain of the Night Watch', desc: 'Brought the fleet home and rescued the rescuer.' };
 BADGES.crown_tea = { name: 'Tea with Villains', desc: 'Had a cup of brig tea with Bramble & Brine.', secret: true };
 SAGA.crown_file = { n: 19, island: 'crown', title: 'The Last Order', style: 'letter',
-  text: 'To every crew of the Gale, and to Driftwind Harbor, who should read it too.\nThe Stormcrown is grounded. Smash every Siphon. The stolen winds go home, every gust, with interest.\nFor thirty years I believed one thing: that you let go of me. A rope told me otherwise. It snapped, with the harbor still holding the other end. And a dockhand rowed out every morning at first light, for a year, to look for me.\nI don’t know how to say sorry to a whole harbor. So I’ll start by fixing what I broke, island by island.\nThe Gale is disbanded. Take the swirl off every flag: it was a rider’s mark, and it is going back on a kite. Tock: return the clock parts. Bramble: return the biscuits.\n— Corvina Kestrel (formerly Vex)' };
+  text: 'To every crew of the Gale, and to Driftwind Harbor, who should read it too.\nThe Stormcrown is grounded. Strike the false distress lamps. Return every boat and pay for every dent.\nFor thirty years I believed one thing: that you let go of me. A rope told me otherwise. It snapped, with the harbor still holding the other end. And a dockhand rowed out every morning at first light, for a year, to look for me.\nI don’t know how to say sorry to a whole harbor. So I’ll start by repairing the ribs of the hospital launch.\nThe Gale is disbanded. Take the swirl off every flag: it was a rider’s mark, and it is going back on a kite. Ratchet, take the paint off the gauges. Bramble: return the biscuits.\n— Corvina Kestrel (formerly Vex)' };
 
 // ---------- journal ----------
 function crownSigils() { return ['crown_sigil1', 'crown_sigil2', 'crown_sigil3'].filter((k, i) => has(k) || F('crown_sigplace' + (i + 1))).length; }
@@ -211,16 +209,17 @@ function crownGoal() {
   if (!F('crown_barracks_clear')) return 'Slip past the guards in the barracks.';
   if (!F('crown_atrium_met')) return 'Find the heart of the Stormcrown.';
   if (!F('crown_gate_open')) { const n = crownSigils(); return n < 3 ? `Win the three Gale Sigils (${n}/3).` : 'Place the three sigils on the Crown Lift gate.'; }
+  if (!F('crown_manifest')&&!F('crown_boss_won')) return 'Use the rescue basket beside the Crown Lift.';
   if (!F('crown_pressure')) return 'Open the lift valves from HIGH to LOW pressure.';
   if (!F('crown_boss_won')) {
     const B = crownS.boss;
-    if (B && scene && scene.id === 'crown_storm') return B.phase === 1 ? 'Tilt the sails a little so her gusts fly up.' : B.phase === 2 ? 'Clip a rod’s cable, then stand by it for the strike.' : B.phase === 3 ? 'Shut the open Siphon feeds. Swap powers as you go.' : 'Show her the truth.';
+    if (B && scene && scene.id === 'crown_storm') return B.phase === 1 ? 'Tilt the sails a little so her gusts fly up.' : B.phase === 2 ? 'Clip a rod’s cable, then stand by it for the strike.' : B.phase === 3 ? 'Shut the open winch feeds. Swap powers as you go.' : 'Show her the truth.';
     return 'Ride the Crown Lift to the Storm Deck. Face Vex.';
   }
   if (!F('crown_escaped')) return 'Run! Get off the collapsing Stormcrown!';
   if (!F('crown_done')) return 'Celebrate with the harbor!';
   if (!F('crown_credits_seen')) return 'Watch the credits from the lookout hill.';
-  return 'You did it. The winds are home.';
+  return 'You did it. The fleet is home.';
 }
 function crownQuests() {
   const q = [{ name: 'Build the storm-kite', done: F('crown_launched'), hint: 'Canvas from the loft, a tow-line from Old Pim, three lit braziers for a thermal, then trim the angle.' }];
@@ -229,10 +228,11 @@ function crownQuests() {
   if (F('crown_atrium_met')) {
     q.push({ name: 'Deep Sigil: the brig', done: crownSigils() >= 1 && (has('crown_sigil1') || F('crown_sigplace1')), hint: 'Left door: broken gantry (Anchor Grapple), blackout hold (Moonglow), brig (Ghost Step).' });
     q.push({ name: 'Chart Sigil: Fennick Quill', done: has('crown_sigil2') || F('crown_sigplace2'), hint: 'Right door: the wind shaft (Gust Glide), then the vent run (Comet Dash).' });
-    q.push({ name: 'Clock Sigil: Mister Tock', done: has('crown_sigil3') || F('crown_sigplace3'), hint: 'Mast stair: climb with Super Bound, then the turbine (Thunder Clap, Slow Tick).' });
+    q.push({ name: 'Clock Sigil: Chief Ratchet', done: has('crown_sigil3') || F('crown_sigplace3'), hint: 'Mast stair: climb with Super Bound, then the turbine (Thunder Clap, Slow Tick).' });
+    q.push({ name: 'Save the eight crews', done: F('crown_manifest') || F('crown_boss_won'), hint: 'Free the signal keepers in the brig. Use the paired winches left of the Crown Lift.' });
     q.push({ name: 'Power the Crown Lift', done: F('crown_pressure'), hint: 'Air flows from HIGH pressure to LOW. Read the gauges.' });
   }
-  if (F('crown_pressure')) q.push({ name: 'Stop Captain Vex', done: F('crown_boss_won'), hint: 'Use the deck itself: tilt the sails, ground the lightning, cut the Siphon feeds. You can swap powers at any time, even mid-fight: Journal → Powers & pets, or click the signs on the deck.' });
+  if (F('crown_pressure')) q.push({ name: 'Stop Captain Vex', done: F('crown_boss_won'), hint: 'Use the deck itself: tilt the sails, ground the lightning, cut the winch feeds. You can swap powers at any time, even mid-fight: Journal → Powers & pets, or click the signs on the deck.' });
   if (F('crown_boss_won')) q.push({ name: 'Escape the Stormcrown', done: F('crown_escaped'), hint: 'Keep running right. Jump the gaps. Leap for the Kitefish!' });
   if (F('crown_tow_pending') || F('crown_held_fast')) q.push({ name: 'Take the other end', done: F('crown_held_fast'), hint: 'Talk to Wren. Ease through positive gusts, haul on negative ones.' });
   if (F('crown_escaped')) q.push({ name: 'Come home', done: F('crown_done'), hint: 'The whole harbor is waiting.' });
@@ -245,7 +245,7 @@ function crownBonus() {
     { name: 'Storm Runner: escape in under 22 seconds', done: S.badges.includes('crown_stormrun'), hint: 'Bramble runs practice escapes at the harbor party. Comet Dash helps!' },
     { name: 'Eye of the Storm: beat Vex without a hit', done: S.badges.includes('crown_calm'), hint: 'Vex offers a friendly rematch at the harbor party.' },
     { name: `Find all ${ISLANDS.crown.secrets} Stormcrown secrets (${sec})`, done: sec >= ISLANDS.crown.secrets, hint: 'Look up high, in the dark and off to the sides of the big drops. The Kitefish at the party flies you back to the Sail Loft or the Stormcrown.' },
-    { name: 'Eight Winds: use every power on the Stormcrown', done: S.badges.includes('crown_eightwinds'), hint: 'Some powers can be used in more than one place.' },
+    { name: 'Harbor Watch: use every power on the Stormcrown', done: S.badges.includes('crown_eightwinds'), hint: 'Some powers can be used in more than one place.' },
   ];
 }
 function crownSecretGet(label) { return () => { toast(`${label}`); }; }
@@ -307,13 +307,13 @@ function crownStampArt(c, t) {
 }
 function crownComicIntro() {
   return [
-    [{ wide: true, caption: 'The night every wind in the Driftwind Isles turned toward the harbor, something rose out of the storm.', draw(c, t, w, h) { crownStormBg(c, w, h, t, false); crownHarbor2D(c, w, h - 40, t); crownFort2D(c, w * 0.55, 70 + Math.sin(t) * 4, 0.7, t, false); panelSfx(c, 'KRAKA-BOOM!', 120, 60, 30, '#cfe0ff'); } }],
-    [{ caption: 'Captain Corvina Vex. The Gale Queen. Every Siphon you found fed her fortress.', draw(c, t, w, h) { panelBg(c, w, h, ['#1a1438', '#3a3a6a']); c.fillStyle = 'rgba(160,190,255,.5)'; circ(c, 186, 120, 40 + Math.sin(t * 5) * 4); c.fill(); panelPerson(c, CROWN_LOOK.vex, 150, 220, 2.1, { facing: 1, mood: 'smug' }); panelBubble(c, 150, 36, 'Driftwind Harbor. From tonight, you pay for the wind.', 130, 70); } },
+    [{ wide: true, caption: 'At midnight every boat in the harbor weighed anchor. Nobody had touched the ropes.', draw(c, t, w, h) { crownStormBg(c, w, h, t, false); crownHarbor2D(c, w, h - 40, t); crownFort2D(c, w * 0.55, 70 + Math.sin(t) * 4, 0.7, t, false); panelSfx(c, 'KRAKA-BOOM!', 120, 60, 30, '#cfe0ff'); } }],
+    [{ caption: 'Captain Vex is calling every boat to an emergency that never happened.', draw(c, t, w, h) { panelBg(c, w, h, ['#1a1438', '#3a3a6a']); c.fillStyle = 'rgba(160,190,255,.5)'; circ(c, 186, 120, 40 + Math.sin(t * 5) * 4); c.fill(); panelPerson(c, CROWN_LOOK.vex, 150, 220, 2.1, { facing: 1, mood: 'smug' }); panelBubble(c, 150, 36, 'All boats. Follow the red lights.', 130, 70); } },
       { caption: 'You have eight powers, a harbor full of friends, and no way up.', draw(c, t, w, h) { panelBg(c, w, h, ['#22285a', '#4a4a7a']); crownHarbor2D(c, w, 200, t); panelPlayer(c, 110, 214, 1.8, { facing: 1, mood: 'wow' }); panelPerson(c, crownL('wren'), 200, 214, 1.8, { facing: -1 }); crownFort2D(c, 240, 50, 0.32, t, false); } }],
   ];
 }
 function crownComicOutro() {
-  return [[{ wide: true, caption: 'The winds came home. And so did someone else.', draw(c, t, w, h) { crownStormBg(c, w, h, t, true); crownHarbor2D(c, w, h - 40, t); crownFort2D(c, w * 0.75, 60, 0.4, t, true); panelPerson(c, crownL('pim'), 250, h - 30, 1.5, { facing: 1, mood: 'happy' }); panelPerson(c, CROWN_LOOK.vex, 310, h - 30, 1.5, { facing: -1, mood: 'happy' }); panelPlayer(c, 400, h - 30, 1.5, { facing: -1, mood: 'happy' }); for (let i = 0; i < 6; i++) { c.fillStyle = ['#ffd25a', '#ff8fb8', '#62c6c9'][i % 3]; star(c, 60 + i * 95, 40 + (i % 2) * 30, 10 + (t * 20 % 6), 4); c.fill(); } } }]];
+  return [[{ wide: true, caption: 'Eight boats came home. So did a rider missing for thirty years.', draw(c, t, w, h) { crownStormBg(c, w, h, t, true); crownHarbor2D(c, w, h - 40, t); crownFort2D(c, w * 0.75, 60, 0.4, t, true); panelPerson(c, crownL('pim'), 250, h - 30, 1.5, { facing: 1, mood: 'happy' }); panelPerson(c, CROWN_LOOK.vex, 310, h - 30, 1.5, { facing: -1, mood: 'happy' }); panelPlayer(c, 400, h - 30, 1.5, { facing: -1, mood: 'happy' }); for (let i = 0; i < 6; i++) { c.fillStyle = ['#ffd25a', '#ff8fb8', '#62c6c9'][i % 3]; star(c, 60 + i * 95, 40 + (i % 2) * 30, 10 + (t * 20 % 6), 4); c.fill(); } } }]];
 }
 // the plain 2D fallback for machines without WebGL
 function crownBg2D(kind) {
@@ -378,8 +378,8 @@ function crownVane(K, o) {
   K.anim((t, dt) => { const k = o.speedFn ? o.speedFn() : 1; a += sp * k * dt; hub.rotation.z = a; });
   return { g, hub };
 }
-// a Siphon: brass lantern with a glowing glass belly
-function crownSiphon(K, o) {
+// a winch: brass lantern with a glowing glass belly
+function crownDrum(K, o) {
   const g = K.group({ x: o.x, y: o.y, z: o.z || 0, s: o.s || 1 });
   K.cyl({ parent: g, x: 0, y: 0, r: 16, h: 8, col: CROWN3.brass, metal: 0.8, rough: 0.3 });
   K.sphere({ parent: g, x: 0, y: -24, r: 15, sy: 1.15, col: o.col || '#9fd0ff', glow: o.glow ?? 1.8, rough: 0.1, cast: false });
@@ -492,7 +492,7 @@ function crownFort3d(K, o) {
     for (let k = 0; k < 4; k++) { const b = K.box({ parent: v, x: 0, y: -10, w: 6, h: 20, d: 1.5, col: CROWN3.canvas }); b.position.set(Math.cos(k / 4 * TAU) * 10, Math.sin(k / 4 * TAU) * 10, 0); b.rotation.z = k / 4 * TAU + Math.PI / 2; }
     crownBake(K, v); vanes.push(v);
   }
-  // crown ring of stolen wind
+  // crown ventilation ring
   const ring = K.group({ parent: g, x: 0, y: -150, dynamic: true });
   K.torus({ parent: ring, x: 0, y: 0, r: 38, t: 4, col: calm ? '#ffd25a' : '#9fd0ff', glow: 2.2, rx: Math.PI / 2, cast: false });
   K.glow({ parent: ring, x: 0, y: 0, z: 0, r: 70, col: calm ? '#ffe6a0' : '#a8c4ff', opacity: 0.5 });
@@ -619,9 +619,9 @@ function crownPierHook() {
     { say: [[null, 'Above Driftwind Harbor, the storm has a shape. A fortress, hanging in the clouds, crowned with spinning vanes.']] },
     { sfx: 'bong', do: () => { crownS.bcast = 6; } },
     { say: [['Captain Vex', 'Good evening, Driftwind Harbor. Captain Corvina Vex here, speaking from the Stormcrown. Don’t get up.'],
-      ['Captain Vex', 'You may have noticed the wind has stopped. That’s because it’s mine now. Every gust, every breeze, every sneeze.'],
-      ['Captain Vex', 'From tomorrow, the wind is for rent. Fishing boats: ten coins a gust. Kites: twenty. Wind chimes: we’ll talk.'],
-      ['Captain Vex', 'And to the little hero who’s been filling my Siphons all over the isles: thank you. You did most of the work.', { mood: 'smug' }]] },
+      ['Captain Vex', 'You’re in the eye of a squall. It’s dead calm. I’ve been here before.'],
+      ['Captain Vex', 'At six red lamps, sail under the hooks. The ship will lift you clear. All of you.'],
+      ['Captain Vex', 'If you would rather stay home, I do understand. Unfortunately, I didn’t ask.', { mood: 'smug' }]] },
     { cam: 560, y: 300, t: 0.5 },
     { do: () => { crownS.gust = 1.6; }, sfx: 'whoosh', shake: [10, 1.2] },
     { wait: 1.3 },
@@ -638,7 +638,7 @@ function crownWrenTalk() {
       ['Captain Wren', 'Who’s a brave fish? You are. Yes you are. Don’t look at me like that, she understands every word.'],
       { choices: [
         ['How do we get up there?', [['Captain Wren', 'Up? With no wind and no Kitefish?'], ['Captain Wren', 'Ha! You know who’d try it? Tamsin Reel, at the Sail Loft. She once built a kite so big it lifted a cow.'], ['Captain Wren', 'By accident. The cow was fine. Bit surprised.']]],
-        ['Is that really Vex up there?', [['Captain Wren', 'It is. All those Siphons you found, every flare they drank... it all went into that fortress.'], ['Captain Wren', 'Don’t you go blaming yourself. You saved every island you landed on. Now we save this one.', { mood: 'happy' }]]],
+        ['Is that really Vex up there?', [['Captain Wren', 'Listen to that call. Long, short, short. It’s in our oldest rescue book.'], ['Captain Wren', 'We stopped using it thirty years ago. She even got the wrong note right.', { mood: 'happy' }]]],
       ] },
       ['Captain Wren', 'Go find Tamsin in the Sail Loft, up the pier. Tell her Wren sent you. Tell her it’s an emergency. Tell her NOT to bring the cow.'],
       () => setF('crown_met_wren')]);
@@ -1015,7 +1015,7 @@ SCENES.crown_updraft = {
     const shaft = K.cyl({ x: 580, y: 900, z: -40, r: 300, rt: 160, h: 760, seg: 24, open: true, mat: M3.basic('#ffd8a0', { add: true, opacity: 0.06 }), cast: false, recv: false }); shaft.material.depthWrite = false;
     K.glow({ x: 580, y: 130, z: 30, r: 300, col: '#ffd08a', opacity: 0.6, pulse: 2 });
     for (let x = -700; x < 2200; x += 260) { K.cyl({ x, y: 160, z: 20, r: 22, h: 6, col: '#ffe09a', glow: 2, rx: Math.PI / 2, cast: false }).position.y = -110; K.torus({ x, y: 110, z: 24, r: 24, t: 4, ...crownBr({}) }); }
-    for (const [x, len] of [[150, 260], [1000, 200], [1250, 320]]) { for (let y = 140; y < 140 + len; y += 20) K.torus({ x, y, z: -80, r: 7, t: 2.4, col: '#8a90a8', metal: 0.8, ry: (y / 20) % 2 ? Math.PI / 2 : 0 }); crownSiphon(K, { x, y: 140 + len + 60, z: -80, s: 0.9, col: '#9fd0ff' }); }
+    for (const [x, len] of [[150, 260], [1000, 200], [1250, 320]]) { for (let y = 140; y < 140 + len; y += 20) K.torus({ x, y, z: -80, r: 7, t: 2.4, col: '#8a90a8', metal: 0.8, ry: (y / 20) % 2 ? Math.PI / 2 : 0 }); crownDrum(K, { x, y: 140 + len + 60, z: -80, s: 0.9, col: '#9fd0ff' }); }
     K.light({ x: 580, y: 160, z: 120, col: '#ffcf90', int: 1.6, dist: 700 });
     crownEmblemPic(K, { x: 1060, y: 40, z: -10, r: 56 });
     crownRain(K, { x1: -300, x2: 1700, y1: 0, y2: 3300, z1: -500, z2: 200, n: 900 });
@@ -1078,7 +1078,7 @@ SCENES.crown_hold = {
         { wait: 0.6 },
         { say: [['me', 'Ow. Ow ow ow. I’m in!'], [null, 'Your storm-kite is a crumple of canvas on the floor. You untie Pim’s tow-line and coil it over your shoulder. Not leaving that behind.']] },
         () => give('crown_line', true),
-        { say: [['Gale grunt (far off)', 'Oi. Did you hear something?'], ['Other grunt (far off)', 'Probably just the wind. HA! Get it? Because we STOLE it.'], ['Gale grunt (far off)', '...Sweep the lights anyway.']] },
+        { say: [['Gale grunt (far off)', 'Oi. Did you hear something?'], ['Other grunt (far off)', 'A biscuit. The ones in my pocket are very crunchy.'], ['Gale grunt (far off)', '...Sweep the lights anyway.']] },
         { card: ['Chapter 2', 'Stowaway'] },
         { say: [[null, 'Searchlights sweep the hold. Stand behind crate stacks while a beam passes, then dash to the next one. An eye over your head means you’re hidden.']] },
       ]);
@@ -1118,7 +1118,7 @@ SCENES.crown_hold = {
     for (const [a, b] of SCENES.crown_hold.covers) { const cx = (a + b) / 2; crownCrate(K, { x: cx - 8, y: 470, z: 80, w: 96, h: 74, d: 70 }); crownCrate(K, { x: cx + 20, y: 470, z: 40, w: 60, h: 46, gale: false }); }
     // cargo: Gale crates, barrels, nets of stolen goods along the back
     for (let i = 0; i < 14; i++) { const x = 120 + i * 180 + M3.hsh(i) * 40; crownCrate(K, { x, y: 460, z: -220, w: 80 + M3.hsh(i * 2) * 30 }); if (i % 3 === 0) crownCrate(K, { x: x + 10, y: 370, z: -230, w: 60 }); if (i % 4 === 1) K.barrel({ x: x + 70, y: 460, z: -160, col: '#5a6274' }); }
-    for (let i = 0; i < 4; i++) crownSiphon(K, { x: 400 + i * 560, y: 460, z: -150, col: ['#7fd6ff', '#7affe0', '#c9f0ff', '#d6b8ff'][i], glow: 1.4 });
+    for (let i = 0; i < 4; i++) crownDrum(K, { x: 400 + i * 560, y: 460, z: -150, col: ['#7fd6ff', '#7affe0', '#c9f0ff', '#d6b8ff'][i], glow: 1.4 });
     // the climbable crate tower (the secret's on top)
     // (two stacks standing behind the walking line, from the floor up to each ledge; the three metal ledges reach forward from them)
     for (const [x, top] of [[1055, 190], [1145, 280]]) for (let y = 470, i = 0; y > top + 1; i++) { const h = Math.min(92, y - top); K.box({ x: x + (i % 2 ? 3 : -2), y, w: 92 - (i % 2) * 6, h, d: 74, z: -53, col: i % 2 ? '#7a5c40' : '#8a6a4a', tex: 'planks', tile: 50, r: 3 }); y -= h; }
@@ -1180,7 +1180,7 @@ SCENES.crown_barracks = {
   update(dt) { crownCoverTick(this, dt); crownGuardTick(this, dt); },
   over2d(c) {
     crownHiddenMark(c);
-    const lines = [['Grunt Pike', '“Captain’s been staring at that old rope stub again.”'], ['Grunt Moss', '“Don’t mention the statue. Last time someone did, she made it snow in the canteen.”'], ['Grunt Pike', '“Mister Tock says the fortress is FINE. He says it a lot. Very fast.”'], ['Grunt Moss', '“I heard creaking. Big creaking. Fortress-sized creaking.”']];
+    const lines = [['Grunt Pike', '“Captain’s been staring at that old rope stub again.”'], ['Grunt Moss', '“Don’t mention the statue. Last time someone did, she made it snow in the canteen.”'], ['Grunt Pike', '“Chief Ratchet says the fortress is FINE. He says it a lot. Very fast.”'], ['Grunt Moss', '“I heard creaking. Big creaking. Fortress-sized creaking.”']];
     const k = Math.floor(T / 4.5) % lines.length, a = (this.actors || []).find((x) => x.name === lines[k][0]);
     if (a && Math.abs(P.x - a.x) < 600) { c.font = '700 13px Nunito, sans-serif'; c.textAlign = 'center'; const tw = c.measureText(lines[k][1]).width + 20; rr(c, a.x - tw / 2, a.y - 172, tw, 26, 10); fs(c, 'rgba(255,246,224,.92)', 2); c.fillStyle = INK; c.fillText(lines[k][1], a.x, a.y - 155); }
     if (!r3Active()) for (const g of (this.actors || []).filter((x) => x.gx)) { c.fillStyle = 'rgba(255,240,170,.18)'; c.beginPath(); c.moveTo(g.x, g.y - 70); c.lineTo(g.x + g.face * 300, g.y - 120); c.lineTo(g.x + g.face * 300, g.y); c.fill(); }
@@ -1188,7 +1188,7 @@ SCENES.crown_barracks = {
   actors: [
     crownGuard('Grunt Pike', CROWN_LOOK.grunt, 470, 1120, 1.5),
     crownGuard('Grunt Moss', CROWN_LOOK.grunt2, 1340, 1980, 3.0),
-    { name: 'Crew Notice Board', x: 180, y: 460, w: 90, h: 140, read: { title: 'CREW NOTICES', style: 'poster', text: '*BRAMBLE & BRINE* have been FIRED for “being caught twelve times”. They are in the BRIG. Do NOT feed them biscuits.\n*FROM MISTER TOCK:* the creaking noises are NORMAL. Tick. Stop asking. Tock.\n*FROM MR. QUILL:* new deck maps available in the Chart Room. Please stop drawing faces on them.\n*CAPTAIN’S ORDERS:* do not mention the harbor statue. Ever.\n*ROLL CALL. ABSENT:*\nWickery: arrested at Lanternfall. Still trying to sell the constable a lantern.\nDazzleby: under a bell at Hollowmoor. Says the acoustics are honest.\nGallant: in the Bottle at Voltage Bay. Teaching a class.\nLark: resigned by postcard. Wants a glowing reference.\nBrassbuckle and Sleet: in the BRIG. They asked about the creaking.' } },
+    { name: 'Crew Notice Board', x: 180, y: 460, w: 90, h: 140, read: { title: 'CREW NOTICES', style: 'poster', text: '*BRAMBLE & BRINE* have been FIRED for “being caught twelve times”. They are in the BRIG. Do NOT feed them biscuits.\n*FROM CHIEF RATCHET:* the creaking noises are NORMAL. Stop asking.\n*FROM MR. QUILL:* new deck maps available in the Chart Room. Please stop drawing faces on them.\n*CAPTAIN’S ORDERS:* do not mention the harbor statue. Ever.\n*NIGHT WATCH*\nNico and Pearl refused to hoist the hospital launch. Confiscate their signal lamps. The red shutters must stay open until the last boat is in the racks.' } },
   ],
   pickups: [
     { key: 'crown_plan_pick', item: 'crown_plan', x: 1255, y: 410 },
@@ -1227,34 +1227,170 @@ function crownVexMeet() {
   cutscene([
     { me: 520 },
     { cam: 1000, t: 1.2 },
-    { say: [[null, 'In the middle of the hall, a column of stolen wind spins and roars. Eight ribbons of colour twist inside it, one for every island you saved.']] },
+    { say: [[null, 'A tower of air spins eight long pennants. Each has a boat’s name sewn in the hem. The Soggy Biscuit is halfway up.']] },
     { do: () => { setF('crown_vex_here'); crownS.vexDrop = 1; const a = storyActor('Captain Vex'); if (a) { a.y = 120; a.x = 820; } }, sfx: 'whoosh' },
     { until: () => !crownS.vexDrop },
     { cam: 700, t: 0.6 },
     { say: [['Captain Vex', 'Oh, you again. Good. I hate being underestimated.', { mood: 'smug' }],
-      ['Captain Vex', 'Welcome to the Windwell.'], ['Captain Vex', 'Cove’s tide-breeze. Glowmoss’s night wind. Frostgear’s blizzard. The Comet Line’s slipstream.'],
-      ['Captain Vex', 'Hollowmoor’s starlight. Voltage Bay’s lightning. The Warden’s heartbeat from Colossus Cay.'],
-      ['Captain Vex', 'Three hundred years of Tanglewatch time. All eight winds, in one place. Mine.'],
-      ['Captain Vex', 'You did most of the lifting, you know. Every time you saved an island, its Windstone flared, and my Siphons drank it. Thank you.'],
+      ['Captain Vex', 'Welcome to the Windwell. Every pennant is a towline. When it reaches the roof, another boat is safe aboard.'],
+      ['me', 'The little blue one is the hospital launch. They’re trying to get OUT.'],
+      ['Captain Vex', 'The last time the Great Squall crossed this bay a girl disappeared. They put up a statue. Very nice boots. No lifeboat.'],
+      ['me', 'So you lit a false distress call?'],
+      ['Captain Vex', 'I know how long it takes this harbor to answer a real one. I won’t wait that long again.'],
+
+
+
       { choices: [
-        ['Give the wind back!', [['Captain Vex', 'Back to whom? The harbor? Ha. The harbor taught me something, long ago.'], ['Captain Vex', 'When the storm comes, everyone lets go of the rope. So now I’m holding ALL the rope.']]],
-        ['Why are you doing this?', [['Captain Vex', 'Because whoever holds the wind decides who sails and who sinks. I’ve been on the sinking end. I didn’t care for it.']]],
+        ['Let the hospital boat go!', [['Captain Vex', 'To do what? Look for the next lost rider? Ask them how that worked out last time.'], ['Captain Vex', 'When the storm comes, everyone lets go of the rope. So now I’m holding ALL the rope.']]],
+        ['Why are you doing this?', [['Captain Vex', 'I spent nine days counting the cracks in a float. No one else is going to count cracks.']]],
       ] },
       ['Captain Vex', '...What’s that on your shoulder?']] },
     { do: () => { crownS.lineYank = 1; }, sfx: 'whoosh', shake: [4, 0.3] },
     { wait: 0.6 },
     () => take('crown_line'),
     { say: [['Captain Vex', 'Kestrel braid. Three strands, twisted backwards.'], { wait: 0.8 }, ['Captain Vex', 'Nobody’s twisted rope like this in thirty years. Where did you—', { mood: 'sad' }], { wait: 0.6 }, ['Captain Vex', 'Never mind. It doesn’t matter. This kind of rope doesn’t hold anyway.', { mood: 'angry' }],
-      ['Captain Vex', 'The Crown Lift goes to my storm deck. I’ve sealed it with three Gale Sigils: one in my brig, one with my mapmaker, one with my clockmaker.'],
+      ['Captain Vex', 'The Crown Lift goes to my storm deck. I’ve sealed it with three Gale Sigils: one in my brig, one with my mapmaker, one with my engineer.'],
       ['Captain Vex', 'Go and fetch them, if you like. You’ll need every trick those islands taught you. I’ll be upstairs. Holding the rope.', { mood: 'smug' }]] },
     { do: () => { crownS.vexRise = 1; }, sfx: 'whoosh' },
     { until: () => !crownS.vexRise },
     { do: () => { setF('crown_vex_here', false); setF('crown_atrium_met'); } },
     { cam: null },
-    { card: ['Chapter 3', 'Eight Winds'] },
+    { card: ['Chapter 3', 'Harbor Watch'] },
     { say: [[null, 'Three wings, three sigils, in any order you like. The doors are marked. Your Journal lists which powers each wing needs.']] },
   ]);
 }
+// Rig the basket with two independent cables. The lamp clearance is tested
+// in the same coordinates as the drawing, between the two reel positions.
+function crownRigPuzzle(){
+  const labels=['L −','L +','R −','R +','Undo','Route','Reset'];
+  const keys=['Digit1','Digit2','Digit3','Digit4','KeyZ','KeyH','KeyR','KeyA','KeyD'];
+  // Animation stays local. Checkpoints contain only whole, legal turns.
+  let swing=null;
+  function reelToStop(s,side) {
+    const boat=s.i, boarding=s.aboard, rig=fleet[boat], at=s.at;
+    const target=(boarding?rig.landing:rig.target)[side];
+    if(at[side]===target){s.message='This cable is at its goal. Use single turns to steer around lamps.';return;}
+    const dir=side*2+Number(at[side]<target);
+    while(s.i===boat && s.aboard===boarding && !s.done && s.at[side]!==target){
+      const prev=s.at;step(s,dir,true);
+      if(s.at===prev)break;
+    }
+    if(s.at!==at)sfx('tick');
+    if(s.i===boat && s.at!==at)swing={from:at,time:0,duration:.09*Math.abs(s.at[side]-at[side])};
+  }
+  const stage=(i,aboard=false)=>({i,aboard,at:(aboard?fleet[i].target:fleet[i].post).slice(),past:[],message:fleet[i].radio});
+  function step(s,i,running=false){
+    if(!Number.isInteger(i)||i<0||i>8||s.done)return;
+    if(i>=7)return reelToStop(s,i-7);
+    const rig=fleet[s.i], dest=s.aboard?rig.landing:rig.target;
+    if(i===5){
+      const route=rigRoute(rig,s.at,dest);
+      s.message=route?.length?'Next turn  '+labels[route[0]]+'     ·     '+route.length+' turns to the ring.':'Back up one turn.';
+      return;
+    }
+    if(i===4){
+      if(!s.past.length){s.message='Already at this checkpoint.';return;}
+      swing=null;
+      s.at=s.past.pop();s.message='Back one turn.';
+    } else if(i===6){
+      swing=null;Object.assign(s,stage(s.i,s.aboard));s.message='Reset to your last safe point.';
+    } else {
+      const next=turnReel(rig,s.at,i);
+      if(!next){s.message='Blocked! Keep clear of hot lamps and stay inside the frame.'; sfx('bong');return;}
+      swing={from:s.at,time:0,duration:.13};
+      s.past.push(s.at);if(s.past.length>100)s.past.shift();s.at=next;s.message=rig.radio;
+      if(!running)sfx('tick');
+      if(next[0]===dest[0]&&next[1]===dest[1]){
+        if(!s.aboard){
+          Object.assign(s,stage(s.i,true));s.message='Passengers aboard! Find the green landing ring.';sfx('get');
+        } else if(s.i===fleet.length-1) {
+          s.done=true;s.message='The nurse waves. All eight crews are clear!';return;
+        } else {
+          swing=null;Object.assign(s,stage(s.i+1));sfx('coin');
+        }
+      }
+    }
+    // Keep the preceding turn if interrupted during the victory animation.
+    S.flags.crown_basket=structuredClone(s);saveGame();
+  }
+  return {
+    title:'Night watch  ·  The hanging fleet',w:780,h:464,solveDelay:1600,
+    hint:'Tap a side panel (A/D) to reel toward its goal. Steer around lamps one turn at a time with − and + (1–4). Z undoes. H plots a route.',
+    init:()=>F('crown_basket')?structuredClone(getF('crown_basket')):stage(0),
+    key(code,s){step(s,keys.indexOf(code));},
+    click(x,y,s){
+      if(y>=402&&y<=456&&x>=8&&x<772)step(s,Math.floor((x-8)/109));
+      else if(y>=60&&y<=206&&Math.abs(x-79)<=68)step(s,7);
+      else if(y>=60&&y<=206&&Math.abs(x-701)<=68)step(s,8);
+    },
+    check:s=>s.done,
+    onSolve(){
+      delete S.flags.crown_basket;
+      setF('crown_manifest');snapPhoto('Eight green lights, eight crews safe','crown_crews');
+      say([['Nico Reed','Eight crews on deck. No one left on the hooks.'],
+        ['Pearl Wick','Every boat is still hanging from the rack. Get Vex to reverse the winch before that keel splits.']]);
+    },
+    draw(c,s,t){
+      const rig=fleet[s.i],goal=s.aboard?rig.landing:rig.target;
+      const pos=pair=>{const p=rigPosition(pair);return [194+21.8*p.x,53+21.8*p.y];};
+      let shown=s.at;
+      if(swing){
+        if(!swing.time)swing.time=t;
+        const u=Math.min(1,(t-swing.time)/swing.duration);
+        shown=s.at.map((length,i)=>swing.from[i]+(length-swing.from[i])*u);
+        if(u===1)swing=null;
+      }
+      const [x,y]=pos(shown), [gx,gy]=pos(goal);
+      panelBg(c,780,464,['#101839','#42436c','#eb8e74']);
+      for(let i=0;i<34;i++){circ(c,12+(i*97)%748,54+(i*83)%270,1.2);fs(c,'#fff2ce',0);}
+      for(let j=0;j<3;j++){
+        c.beginPath();c.moveTo(0,350);
+        for(let a=0;a<=790;a+=4)c.lineTo(a,323+j*10+Math.sin(a*.044+t*1.4+j)*6);
+        c.lineTo(790,366);c.lineTo(0,366);fs(c,['#417f96','#23516e','#143352'][j],0);
+      }
+      // The work boat stays in view after its passengers board.
+      const [bx,by]=pos(rig.target);
+      c.save();c.translate(bx,by+19);c.rotate(.04*Math.sin(t*2));
+      c.beginPath();c.moveTo(-50,0);c.lineTo(50,0);c.lineTo(32,22);c.lineTo(-34,22);c.closePath();fs(c,'#eb734f');
+      rr(c,-30,-12,24,12,3);fs(c,'#ffe9ba');c.restore();
+      for(const h of rig.hazards){
+        const [hx,hy]=pos(h);circ(c,hx,hy,30);fs(c,'#e65e6144',1.5,'#f09887');
+        circ(c,hx,hy,14);fs(c,'#dc4955',3);hubPzText(c,'×',hx,hy,24);
+      }
+      for(const pole of [194,586]){
+        c.beginPath();c.moveTo(pole,53);c.lineTo(x,y);c.strokeStyle='#ffe1a4';c.lineWidth=3;c.stroke();
+        circ(c,pole,53,13);fs(c,'#f6ae52',3);circ(c,pole,53,5);fs(c,INK,0);
+      }
+      const signal=s.aboard?'#86ffe2':'#ffde68';
+      circ(c,gx,gy,19+2*Math.sin(t*4));fs(c,'#25204788',3,signal);
+      hubPzText(c,'+',gx,gy,21,signal);
+      if(s.aboard){circ(c,x,y-8,8);fs(c,'#ffca91');}
+      rr(c,x-16,y-3,32,17,4);fs(c,'#eeb55d');rr(c,x-19,y-6,38,7,3);fs(c,'#fff4cf');
+      hubPzText(c,(s.i+1)+' / 8    '+rig.name,390,20,22);
+      for(const [i,dx] of [[0,79],[1,701]]){
+        rr(c,dx-68,60,136,146,12);fs(c,'#161d38',2,signal);
+        hubPzText(c,i?'RIGHT':'LEFT',dx,84,15,'#b6cff4');
+        hubPzText(c,s.at[i],dx,121,39,s.at[i]===goal[i]?'#81efc6':'#fff6df');
+        hubPzText(c,'Goal  '+goal[i],dx,158,19,signal);
+        hubPzText(c,s.at[i]===goal[i]?'✓ Level':'Reel to goal',dx,187,16,'#fff3dc');
+      }
+      hubPzText(c,s.done?'Safe':s.aboard?'To deck':'Pick up',79,235,20,signal);
+      for(let j=0;j<fleet.length;j++){
+        const safe=j<s.i || s.done;
+        circ(c,645+j*16,233,5);fs(c,safe?'#86ffe2':j===s.i?'#ffde68':'#20263e',1,'#d8ebff');
+      }
+      rr(c,0,350,780,114,0);fs(c,'#121f38',0);
+      hubPzText(c,s.message,390,376,18);
+      labels.forEach((v,i)=>pzButton(c,10+i*109,405,104,45,v,false,i<2?'#ffdc84':i<4?'#81decf':'#fff5df'));
+    },
+  };
+}
+function crownRigTalk(){
+  if(F('crown_manifest')||F('crown_boss_won')){say([[null,'All eight crew lights are green.']]);return;}
+  if(!F('crown_bb_free')){say([[null,'A brass plaque reads “Authorized signal keepers only.”'],['me','I should find out who’s in the brig.']]);return;}
+  openPuzzle(crownRigPuzzle());
+}
+
 function crownLiftTalk() {
   if (!F('crown_atrium_met')) { say([[null, 'A brass lift cage with three empty sockets on its gate.']]); return; }
   if (!F('crown_gate_open')) {
@@ -1263,12 +1399,16 @@ function crownLiftTalk() {
     say([[null, `The Crown Lift gate has three sigil sockets. ${[1, 2, 3].filter((i) => F('crown_sigplace' + i)).length} of 3 are filled.`]]); return;
   }
   if (!F('crown_pressure')) { say([[null, 'The gate is open, but the lift won’t budge. Its pressure valves are closed. (The valve panel is just to the right.)']]); return; }
+  if (!F('crown_boss_won') && !F('crown_manifest')) { crownRigTalk(); return; }
+  if (!F('crown_boss_won') && typeof atlasGate === 'function' && atlasGate('crown')) return;
   if (F('crown_boss_won') && !F('crown_escaped')) { goScene('crown_collapse', { x: 160, y: 460 }); return; }
   if (F('crown_boss_won')) { say([[null, 'The Crown Lift creaks. The storm deck above is quiet now.']]); return; }
   cutscene([
     { me: 1000 },
     // the tow-line is the proof the finale needs: if Bramble still has it, he hands it over here
     ...(has('crown_line') ? [] : [{ say: [['Bramble', 'Wait! Your rope! We fetched it from the Captain’s chart table.'], ['Brine', 'It’s EVIDENCE. Take your evidence.']] }, () => give('crown_line')]),
+    ...(S.voyages?.crown?.ending === 0 ? [{ say: [['Pearl Wick','Pim’s lamp is by the wheel. First watch is mine. I can see the star on the glass from here.']] }] :
+      S.voyages?.crown?.ending === 1 ? [{ say: [['Nico Reed','I sent the lamp down to Pim. Look. That tiny star on the dock is his answer.']] }] : []),
     { say: [[null, 'You step into the cage. The gate clangs shut. Air hisses, and the lift starts to rise, up and up, into the storm.']] },
     { do: () => goScene('crown_storm', { x: 200, y: 460 }) },
   ]);
@@ -1332,14 +1472,21 @@ SCENES.crown_atrium = {
     { name: 'Mast Stair', x: 1440, y: 460, w: 100, h: 170, door: 'crown_mast', spawn: { x: 200, y: 2140 }, hint: 'Mast Stair: Clock Sigil' },
     { name: 'Wind Wing', x: 1800, y: 460, w: 100, h: 170, door: 'crown_shaft', spawn: { x: 150, y: 300 }, hint: 'Wind Wing: Chart Sigil' },
     { name: 'Crown Lift', x: 1000, y: 460, w: 130, h: 200, get hint() { return F('crown_pressure') ? 'Ride: the Crown Lift' : 'Look: the Crown Lift'; }, talk: crownLiftTalk, use(id) { if (/^crown_sigil[123]$/.test(id)) return crownPlaceSigil(id); return false; } },
+    { name: 'Rescue basket', x: 834, y: 460, w: 98, h: 140, cond: () => !F('crown_vex_here'), hint: 'Use the basket winches', talk: crownRigTalk,
+      draw(c){ rr(c,-40,-102,80,102,8);fs(c,'#204159');for (const x of [-20,20]) {circ(c,x,-70,13);fs(c,'#ffca5e');} },
+      model3d(K) {
+        K.box({x:0,y:0,z:-30,w:93,h:108,d:56,r:6,col:'#245370',metal:.55});
+        for(const x of [-22,22]){K.torus({x,y:-75,z:2,r:16,t:4,col:'#e9aa51',metal:.6});K.box({x,y:-71,z:4,w:30,h:6,d:5,col:'#ffdd8c'});}
+        for(let j=0;j<8;j++)for(const on of [true,false]) K.sphere({x:-35+j*10,y:-34,z:2,r:4,col:on?'#52ffc8':'#e6594a',glow:1.2,when:()=>on===(F('crown_manifest')||getF('crown_basket',{}).i>j)});
+      } },
     { name: 'Pressure Valves', x: 1190, y: 460, w: 90, h: 140, talk() { if (!F('crown_gate_open')) { say([[null, 'Four pressure tanks with dials. The valve wheels are chained shut until the lift gate opens.']]); return; } openPuzzle(crownValvePuzzle()); } },
     { name: 'Deck Plan', x: 560, y: 460, w: 80, h: 140, read: () => ITEMS.crown_plan.read },
     { name: 'Bramble', x: 640, y: 460, look: CROWN_LOOK.bramble, scale: 1.18, voice: 0.55, cond: crownCrewAboard, talk() {
       if (!has('crown_line') && !F('crown_reveal')) { say([['Bramble', 'Oh! We fetched this from the Captain’s chart table. Brine said it was yours.'], ['Brine', 'I said it was EVIDENCE. Of THEFT. By HER.'], () => give('crown_line'), ['Bramble', 'She keeps a frayed stub of rope knotted round her glove, you know.'], ['Bramble', 'Rubs it with her thumb when she thinks nobody’s looking.']]); return; }
       say([['Bramble', rnd(['The lift goes all the way up to the storm deck. Mind the lightning. It doesn’t mind you.', 'I’m knitting the Captain a scarf. For when she’s nice again. It might take a while.', 'Brine says I’m too gentle to be a villain. I say thank you.'])]]); } },
-    { name: 'Brine', x: 720, y: 460, look: CROWN_LOOK.brine, scale: 0.86, voice: 1.5, cond: crownCrewAboard, talk() { say([['Brine', rnd(['We’re on YOUR side now. Officially. I’ve made a badge. It says “GOODIES”.', 'Twelve times! Caught TWELVE times! And they FIRED us. Like that’s OUR fault!', 'If you see Mister Tock, tell him I want my socks back.', 'We flew Tavia Lark off that giant OURSELVES. Did she say thanks? She resigned. By POSTCARD.'])]]); } },
-    { name: 'Agent Sleet', x: 1560, y: 460, look: CROWN_LOOK.sleet, voice: 0.9, cond: crownCrewAboard, talk() { say([['Agent Sleet', rnd(['I was promised a blizzard of riches. I got a cell with a draught.', 'When this is over I shall go to Frostgear Peak and apologise. Scientifically.'])]]); } },
-    { name: 'Buffo Brassbuckle', x: 1640, y: 460, look: CROWN_LOOK.polisher, voice: 0.8, cond: crownCrewAboard, talk() { say([['Buffo Brassbuckle', rnd(['Shine on, sunshine! I used to say that to fool people. I think I’ll keep saying it, and mean it.', 'I really am good at polishing, you know. I’m going back to Glowmoss Hollow to do it honestly. For free.'])]]); } },
+    { name: 'Brine', x: 720, y: 460, look: CROWN_LOOK.brine, scale: 0.86, voice: 1.5, cond: crownCrewAboard, talk() { say([['Brine', rnd(['We’re on YOUR side now. Officially. I’ve made a badge. It says “GOODIES”.', 'Twelve times! Caught TWELVE times! And they FIRED us. Like that’s OUR fault!', 'If you see Chief Ratchet, tell him I want my socks back.', 'We flew Tavia Lark off that giant OURSELVES. Did she say thanks? She resigned. By POSTCARD.'])]]); } },
+    { name: 'Nico Reed', x: 1560, y: 460, look: CROWN_LOOK.sleet, voice: 0.9, cond: crownCrewAboard, talk() { say([['Nico Reed', 'Each pennant is tied to one boat. I know all eight by heart.']]); } },
+    { name: 'Pearl Wick', x: 1640, y: 460, look: CROWN_LOOK.polisher, voice: 0.8, cond: crownCrewAboard, talk() { say([['Pearl Wick', 'I have two green bulbs in my pockets. All I need is a working switch.']]); } },
     // after the ending the fortress is parked in the bay: this hatch is the way back to the party
     { name: 'Open Hatch', x: 380, y: 460, w: 90, h: 170, door: 'crown_party', spawn: { x: 200, y: 460 }, cond: () => F('crown_done'), hint: 'Hatch: the Kitefish is moored outside (back to the party)' },
   ],
@@ -1347,14 +1494,14 @@ SCENES.crown_atrium = {
   plats: [{ x: 940, y: 270, w: 120, s: 'brass', cond: () => false }],
   set3d(K) {
     crownHull(K, { x1: 0, x2: 2000, zb: -430, top: 0, ports: [380, 1620], portY: 160, rib: 260, wall: '#4a4c68', pipes: true });
-    // the Windwell: a glowing column of stolen wind with eight coloured ribbons spiralling up
+    // the Windwell: a glowing column of air with eight coloured ribbons spiralling up
     const ww = K.group({ x: 1000, y: 460, z: -250, dynamic: true });
     const core = K.cyl({ parent: ww, x: 0, y: 0, r: 120, h: 900, seg: 28, open: true, mat: M3.basic('#6a8aff', { add: true, opacity: 0.05 }), cast: false, recv: false }); core.material.depthWrite = false;
     K.cyl({ parent: ww, x: 0, y: 0, r: 26, h: 900, seg: 16, col: '#8ab0ff', glow: 0.9, opacity: 0.3, cast: false });
     const ribbons = K.group({ parent: ww, x: 0, y: 0, dynamic: true });
     const cols = ['#7fd6ff', '#7affe0', '#e8f4ff', '#d6b8ff', '#c8a0ff', '#ffe066', '#ffb060', '#9affc8'];
     for (let i = 0; i < 8; i++) { const pts = []; for (let k = 0; k <= 24; k++) { const a = k * 0.55 + i / 8 * TAU; pts.push(K.V(Math.cos(a) * 90, -k * 36, Math.sin(a) * 90)); } const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 4, 6), M3.std(cols[i], { glow: 0.45, rough: 0.4 })); m.castShadow = false; ribbons.add(m); }
-    K.anim((t) => { ribbons.rotation.y = t * 0.9; core.rotation.y = -t * 0.3; ribbons.visible = !F('crown_reveal'); });   // the Windwell is empty once the winds have gone home
+    K.anim((t) => { ribbons.rotation.y = t * 0.9; core.rotation.y = -t * 0.3; ribbons.visible = !F('crown_reveal'); });   // the Windwell is empty once the boats have gone home
     K.motes({ x1: 880, x2: 1120, y1: -200, y2: 440, z1: -340, z2: -160, n: 60, size: 9, col: '#bcd4ff', kind: 'rise' });
     K.glow({ x: 1000, y: 240, z: -200, r: 380, col: '#8aa8ff', opacity: 0.16, pulse: 1.4 });
     K.light({ x: 1000, y: 300, z: -100, col: '#a8c0ff', int: 1.4, dist: 800 });
@@ -1495,7 +1642,7 @@ SCENES.crown_dark = {
       model3d(K, a) { const g = K.group({ x: 50, y: 0, dynamic: true }); const ms = []; for (let i = 0; i < 26; i++) { const m = K.group({ parent: g, x: (M3.hsh(i) - 0.5) * 70, y: -30 - M3.hsh(i * 3) * 300, z: (M3.hsh(i * 7) - 0.5) * 120 }); K.sphere({ parent: m, x: 0, y: 0, r: 9, col: '#2a2a3a', rough: 1, ico: 1 }); for (const k of [-1, 1]) K.sphere({ parent: m, x: k * 3.5, y: -2, z: 8, r: 2.2, col: '#ff5a8a', glow: 4, cast: false }); ms.push([m, m.position.clone(), i]); } return (t) => { for (const [m, p, i] of ms) { m.position.set(p.x + Math.sin(t * 7 + i) * 8, p.y + Math.cos(t * 9 + i * 2) * 8, p.z); } }; } },
   ],
   pickups: [
-    { key: 'secret_crown_dark', secret: true, x: 1320, y: 220, cond: crownGlyphOn, onGet() { say([[null, 'A tiny lantern in a jar, still glowing faintly. The label: “Property of B. Brassbuckle. Stolen fair and square. Shine on!”']]); }, draw(c) { rr(c, -12, -18, 24, 32, 6); fs(c, '#a8f0e0'); circ(c, 0, -2, 7); c.fillStyle = '#fff8c0'; c.fill(); } },
+    { key: 'secret_crown_dark', secret: true, x: 1320, y: 220, cond: crownGlyphOn, onGet() { say([[null, 'A tiny lantern in a jar, still glowing faintly. The label: “Pearl Wick, night watch. Spare lamp. Two greens for home.”']]); }, draw(c) { rr(c, -12, -18, 24, 32, 6); fs(c, '#a8f0e0'); circ(c, 0, -2, 7); c.fillStyle = '#fff8c0'; c.fill(); } },
     { key: 'crown_dc1', coin: 5, x: 890, y: 380 }, { key: 'crown_dc2', coin: 5, x: 1670, y: 380 }, { key: 'crown_dc3', coin: 5, x: 300, y: 400 },
   ],
   set3d(K) {
@@ -1577,9 +1724,9 @@ SCENES.crown_brig = {
     { name: 'Brine', x: 1090, y: 460, look: CROWN_LOOK.brine, scale: 0.86, voice: 1.5, cond: () => !F('crown_escaped'), talk() {
       if (!F('crown_bb_free')) { say([['Brine', 'Get us OUT of here and we’ll open the evidence locker for you. The Captain’s Deep Sigil is in there!'], ['Brine', 'We know the code. Well. BRAMBLE knows the code. In a manner of speaking. UGH.']]); return; }
       say([['Brine', 'Bramble knitted the code into his scarf. BACKWARDS. Ask him. I can’t look at it. It makes my eyes go funny.']]); } },
-    // both of them did their jobs and got away with a full Siphon; they are in here for asking about the creaking
-    { name: 'Agent Sleet', x: 1320, y: 460, look: CROWN_LOOK.sleet, voice: 0.9, cond: () => !F('crown_escaped'), talk() { say([['Agent Sleet', F('crown_bb_free') ? 'Free! Free as a snowflake! I shall go home and apologise to Frostgear Peak. Scientifically.' : 'Agent Sleet. FORMER agent of the Gale. And before you ask: yes, my feet are still cold.'], ['Agent Sleet', 'Hmph. My blizzard went perfectly. Then I asked the Captain why her fortress creaks. One question! Brig.']]); } },
-    { name: 'Buffo Brassbuckle', x: 1450, y: 460, look: CROWN_LOOK.polisher, voice: 0.8, cond: () => !F('crown_escaped'), talk() { say([['Buffo Brassbuckle', F('crown_bb_free') ? 'Thank you, sunshine. I’m going back to Glowmoss Hollow to polish every lantern. Properly. For free.' : 'Buffo Brassbuckle, sunshine! Best lantern-polisher in the Gale. I brought my Siphon home full, and still ended up in here.'], ['Buffo Brassbuckle', 'I only said the fortress creaks and somebody ought to look at it. Straight to the brig!'], ['Buffo Brassbuckle', 'Between you and me, the Captain isn’t well. She talks to that rope stub on her glove at night.']]); } },
+    // The watch keepers refused to hoist an occupied boat.
+    { name: 'Nico Reed', x: 1320, y: 460, look: CROWN_LOOK.sleet, voice: 0.9, cond: () => !F('crown_escaped'), talk() { say([['Nico Reed', F('crown_bb_free') ? 'I’ll count the boats down. Go!' : 'I rang the bell for passengers still aboard. The engineer stuffed a sock in it.']]); } },
+    { name: 'Pearl Wick', x: 1450, y: 460, look: CROWN_LOOK.polisher, voice: 0.8, cond: () => !F('crown_escaped'), talk() { say([['Pearl Wick', F('crown_bb_free') ? 'Two green lamps. Leave it to me.' : 'Red brings the boats under the hooks. Two greens send them back. I reached for green and they put me in here.']]); } },
     { name: 'Cell Door Lever', x: 1600, y: 460, w: 70, h: 130, talk() { if (F('crown_brig_open')) { say([[null, 'The cell door is wide open.']]); return; } if (!has('crown_keyring')) { say([[null, 'A big lever, padlocked. The padlock needs the brig keys.']]); return; } this.use('crown_keyring'); }, use(id) { if (id !== 'crown_keyring') return false; crownBrigOpen(); return true; } },
   ],
   pickups: [
@@ -1619,10 +1766,10 @@ function crownBrigOpen() {
   cutscene([
     { say: [[null, 'CLANK! The great cell door swings wide open.']] },
     { say: [['Brine', 'FREEDOM! Sweet, stinky, sky-fortress FREEDOM!', { mood: 'happy' }], ['Bramble', 'Thank you, hero. I’ll knit you something. Something warm. Something BIG.', { mood: 'happy' }],
-      ['Agent Sleet', 'I’m free! Buffo’s free! We’re going home to apologise. Properly.'],
+      ['Nico Reed', 'Pearl! Take the green bulbs. I’ll get everyone off the lower deck.'],
       ['Brine', 'Right. The evidence locker. Bramble knows the code. In a manner of speaking. Ask him.'],
       ['Bramble', 'Oh, and hero? The Captain didn’t lock us up for being bad villains. She locked us up because we asked about the creaking.', { mood: 'sad' }],
-      ['Brine', 'The whole fortress CREAKS. Mister Tock says it’s FINE. Mister Tock says everything is fine. Mister Tock is a LIAR.']] },
+      ['Brine', 'The whole fortress CREAKS. Chief Ratchet says it’s FINE. Chief Ratchet says everything is fine. Chief Ratchet is a LIAR.']] },
     { photo: 'Jailbreak! Bramble & Brine are free' },
   ]);
 }
@@ -1738,7 +1885,7 @@ SCENES.crown_vents = {
     { name: 'Rolled-up Chart', x: 2560, y: 460, w: 80, h: 150, cond: () => F('crown_fennick_down') && !F('crown_escaped'), talk() { say([['Rolled-up Chart', rnd(['Mmmf! Unroll me! Mmmf!', 'Here be: a very tight squeeze!', 'Mmf. I suppose I deserved this. Mmmf. Nobody tell the Captain.'])], ...(F('crown_boss_won') ? [] : [['Rolled-up Chart', 'Mmf! If you’re going up to see the Captain... she won’t listen. She never listens. Mmf. Unless you show her something she can’t argue with.']])]); },
       model3d(K, a) { const g = K.group({ x: 0, y: 0 }); const r = K.cyl({ parent: g, x: 0, y: -40, r: 30, h: 150, col: '#efe0bc', rough: 0.9 }); r.rotation.z = Math.PI / 2; r.position.y = 40; K.torus({ parent: g, x: -40, y: -40, r: 31, t: 3, col: '#e8524a', ry: Math.PI / 2 }); for (const k of [-1, 1]) K.box({ parent: g, x: 80, y: -30 + k * 10, w: 20, h: 10, d: 12, col: '#3a2a20' }); K.box({ parent: g, x: -92, y: -40, w: 14, h: 8, d: 30, col: '#c98a3a' }); const lbl = K.picture({ parent: g, x: 0, y: -40, z: 31, w: 80, h: 24, key: 'crownFenLbl', alpha: true, draw(c, w, h) { c.fillStyle = '#3a2a20'; c.font = '800 12px Nunito'; c.textAlign = 'center'; c.fillText('HERE BE: ME', w / 2, h / 2 + 4); } }); return (t) => { g.rotation.z = Math.sin(t * 6) * 0.05; }; } },
     { name: 'Chart Tube Door', x: 2740, y: 460, w: 90, h: 170, door: 'crown_atrium', spawn: { x: 1700, y: 460 }, hint: 'Chart tube lift: back to the atrium' },
-    { name: 'Chart Table', x: 2220, y: 460, w: 120, h: 120, read: { title: 'Fennick’s working chart', style: 'paper', text: 'A chart of the Stormcrown, in Fennick’s tidy hand.\n“STORM DECK: Captain’s lair. Three SAILS under the big vanes. Three LIGHTNING RODS. Three SIPHON FEEDS into her Gauntlet.”\n“Note to self: the Captain says a sail tilted just a little turns the wind. Note to self: what does that MEAN?”\nIn the corner, very small: a Gale swirl.' } },
+    { name: 'Chart Table', x: 2220, y: 460, w: 120, h: 120, read: { title: 'Fennick’s working chart', style: 'paper', text: 'A chart of the Stormcrown, in Fennick’s tidy hand.\n“STORM DECK: Captain’s lair. Three SAILS under the big vanes. Three LIGHTNING RODS. Three PRESSURE LINES into her Gauntlet.”\n“Note to self: the Captain says a sail tilted just a little turns the wind. Note to self: what does that MEAN?”\nIn the corner, very small: a Gale swirl.' } },
   ],
   pickups: [{ key: 'crown_vc1', coin: 5, x: 800, y: 300 }, { key: 'crown_vc2', coin: 5, x: 1180, y: 400 }, { key: 'crown_vc3', coin: 5, x: 1750, y: 300 }, { key: 'crown_vc4', coin: 10, x: 2400, y: 400 }],
   set3d(K) {
@@ -1819,7 +1966,7 @@ SCENES.crown_mast = {
 };
 
 // ============================================================
-// UPPER WING 2 — the Turbine Hall (Thunder Clap, Slow Tick) and Mister Tock
+// UPPER WING 2 — the Turbine Hall (Thunder Clap, Slow Tick) and Chief Ratchet
 // ============================================================
 const CROWN_ROTORS = [1000, 1180, 1360];
 function crownRotor(x, i) {
@@ -1842,13 +1989,13 @@ function crownRotor(x, i) {
 function crownTockMeet() {
   cutscene([
     { cam: 1500, t: 0.8 },
-    { say: [['Mister Tock', 'Tick. Tock. You’re late, hero.', { mood: 'smug' }],
-      ['Mister Tock', 'Tick. My turbine drives the Stormcrown. Tock. Six and a half turns a second. Tick. Nobody walks through that and keeps their eyebrows.'],
+    { say: [['Chief Ratchet', 'You’re late, hero.', { mood: 'smug' }],
+      ['Chief Ratchet', 'My turbine drives the Stormcrown. Six and a half turns a second. Nobody walks through that and keeps their eyebrows.'],
       { choices: [
-        ['What’s that creaking?', [['Mister Tock', 'Creaking? Tick. What creaking? Tock. There’s no creaking.'], [null, 'The whole hall creaks. Loudly.'], ['Mister Tock', '...Tick. That was the wind.']]],
-        ['Give me the Clock Sigil!', [['Mister Tock', 'Tick. Come and take it. Tock. If you can get through the blades.', { mood: 'smug' }]]],
+        ['What’s that creaking?', [['Chief Ratchet', 'Creaking? What creaking? There’s no creaking.'], [null, 'The whole hall creaks. Loudly.'], ['Chief Ratchet', '...That was the wind.']]],
+        ['Give me the Clock Sigil!', [['Chief Ratchet', 'Come and take it. If you can get through the blades.', { mood: 'smug' }]]],
       ] },
-      ['Mister Tock', 'Turbine to MAXIMUM. Tick-tick-tick-tick!']] },
+      ['Chief Ratchet', 'Turbine to MAXIMUM. Hold tight!']] },
     { do: () => { crownS.tockMax = 1; }, sfx: 'steam', shake: [6, 0.8] },
     { cam: null },
   ], () => setF('crown_tock_seen'));
@@ -1856,21 +2003,21 @@ function crownTockMeet() {
 function crownTockFall() {
   cutscene([
     { cam: 1950, t: 0.6 },
-    { say: [['Mister Tock', 'TICK?! Through MY turbine? Impossible! Tock! I’ll speed up time itself! Faster! FASTER!', { mood: 'angry' }]] },
+    { say: [['Chief Ratchet', 'Through MY turbine? Impossible! I’ll run the winch twice as fast! Faster! FASTER!', { mood: 'angry' }]] },
     { do: () => { crownS.tockSpin = 0.01; }, sfx: 'tick' },
     { wait: 1.2 },
-    { say: [[null, 'Tock cranks his clockwork console so hard that his own mask’s hands start spinning. Behind him, the giant cuckoo clock he calls an office bursts open...']] },
+    { say: [[null, 'Ratchet cranks his clockwork console so hard that his own mask’s hands start spinning. Behind him, the giant cuckoo clock he calls an office bursts open...']] },
     { do: () => { crownS.cuckoo = 0.01; setF('crown_tock_down'); }, sfx: 'boing', shake: [8, 0.4] },
     { wait: 0.9 },
     { say: [[null, '...and a huge wooden cuckoo shoots out on its spring, BONKS him, and scoops him inside. The little door clicks shut.'],
-      ['Cuckoo Clock', 'CUCKOO!'], ['Cuckoo Clock', 'Tock. ...Tick. This is very undignified.'],
+      ['Cuckoo Clock', 'CUCKOO!'], ['Cuckoo Clock', '...This is very undignified.'],
       [null, 'The Clock Sigil rolls out from under the clock and stops at your feet.']] },
     () => give('crown_sigil3'),
-    { photo: 'Mister Tock: wound up' },
-    { say: [['Cuckoo Clock', 'Tick. Before you go, hero. Tock. Since I’m stuck. You may as well know.'],
-      ['Cuckoo Clock', 'The Stormcrown holds too much stolen wind. Tick. Far too much. It’s cracking. When it cracks, it FALLS. Tock. Right onto the harbor.'],
+    { photo: 'Chief Ratchet: wound up' },
+    { say: [['Cuckoo Clock', 'Before you go, hero. Since I’m stuck. You may as well know.'],
+      ['Cuckoo Clock', 'The boat rack is overloaded. Seven is the limit. It’s cracking. When it cracks, it FALLS. Right onto the harbor.'],
       ['me', 'And you didn’t tell Vex?!'],
-      ['Cuckoo Clock', 'Tick. A fallen fortress is scrap. Scrap is salvage. Salvage is MINE. Tock. ...It seemed clever at the time.'],
+      ['Cuckoo Clock', 'She wanted all eight boats by sunrise. My winch can lift seven. I painted an eight over the seven.'],
       ['Cuckoo Clock', 'CUCKOO.']] },
     { cam: null },
   ]);
@@ -1892,8 +2039,8 @@ SCENES.crown_turbine = {
       onPower(id) { if (id !== 'colo_clap') return false; setF('crown_bulkhead'); crownUsed('colo_clap'); sfx('crack'); shake(14, 0.6); flash('#fff4d0', 0.5); burst(465, 340, ['#8a90a8', '#c9a24a', '#5a6274'], 26); say([[null, 'BOOOOM! The shockwave hits the crack and the bulkhead bursts apart into a shower of rivets!']]); return true; },
       model3d(K, a) { K.box({ x: 0, y: 0, w: 60, h: 420, d: 300, z: -100, ...crownIr({ col: '#4a4f66' }) }); K.extrude({ pts: [[-4, -380], [8, -300], [-6, -220], [10, -140], [-2, -60], [6, 0], [10, 0], [2, -60], [14, -140], [-2, -220], [12, -300], [0, -380]], d: 6, z: 52, col: '#ffb060', glow: 1.6 }); for (let y = -380; y < 0; y += 50) for (const k of [-1, 1]) K.sphere({ x: k * 22, y, z: 52, r: 4, ico: 0, col: CROWN3.rivet, metal: 0.7 }); } },
     { name: 'Turbine Sign', x: 860, y: 460, w: 70, h: 130, talk() { crownGateSay('tangle_slow', 'A brass sign: “TURBINE: 6½ TURNS PER SECOND. DO NOT CROSS WHILE RUNNING.” The blades are a whirring blur.'); } },
-    { name: 'Mister Tock', x: 1960, y: 460, look: CROWN_LOOK.tock, voice: 0.75, cond: () => !F('crown_tock_down') || crownS.cuckoo > 0 && crownS.cuckoo < 0.3, talk() { say([['Mister Tock', rnd(['Tick. Tock. Still late.', 'Tick. The blades will turn forever. Tock. Well. Until something cracks.'])]]); } },
-    { name: 'Cuckoo Clock', x: 2120, y: 460, w: 120, h: 260, cond: () => F('crown_tock_down'), talk() { if (F('crown_escaped')) { say([[null, 'Mister Tock’s cuckoo-clock office. Empty now. The wooden cuckoo looks very pleased with itself.']]); return; } say([['Cuckoo Clock', rnd(['CUCKOO! ...Tock. Sorry. Reflex.', 'Tick. If you see Brine, tell him I don’t have his socks. Tock. I have ONE of his socks.', 'Tick. It’s quite cosy in here, actually. Tock. Don’t tell anyone.'])]]); } },
+    { name: 'Chief Ratchet', x: 1960, y: 460, look: CROWN_LOOK.tock, voice: 0.75, cond: () => !F('crown_tock_down') || crownS.cuckoo > 0 && crownS.cuckoo < 0.3, talk() { say([['Chief Ratchet', rnd(['Still late.', 'The blades will turn forever. Well. Until something cracks.'])]]); } },
+    { name: 'Cuckoo Clock', x: 2120, y: 460, w: 120, h: 260, cond: () => F('crown_tock_down'), talk() { if (F('crown_escaped')) { say([[null, 'Chief Ratchet’s cuckoo-clock office. Empty now. The wooden cuckoo looks very pleased with itself.']]); return; } say([['Cuckoo Clock', rnd(['CUCKOO! ...Sorry. Reflex.', 'If you see Brine, tell him I don’t have his socks. I have ONE of his socks.', 'It’s quite cosy in here, actually. Don’t tell anyone.'])]]); } },
     { name: 'Service Lift', x: 2320, y: 460, w: 90, h: 170, door: 'crown_atrium', spawn: { x: 1440, y: 460 }, hint: 'Service Lift: back to the atrium' },
   ],
   pickups: [
@@ -1910,7 +2057,7 @@ SCENES.crown_turbine = {
     // the brass sign before the rotors (the "Turbine Sign" spot)
     crownNotice(K, { x: 860, y: 460, z: -24, w: 100, h: 60, bot: 404, col: '#e0bc62', rim: '#8a6a2a', rimMetal: 0.7, leg: '#8a6a2a', ink: '#3a2a14', lines: [['TURBINE', 11], ['6½ TURNS PER SECOND.', 6.6], ['DO NOT CROSS', 6.6], ['WHILE RUNNING.', 6.6]] });
     crownGear(K, { x: 700, y: 180, z: -300, r: 110, teeth: 20, spd: 1.2, slow: true }); crownGear(K, { x: 860, y: 260, z: -296, r: 60, teeth: 12, spd: -2.2, slow: true }); crownGear(K, { x: 1640, y: 200, z: -300, r: 90, teeth: 16, spd: -1.4, slow: true });
-    // Tock's corner: console, ticking clocks on the wall, and his giant cuckoo-clock office
+    // Ratchet’s corner: console, ticking clocks on the wall, and his giant cuckoo-clock office
     K.box({ x: 1900, y: 460, w: 130, h: 90, d: 60, z: -60, col: '#5a3a2a', tex: 'planks', r: 4 }); for (let i = 0; i < 6; i++) K.sphere({ x: 1850 + i * 20, y: 360, z: -30, r: 5, col: ['#ff5a5a', '#7dd87a', '#ffd25a'][i % 3], glow: 3, cast: false });
     const lev = K.group({ x: 1930, y: 370, z: -40, dynamic: true }); K.box({ parent: lev, x: 0, y: 0, w: 6, h: 50, d: 6, col: '#c0c8d8', metal: 0.8 }); K.sphere({ parent: lev, x: 0, y: -52, r: 8, col: '#e8524a' });
     for (let i = 0; i < 5; i++) { const x = 1700 + i * 110, y = 130 + (i % 2) * 50; K.cyl({ x, y, z: -296, r: 34, h: 8, ...crownBr({}), rx: Math.PI / 2 }).position.y = -y; K.cyl({ x, y, z: -291, r: 28, h: 4, col: '#fff8ea', rx: Math.PI / 2 }).position.y = -y; K.picture({ x, y, z: -288.6, w: 54, h: 54, res: 3, alpha: true, key: 'crownWallClock', draw(c, w, h) { crownClockFace(c, w, h, null); } }); }
@@ -1932,7 +2079,7 @@ SCENES.crown_turbine = {
 // ACT 4 — the Storm Deck: Captain Corvina Vex, three phases, all in the scenery
 //   1. Gusts: tilt the sails 15° so her gusts are turned up into the vanes (lift!).
 //   2. Lightning: clip the rods' ground cables; stand near a grounded rod when she calls a strike.
-//   3. Siphon feeds: behind the grille (Ghost Step), up high (Anchor Grapple / Super Bound), past the fan (Slow Tick).
+//   3. winch feeds: behind the grille (Ghost Step), up high (Anchor Grapple / Super Bound), past the fan (Slow Tick).
 // ============================================================
 const CROWN_SAILS = [330, 560, 1180];
 const CROWN_RODS = [[250, 460], [1310, 460], [1150, 140]];
@@ -1951,12 +2098,12 @@ function crownStormStart() {
   const re = !!crownS.rematch;
   cutscene([
     { cam: 800, t: 1.0 },
-    ...(re ? [{ say: [['Corvina', 'A friendly rematch, is it? No Siphons this time. Just the old tricks. Ready?', { mood: 'smug' }]] }] : [
+    ...(re ? [{ say: [['Corvina', 'A friendly rematch, is it? No boats this time. Just the old tricks. Ready?', { mood: 'smug' }]] }] : [
       { say: [[null, 'The top of the Stormcrown. Rain hammers the deck. Three giant vanes scream overhead. Captain Vex stands at the heart of it, her Gauntlet crackling.']] },
       { say: [['Captain Vex', 'You came all this way. Up a thermal, past my crew, through my brig, my vents, my turbine. I’m almost proud.'],
-        ['Captain Vex', 'Last chance. Go home, little hero. Pay your wind-rent like everyone else.', { mood: 'smug' }],
-        ['me', 'The wind belongs to the islands. I’m taking it back.'],
-        ['Captain Vex', 'Then come and take it.', { mood: 'angry' }]] },
+        ['Captain Vex', 'Last chance. Get on a lifeboat. There’s a seat with your name on it.', { mood: 'smug' }],
+        ['me', 'I got the crews out. Now lower their boats. The hospital launch has a call to answer.'],
+        ['Captain Vex', 'Then make me let go.', { mood: 'angry' }]] },
       { card: ['Chapter 4', 'The Gale Queen'] },
     ]),
     { say: [[null, 'Her gusts blow along the deck. The three sails under the vanes can be tilted. Remember Tamsin’s lesson: the right tilt turns the wind upward.'], [null, 'This fight needs more than one power. You can switch at any time, even mid-fight: Journal, then Powers & pets.']] },
@@ -2021,14 +2168,14 @@ function crownRodTalk(i) {
   if (B.spent[i]) { say([[null, 'This rod is melted into a twisty copper noodle. It did its job.']]); return; }
   if (B.clip[i]) { say([[null, 'Grounded and ready. Stand nearby when she calls a strike!']]); return; }
   B.clip[i] = true; sfx('click'); sparkle(CROWN_RODS[i][0], CROWN_RODS[i][1] - 40, '#ffd25a', 10);
-  say([[null, 'You clip the ground cable to the hull. CLUNK. Now this rod gives lightning an easy path, straight down into the Siphon capacitor under Vex’s dais.']]);
+  say([[null, 'You clip the ground cable to the hull. CLUNK. Now this rod gives lightning an easy path, straight down into the winch capacitor under Vex’s dais.']]);
 }
 function crownFeedTalk(i) {
   const B = crownS.boss;
-  if (!B || B.phase < 3) { say([[null, 'A brass Siphon feed, thick as a tree trunk, glowing with stolen wind. Its valve wheel is wide open.']]); return; }
+  if (!B || B.phase < 3) { say([[null, 'A brass winch feed, thick as a tree trunk, shaking with pressure. Its valve wheel is wide open.']]); return; }
   if (B.feeds[i]) { say([[null, 'This feed is shut. The glow has drained away.']]); return; }
   B.feeds[i] = true; sfx('steam'); shake(6, 0.4); burst(CROWN_FEEDS[i][0], CROWN_FEEDS[i][1] - 60, [CROWN_FEEDS[i][2], '#fff'], 20);
-  say([[null, 'You heave the valve wheel round and round. The glowing wind in the pipe sputters... and stops.']], () => crownBossDamage());
+  say([[null, 'You heave the valve wheel round and round. The cable slackens. The hook below you stops climbing.']], () => crownBossDamage());
 }
 // the same help the wings give: a tip the first time a spot wants a power you own but have not equipped
 function crownStormTip(id, key, where) {
@@ -2086,12 +2233,12 @@ SCENES.crown_storm = {
     { name: 'Old Pim', x: 300, y: 460, get look() { return crownL('pim'); }, voice: 0.7, cond: () => crownS.pimFly > 2.2, passive: true },
     ...CROWN_SAILS.map((x, i) => ({ name: ['West Sail', 'Middle Sail', 'East Sail'][i], x, y: 460, w: 90, h: 180, get hint() { const B = crownS.boss; return B ? `Tilt the sail (${B.sails[i]}°)` : 'Look: sail'; }, talk() { crownSailTalk(i); } })),
     ...CROWN_RODS.map(([x, y], i) => ({ name: ['West Rod', 'East Rod', 'High Rod'][i], x, y, w: 70, h: 200, get hint() { const B = crownS.boss; return B && B.clip[i] ? 'Grounded rod' : 'Clip the ground cable'; }, cond: () => !crownS.boss || crownS.boss.phase >= 2, talk() { crownRodTalk(i); } })),
-    ...CROWN_FEEDS.map(([x, y], i) => ({ name: ['Grille Feed', 'High Feed', 'Fan Feed'][i], x, y, w: 80, h: 140, hint: 'Close the Siphon valve', cond: () => !crownS.boss || crownS.boss.phase >= 3, talk() { crownFeedTalk(i); } })),
+    ...CROWN_FEEDS.map(([x, y], i) => ({ name: ['Grille Feed', 'High Feed', 'Fan Feed'][i], x, y, w: 80, h: 140, hint: 'Close the winch valve', cond: () => !crownS.boss || crownS.boss.phase >= 3, talk() { crownFeedTalk(i); } })),
     // quick power swaps, as in the wings: click one for a hint and an Equip button
     { name: 'Rod Hook Sign', x: 1105, y: 460, w: 50, h: 120, hint: 'Hook ring above (Q: Anchor Grapple)', cond: () => { const B = crownS.boss; return !!B && B.phase === 2; }, talk() { crownGateSay('cove_grapple', 'A brass hook ring hangs over the high platform, where the third lightning rod stands.'); } },
-    { name: 'Feed Hook Sign', x: 660, y: 460, w: 56, h: 120, hint: 'Hook ring above (Q: Anchor Grapple)', cond: () => { const B = crownS.boss; return !!B && B.phase === 3 && !B.feeds[1]; }, talk() { crownGateSay('cove_grapple', 'A brass hook ring hangs high above the dais, beside the upper Siphon feed.'); } },
-    { name: 'Feed Grille', x: 198, y: 460, w: 30, h: 260, hint: 'Grille (Q: Ghost Step)', cond: () => { const B = crownS.boss; return !!B && B.phase === 3 && !B.feeds[0]; }, talk() { crownGateSay('hollow_ghost', 'An iron grille walls off the west Siphon feed. The bars are much too close to squeeze through.'); } },
-    { name: 'Fan Sign', x: 1365, y: 460, w: 50, h: 120, hint: 'Fan (Q: Slow Tick)', cond: () => { const B = crownS.boss; return !!B && B.phase === 3 && !B.feeds[2]; }, talk() { crownGateSay('tangle_slow', 'A whirling fan guards the east Siphon feed. Its blades are a blur.'); } },
+    { name: 'Feed Hook Sign', x: 660, y: 460, w: 56, h: 120, hint: 'Hook ring above (Q: Anchor Grapple)', cond: () => { const B = crownS.boss; return !!B && B.phase === 3 && !B.feeds[1]; }, talk() { crownGateSay('cove_grapple', 'A brass hook ring hangs high above the dais, beside the upper winch feed.'); } },
+    { name: 'Feed Grille', x: 198, y: 460, w: 30, h: 260, hint: 'Grille (Q: Ghost Step)', cond: () => { const B = crownS.boss; return !!B && B.phase === 3 && !B.feeds[0]; }, talk() { crownGateSay('hollow_ghost', 'An iron grille walls off the west winch feed. The bars are much too close to squeeze through.'); } },
+    { name: 'Fan Sign', x: 1365, y: 460, w: 50, h: 120, hint: 'Fan (Q: Slow Tick)', cond: () => { const B = crownS.boss; return !!B && B.phase === 3 && !B.feeds[2]; }, talk() { crownGateSay('tangle_slow', 'A whirling fan guards the east winch feed. Its blades are a blur.'); } },
   ],
   set3d(K) {
     crownStorm(K, { x1: -1500, x2: 3200, cy: 0, cloudSpan: 600, clouds: 12, seaY: 3600, harbor: 800, harborZ: -3600, harborS: 3 });
@@ -2115,15 +2262,15 @@ SCENES.crown_storm = {
     const bolt = K.extrude({ pts: [...boltPts.map(([a, b]) => [a - 7, b]), ...boltPts.slice().reverse().map(([a, b]) => [a + 7, b])], d: 4, mat: boltMat, cast: false, recv: false }); bolt.userData.dynamic = true; bolt.visible = false;
     const ring = K.torus({ x: 0, y: 0, z: 0, r: 70, t: 7, mat: M3.basic('#c8e0ff', { add: true, opacity: 0.9 }), rx: Math.PI / 2, dynamic: true, cast: false }); ring.visible = false;
     const pillar = K.cyl({ x: 0, y: 0, z: 0, r: 40, h: 1, seg: 16, open: true, mat: M3.basic('#9fc8ff', { add: true, opacity: 0.18 }), dynamic: true, cast: false, recv: false }); pillar.material.depthWrite = false; pillar.visible = false;
-    // Vex's dais, the Siphon capacitor beneath, her gauntlet glow
-    // (the drum now stands behind the walking line with the platform reaching forward over it, and its two Siphons flank it
+    // Vex's dais, the winch capacitor beneath, her gauntlet glow
+    // (the drum now stands behind the walking line with the platform reaching forward over it, and its two winches flank it
     // at the back: nothing solid is left between the player and the camera under the dais)
     K.cyl({ x: 800, y: 460, z: -104, r: 70, rt: 64, h: 124, ...crownIr({}) });
     K.cyl({ x: 800, y: 336, z: -52, r: 98, h: 6, seg: 32, ...crownIr({ col: CROWN3.dark }) });
     K.torus({ x: 800, y: 330, z: -40, r: 94, t: 5, ...crownBr({}), rx: Math.PI / 2 });
-    crownSiphon(K, { x: 894, y: 460, z: -96, s: 1.3, col: '#b090ff', glow: 1.1 }); crownSiphon(K, { x: 706, y: 460, z: -96, s: 1.3, col: '#b090ff', glow: 1.1 });
+    crownDrum(K, { x: 894, y: 460, z: -96, s: 1.3, col: '#b090ff', glow: 1.1 }); crownDrum(K, { x: 706, y: 460, z: -96, s: 1.3, col: '#b090ff', glow: 1.1 });
     const gaunt = K.glow({ x: 830, y: 270, z: 30, r: 60, col: '#9fd0ff', opacity: 0.9, pulse: 7 });
-    // the three Siphon feeds (pipes into the dais); they go dark when closed
+    // the three winch feeds (pipes into the dais); they go dark when closed
     const feedGlow = CROWN_FEEDS.map(([x, y, col], i) => {
       const py = i === 1 ? y - 30 : y - 60;
       crownPipe(K, i === 1 ? [[x, py, -120], [x, 200, -100], [800, 300, -70]] : [[x, py, -100], [(x + 800) / 2, py - 40, -100], [800, 400, -104]], { r: 16, col: '#8a8a9a' });
@@ -2142,7 +2289,7 @@ SCENES.crown_storm = {
     crownLamp(K, { x: 400, y: 260, z: -120, light: true, int: 1.2, dist: 700 }); crownLamp(K, { x: 1200, y: 260, z: -120, light: true, int: 1.2, dist: 700 });
     K.light({ x: 800, y: 250, z: 120, col: '#a8c4ff', int: 1.2, dist: 700 });
     crownRain(K, { x1: -300, x2: 1900, y1: -100, y2: 560, z1: -500, z2: 220, n: 700 });
-    // the winds going home: eight ribbons streaming out from the Gauntlet (after the reveal)
+    // the all-clear signal: eight ribbons streaming out from the Gauntlet (after the reveal)
     const rib = K.group({ x: 800, y: 260, z: 0, dynamic: true }); const ribs = [];
     const rcols = ['#7fd6ff', '#7affe0', '#e8f4ff', '#d6b8ff', '#c8a0ff', '#ffe066', '#ffb060', '#9affc8'];
     for (let i = 0; i < 8; i++) { const m = K.box({ parent: rib, x: 0, y: 0, w: 900, h: 10, d: 4, col: rcols[i], glow: 2.5, cast: false }); m.geometry.translate(450, 0, 0); m.rotation.z = -0.2 - i * 0.39 + Math.PI * 0.1; m.rotation.y = (i % 2 ? 0.4 : -0.4); ribs.push(m); }
@@ -2201,16 +2348,17 @@ function crownReveal() {
   steps.push(
     { say: [['Captain Vex', 'I was so sure. I was so ANGRY. For thirty years I thought the whole world let go of me.', { mood: 'sad' }],
       ['me', 'Nobody let go. The line broke. And they kept looking.'],
+      ...(S.voyages?.crown?.ending != null ? [['me','Your lamp. Number nineteen. Star in the glass. Pim signed it out every morning to look for you.'],['Captain Vex','I bought it at a dock sale. I thought the light felt familiar.']] : []),
       { wait: 1.0 },
-      ['Captain Vex', '...Then I have a great deal of wind to give back.']] },
+      ['Captain Vex', '...Then get me a signal lamp. Two greens. We’re sending them home.']] },
     { photo: 'The truth, at last' },
     { do: () => { crownS.ribbons = 0.01; }, sfx: 'magic', flash: '#ffffff', shake: [8, 1.2] },
-    { say: [[null, 'Vex raises the Gauntlet and turns it the other way. Eight ribbons of stolen wind pour out of the Windwell and stream away into the night, back to every island.']] },
+    { say: [[null, 'Corvina throws the winch into reverse. Pearl’s green lights come on. Eight bright pennants stream out to sea as the boats settle gently into the waves.']] },
     { wait: 1.0 },
     { do: () => { crownS.ribbons = 0; }, sfx: 'crack', shake: [18, 1.5], flash: '#ff6a4a' },
     { say: [[null, 'CRRRRACK. The whole deck lurches. Somewhere deep below, metal groans.'],
-      ['Captain Vex', 'The crown’s overloaded! Too much wind, moving too fast. She’s breaking apart!'],
-      ...(F('crown_tock_down') ? [['me', 'Tock knew! He said it would fall on the harbor!']] : []),
+      ['Captain Vex', 'The rack’s split the keel! We’ve got seconds before the hull breaks apart!'],
+      ...(F('crown_tock_down') ? [['me', 'Ratchet knew! He said it would fall on the harbor!']] : []),
       ['Captain Vex', 'Not while I’m at the helm. I’ll hold her steady and steer her out over the open sea.'],
       ['me', 'Come with us!'],
       ['Captain Vex', 'Someone has to hold the line this time. RUN, hero! Down through the lower ring! Your captain is coming for you!', { mood: 'happy' }]] },
@@ -2328,13 +2476,13 @@ SCENES.crown_collapse = {
 // found by name in that island's own scenes so they look the same, each with a line of their own.
 const CROWN_GUESTS = {
   cove: ['Nell Starling', 'The tide came in right on the bell tonight, partner! Case closed. Biggest case EVER.'],
-  moss: ['Tansy Glimmer', 'The night wind’s back in the Hollow! The fireflies are doing loop-the-loops. Blink blink!'],
+  moss: ['Tansy Glimmer', 'The hatchlings blinked all the way here. Look in my sleeve!'],
   frost: ['Professor Thistlecog', 'Nimbus logged a perfect breeze at dusk, Sky Pilot. I checked it three times. Then I had a cocoa.'],
   comet: ['Conductor Bellweather', 'The Comet Line ran four minutes EARLY tonight. A tailwind! And I don’t mind one bit.'],
   hollow: ['Ivy Hollowmoor', 'The fog lifted over Hollowmoor, and the Starwell is shining! Lady Elspeth sends her love.'],
-  volt: ['Fizz', 'Voltage Bay has its sea breeze back! I flew my cape the whole way here. Fizz-tastic!'],
-  colossus: ['Kip', 'The Warden felt the wind come home. He SMILED. I made a card of it. It’s my shiniest one.'],
-  tangle: ['Ottilie', 'Every clock in Tanglewatch chimed at once when the wind came home. I knew it would, dear.'],
+  volt: ['Fizz', 'I’ve got four volunteers for rescue duty. You might recognize their mug shots.'],
+  colossus: ['Kip', 'The Warden sent a sapling. It’s his idea of a small gift. Can I borrow a crane?'],
+  tangle: ['Ottilie', 'I got your thank-you note last Tuesday. I waited until tonight to open it.'],
 };
 // The night ferry can carry one message upstream. The reply comes through
 // the very pipe Vex opens in the last phase, even after a save and reload.
@@ -2351,13 +2499,13 @@ const CROWN_RETURN = {
 const CROWN_VALVES = ['west grille', 'upper hook', 'east fan'];
 function crownReturnMail() {
   const sent = getF('crown_signal_sent');
-  if (sent && CROWN_RETURN[sent]) return '<p class="goal">' + esc(CROWN_GUESTS[sent][0] + ' turned the ' + CROWN_VALVES[CROWN_RETURN[sent][0]] + ' against Vex. A little of the stolen wind went home early.') + '</p>';
+  if (sent && CROWN_RETURN[sent]) return '<p class="goal">' + esc(CROWN_GUESTS[sent][0] + ' turned the ' + CROWN_VALVES[CROWN_RETURN[sent][0]] + ' against Vex. The winch slowed just in time.') + '</p>';
   if (!F('hub_rescue') || F('crown_boss_won') || F('crown_vex_down') || S.stamps.includes('crown') || crownS.boss?.phase >= 3) return '';
   const islands = S.stamps.filter(id => CROWN_RETURN[id]);
   if (!islands.length) return '<p>Earn an island stamp and the pilots can carry a message for you.</p>';
   const pick = getF('hub_return');
   return `<p class="eyebrow">One letter upstream</p>
-    <p class="goal">Quill penciled in the routes of the stolen wind. The ferry can smuggle one letter upstream. Ask a friend to reverse one of Vex’s valves when she opens it. You can change your mind until then.</p>
+    <p class="goal">Quill missed a service hatch under Pier Six. The night ferry can slip a letter through. Ask a friend to reverse one of Vex’s valves when she opens it. You can change your mind until then.</p>
     <div class="encores">${islands.map(id => `<button class="btn" aria-pressed="${id === pick}" data-signal="${id}"><span>${esc(ISLANDS[id].name)}</span>${id === pick ? '✓ ' : ''}${esc(CROWN_GUESTS[id][0])} · ${CROWN_VALVES[CROWN_RETURN[id][0]]}</button>`).join('')}</div>
     ${islands.includes(pick) ? `<p class="goal">“${esc(CROWN_RETURN[pick][1])}” — ${esc(CROWN_GUESTS[pick][0])}</p>` : ''}`;
 }
@@ -2366,13 +2514,13 @@ function crownOpenValves(B) {
   B.phase = 3; B.atk = 2.5; B.strike = null;
   const pick = getF('crown_signal_sent') || getF('hub_return');
   const reply = !crownS.rematch && F('hub_rescue') && S.stamps.includes(pick) && CROWN_RETURN[pick];
-  const lines = [['Captain Vex', 'Enough! The Gauntlet drinks straight from the Windwell. You can’t stop the whole sky!', { mood: 'angry' }]];
+  const lines = [['Captain Vex', 'Three pressure lines to my Gauntlet. I can hoist the whole fleet with one hand!', { mood: 'angry' }]];
   if (reply) {
     const [i, , payoff] = reply;
     B.feeds[i] = true;
     bossHit(1);
     setF('crown_signal_sent', pick);
-    lines.push([null, payoff], ['me', 'That’s ' + CROWN_GUESTS[pick][0] + '! The ' + CROWN_VALVES[i] + ' is shut. Look at the wind running back down the pipe!'],
+    lines.push([null, payoff], ['me', 'That’s ' + CROWN_GUESTS[pick][0] + '! The ' + CROWN_VALVES[i] + ' is shut. The cable’s going slack!'],
       ['Captain Vex', 'The night ferry. Quill swore he’d seen to that.']);
   }
   const signs = ['Grille · Ghost Step', 'Upper valve · Anchor Grapple', 'Fan · Slow Tick'];
@@ -2404,9 +2552,9 @@ function crownFriendActors() {
 }
 // the plaques on Corvina's statue: the old one is the harbor's (hub.js, hubStatueRead); the new one is repeated there after the ending
 const CROWN_PLAQUE_OLD = '*CORVINA KESTREL*\nFirst and finest rider of the Kitefish.\nShe flew where no one else dared.\nLost to the Great Squall, thirty summers ago.\n*“FLY HIGH, COME HOME.”*\nRaised by the grateful people of Driftwind Harbor.';
-const CROWN_PLAQUE_NEW = '*CORVINA KESTREL*\nSky-rider. Wind-keeper. Rope-twister.\nLost to the Great Squall.\nFound again, by a friend who never stopped looking,\nand a hero who wouldn’t let go.\n*“FLY HIGH, COME HOME.”*\n*WELCOME HOME.*';
+const CROWN_PLAQUE_NEW = '*CORVINA KESTREL*\nSky-rider. Sailmaker. Rope-twister.\nLost to the Great Squall.\nFound again, by a friend who never stopped looking,\nand a hero who wouldn’t let go.\n*“FLY HIGH, COME HOME.”*\n*WELCOME HOME.*';
 // The whole homecoming is one cut scene, and nothing is saved while a cut scene runs. Its last step sets crown_done and gives
-// the stamp, so the ending, the title, the last Gale File and the stamp are saved together or not at all. Until crown_done
+// the stamp, so the ending, the title, the last Island File and the stamp are saved together or not at all. Until crown_done
 // is saved, entering the party (or talking to Wren) plays it again.
 // At the last leap the chase ends. Save the rescue separately so a player
 // who leaves the winch never has to run the collapsing ring again.
@@ -2417,8 +2565,9 @@ ISLANDS.crown.objective = () => {
   if (!F('crown_launched')) return 'Build a kite that can climb the storm.';
   if (!F('crown_atrium_met')) return 'Reach the heart of the fortress.';
   if (!F('crown_gate_open')) return 'Break the seal on the lift · ' + crownSigils() + '/3';
+  if (!F('crown_manifest')) return 'Bring all eight crews to safety at the Crown Lift.';
   if (!F('crown_pressure')) return 'Find a way to power the lift.';
-  return 'Stop Vex from putting a price on the wind.';
+  return 'Stop Vex before the hoist drops the fleet.';
 };
 function crownTowPuzzle() {
   const support = F('hub_rescue') ? 2 : 0;
@@ -2510,7 +2659,7 @@ function crownPartyCutscene() {
     { cam: 1100, t: 0.6 },
     { say: [[null, 'The line draws a kite-wing cape over the rail. Corvina lands, very carefully, beside the statue. The whole harbor goes quiet.'],
       ['Corvina', 'Driftwind Harbor. I... am not good at this part.', { mood: 'sad' }],
-      ['Corvina', 'I took your wind. I took everyone’s wind. I made a whole fortress out of being angry. I’m sorry.'],
+      ['Corvina', 'I heard you counting the children as the boats came down. I used to count like that. I made you afraid of your own rescue lights. I’m sorry.'],
       ['Corvina', 'The Stormcrown can lift fifty boats in a gale. We’ll turn it into a rescue station. First watch is mine.'],
       ['Corvina', 'And the swirl comes off every flag. It was my rider’s mark. It goes back on a kite, where it belongs.'],
       ['Brine', 'She’s VERY sorry. She practised in the mirror.'], ['Corvina', 'Thank you, Brine.'],
@@ -2524,9 +2673,9 @@ function crownPartyCutscene() {
     { photo: 'Welcome home, Corvina' },
     { say: [['Corvina', 'One more thing. For you, hero. My last order as captain of the Gale.'], () => sagaFile('crown_file'),
       ['Corvina', 'Read it later. It has terrible handwriting. The Gale’s finished. Let’s go and be something better.']] },
-    { say: [['Captain Wren', 'And by the power vested in me by... me, mostly...'], ['Captain Wren', '{name}, I name you KEEPER OF THE EIGHT WINDS. Every island owes you a breeze!', { mood: 'happy' }]] },
-    () => { if (!F('crown_title')) { setF('crown_title'); toast('New title: Keeper of the Eight Winds'); } sfx('fanfare'); confetti(120); },
-    { say: [['Mister Tock', 'Tick. Community service. Fixing the harbor clock. For free. Tock. Free is my least favourite number.'], ['Fennick Quill', 'And I’m redrawing every chart in the harbor. Correctly. With NO swirls in the corners. Here be: honesty.'], ['Bramble', 'I knitted everyone scarves!', { mood: 'happy' }], ['Brine', 'He knitted them BACKWARDS.']] },
+    { say: [['Captain Wren', 'And by the power vested in me by... me, mostly...'], ['Captain Wren', '{name}, I name you CAPTAIN OF THE NIGHT WATCH. First shift starts with breakfast!', { mood: 'happy' }]] },
+    () => { if (!F('crown_title')) { setF('crown_title'); toast('New title: Captain of the Night Watch'); } sfx('fanfare'); confetti(120); },
+    { say: [['Chief Ratchet', 'Community service. Fixing the harbor clock. For free. Free is my least favourite number.'], ['Fennick Quill', 'And I’m redrawing every chart in the harbor. Correctly. With NO swirls in the corners. Here be: honesty.'], ['Bramble', 'I knitted everyone scarves!', { mood: 'happy' }], ['Brine', 'He knitted them BACKWARDS.']] },
     { do: () => { setF('crown_done'); crownS.creditWait = 0; awardStamp('crown'); } },
   ]);
 }
@@ -2556,14 +2705,14 @@ SCENES.crown_party = {
   },
   baseActors: [
     { name: 'Captain Wren', x: 980, y: 460, get look() { return crownL('wren'); }, voice: 0.8, talk() {
-      const line = ['Captain Wren', rnd(['Keeper of the Eight Winds! Has a ring to it. I came up with it in the bath.', 'Who’s a brave fish? She is. Who’s a brave hero? You are.', 'The Kitefish wants a new fin. A STRIPY one. She has opinions now.'])];
+      const line = ['Captain Wren', rnd(['Captain of the Night Watch! Has a ring to it. I came up with it in the bath.', 'Who’s a brave fish? She is. Who’s a brave hero? You are.', 'The Kitefish wants a new fin. A STRIPY one. She has opinions now.'])];
       if (F('crown_tow_pending')) return crownTakeLine();
       if (!F('crown_done')) { if (F('crown_escaped')) say([['Captain Wren', 'There you are! Come on. Let’s finish the welcome properly.']], crownPartyCutscene); else say([line]); return; }
       say([line, { choices: [['Fly the whole Stormcrown story again', [['Captain Wren', 'Again? From the storm-kite? Ha! Tamsin will be thrilled. Your stamp, badges and secrets stay yours.'], { choices: [['Yes, from the start!', [() => crownReplay()]], ['Maybe later', []]] }]], ['Just saying hi', []]] }]); } },
     { name: 'Old Pim', x: 1100, y: 460, get look() { return crownL('pim'); }, voice: 0.7, talk() { say([['Old Pim', rnd(['Thirty years. And she still ties a terrible knot.', 'Mind the well, it’s hungry. Mind the happiness, it’s catching.', 'Thank you, {name}. You brought her home.'])]]); } },
     { name: 'Corvina', x: 1310, y: 460, look: CROWN_LOOK.vex, voice: 0.85, cond: () => F('crown_vex_party') || F('crown_done'), talk() {
       if (!F('crown_done')) { say([['Corvina', 'Hello, hero.']]); return; }
-      say([['Corvina', 'Hello, hero. Fancy a friendly rematch on the old storm deck? No Siphons. Just the sails, the rods and the feeds.'], { choices: [
+      say([['Corvina', 'Hello, hero. Fancy a friendly rematch on the old storm deck? No boats. Just the sails, the rods and the feeds.'], { choices: [
         ['Rematch!', [() => { crownS.rematch = true; goScene('crown_storm', { x: 200, y: 460 }); }]],
         ['Tell me about the Great Squall', [['Corvina', 'The sky went green. The sea stood up. My line held for an hour, and then... well. You know the rest now.'], ['Corvina', 'I drifted to a rock with a broken kite and a lot of time to be angry. I should have spent it hoping.']]],
         ['Not now', []]] }]); } },
@@ -2574,11 +2723,11 @@ SCENES.crown_party = {
     { name: 'Bramble', x: 1780, y: 460, look: CROWN_LOOK.bramble, scale: 1.18, voice: 0.55, talk() {
       if (!F('crown_done')) { say([['Bramble', 'Happy tears! Still!']]); return; }
       say([['Bramble', 'Fancy a Storm Run? I rigged the wrecked lower ring so it crumbles on cue. Beat twenty-two seconds and you’re a Storm Runner!'], { choices: [['Let’s run!', [() => { crownS.trial = true; goScene('crown_collapse', { x: 160, y: 460 }); }]], ['Maybe later', []]] }]); } },
-    { name: 'Brine', x: 1860, y: 460, look: CROWN_LOOK.brine, scale: 0.86, voice: 1.5, talk() { say([['Brine', rnd(['We’re GOODIES now. It says so on my badge.', 'Bramble knitted me a scarf. It’s BACKWARDS. I love it.', 'Wickery wrote to us from the Lanternfall lock-up. He wants to sell us party lanterns. Half price.', 'Dash Dazzleby is STILL under that bell. Bramble posted him a scarf. Through the gap.', 'Gallant’s teaching a class in the Bottle. “Being Good Is Harder.” I might enrol. Don’t tell Bramble.', 'Tavia Lark sent a postcard. She’s selling tours of the Stormcrown now. I’m in the brochure!'])]]); } },
-    { name: 'Mister Tock', x: 2100, y: 460, look: CROWN_LOOK.tock, voice: 0.75, talk() { say([['Mister Tock', 'Tick. The harbor clock was three minutes slow. Tock. Now it’s right. Tick. I feel strange. Is this... helpfulness?']]); } },
+    { name: 'Brine', x: 1860, y: 460, look: CROWN_LOOK.brine, scale: 0.86, voice: 1.5, talk() { say([['Brine', rnd(['We’re GOODIES now. It says so on my badge.', 'Bramble knitted me a scarf. It’s BACKWARDS. I love it.', 'I got a letter from a lantern peddler. He wants to sell us party lanterns. Half price.', 'Dash Dazzleby is STILL under that bell. Bramble posted him a scarf. Through the gap.', 'Gallant’s teaching a class in the Bottle. “Being Good Is Harder.” I might enrol. Don’t tell Bramble.', 'Tavia Lark sent a postcard. She’s selling tours of the Stormcrown now. I’m in the brochure!'])]]); } },
+    { name: 'Chief Ratchet', x: 2100, y: 460, look: CROWN_LOOK.tock, voice: 0.75, talk() { say([['Chief Ratchet', 'The harbor clock was three minutes slow. Now it’s right. I feel strange. Is this... helpfulness?']]); } },
     { name: 'Fennick Quill', x: 2200, y: 460, look: CROWN_LOOK.fennick, voice: 1.1, talk() { say([['Fennick Quill', 'Here be: a properly labelled harbor. Here be: an apology. Here be: a very sore mapmaker.']]); } },
-    { name: 'Agent Sleet', x: 2900, y: 460, look: CROWN_LOOK.sleet, voice: 0.9, talk() { say([['Agent Sleet', 'I wrote to Frostgear Peak to apologise. It sent a gentle snowfall back. I think that means “fine”.']]); } },
-    { name: 'Buffo Brassbuckle', x: 3500, y: 460, look: CROWN_LOOK.polisher, voice: 0.8, talk() { say([['Buffo Brassbuckle', 'I polished every lantern at this party, sunshine. Honestly, this time. Look how they shine!']]); } },
+    { name: 'Nico Reed', x: 2900, y: 460, look: CROWN_LOOK.sleet, voice: 0.9, talk() { say([['Nico Reed', 'All eight boats made it home. Even the one with a tree growing on deck.']]); } },
+    { name: 'Pearl Wick', x: 3500, y: 460, look: CROWN_LOOK.polisher, voice: 0.8, talk() { say([['Pearl Wick', 'I put my green lamp in the window. It means you can always come in.']]); } },
     { name: 'Corvina’s Statue', x: 1200, y: 460, w: 110, h: 250, read: () => F('crown_plaque') ? { title: 'The new plaque', style: 'sign', text: CROWN_PLAQUE_NEW } : { title: 'The old plaque', style: 'sign', text: CROWN_PLAQUE_OLD } },
     { name: 'Lookout Hill', x: 4230, y: 460, w: 80, h: 160, door: 'crown_credits', spawn: { x: 480, y: 460 }, hint: 'Lookout Hill: watch the credits', lock: () => F('crown_done') ? null : 'Later. The party’s just getting started.' },
     { name: 'The Kitefish', x: 60, y: 460, w: 120, h: 200, get passive() { return !F('crown_done'); }, hint: 'Fly the Kitefish', talk() {
@@ -2613,7 +2762,7 @@ SCENES.crown_party = {
     K.picture({ ...plq, key: 'crownPlaqueOld', when: () => !F('crown_plaque'), draw(c, w, h) { c.fillStyle = '#b08a40'; c.fillRect(0, 0, w, h); c.strokeStyle = '#7a5a20'; c.lineWidth = 1.5; c.strokeRect(2, 2, w - 4, h - 4); c.fillStyle = '#3a2a10'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 8.4px Nunito, sans-serif'; c.fillText('CORVINA KESTREL', w / 2, 16); c.font = '800 5.8px Nunito, sans-serif'; c.fillText('LOST TO THE GREAT SQUALL', w / 2, 30); } });
     K.picture({ ...plq, key: 'crownPlaqueNew', glow: 0.5, when: () => F('crown_plaque'), draw(c, w, h) { c.fillStyle = '#e8c260'; c.fillRect(0, 0, w, h); c.strokeStyle = '#9a7420'; c.lineWidth = 1.5; c.strokeRect(2, 2, w - 4, h - 4); c.fillStyle = '#3a2410'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 8.4px Nunito, sans-serif'; c.fillText('CORVINA KESTREL', w / 2, 12); c.font = '800 7px Nunito, sans-serif'; c.fillText('FOUND AGAIN.', w / 2, 24); c.fillText('WELCOME HOME.', w / 2, 35); } });
     K.glow({ x: 1200, y: 300, z: -230, r: 210, col: '#ffe6a0', opacity: 0.3, when: () => F('crown_plaque') });   // behind the statue, as a halo: in front of it, it washed the bronze out
-    // cake table, stalls with striped awnings, Tock's ladder by the clock, Fennick's easel
+    // cake table, stalls with striped awnings, Ratchet’s ladder by the clock, Fennick's easel
     K.box({ x: 1600, y: 460, w: 160, h: 60, d: 70, z: -160, col: '#efe0bc', r: 4 }); K.cyl({ x: 1580, y: 400, z: -160, r: 34, rt: 28, h: 40, col: '#ff8fb8' }); K.cyl({ x: 1580, y: 360, z: -160, r: 24, rt: 18, h: 26, col: '#fff6e0' }); K.sphere({ x: 1580, y: 330, z: -160, r: 8, col: '#e8524a' });
     for (const [x, c1] of [[640, '#e8524a'], [2780, '#4a7bd8'], [3600, '#4fb06a']]) { K.box({ x, y: 460, w: 150, h: 70, d: 70, z: -240, col: '#a8784a', tex: 'planks' }); K.picture({ x, y: 330, z: -240, w: 170, h: 70, rx: -0.6, key: 'crownAwn' + c1, draw(c, w, h) { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#fff6e0' : c1; c.fillRect(i * w / 8, 0, w / 8 + 1, h); } } }); for (const k of [-1, 1]) K.cyl({ x: x + k * 70, y: 460, z: -240, r: 3, h: 140, col: '#6a4a30' }); }
     // (the harbor clock was a blank cream box hanging in the gap between two houses: it now stands on its own iron post, with a face)
@@ -2650,16 +2799,16 @@ SCENES.crown_party = {
 // ============================================================
 function crownCast() {
   const cast = [
-    [S.name, 'The hero. Keeper of the Eight Winds.', S.look],
+    [S.name, 'The hero. Captain of the Night Watch.', S.look],
     ['Captain Wren', 'Captain of the Kitefish', crownL('wren')],
     ['Old Pim', 'The one who held the line', crownL('pim')],
     ['Corvina Kestrel', 'Formerly Captain Vex, the Gale Queen', CROWN_LOOK.vex],
     ['Tamsin Reel', 'Sailmaker, kite-builder, pin-holder', CROWN_LOOK.tamsin],
     ['Juno', 'Kite expert (self-appointed)', crownL('juno')],
     ['Bramble & Brine', 'Ex-villains. Current goodies.', CROWN_LOOK.bramble, CROWN_LOOK.brine],
-    ['Mister Tock', 'Clockmaker. Briefly a cuckoo.', CROWN_LOOK.tock],
+    ['Chief Ratchet', 'Ship engineer. Briefly a cuckoo.', CROWN_LOOK.tock],
     ['Fennick Quill', 'Mapmaker. Here be: sorry.', CROWN_LOOK.fennick],
-    ['Agent Sleet & Buffo Brassbuckle', 'Reformed agents', CROWN_LOOK.sleet, CROWN_LOOK.polisher],
+    ['Nico Reed & Pearl Wick', 'Signal keepers', CROWN_LOOK.sleet, CROWN_LOOK.polisher],
     ['Grunts Pike, Moss, Mopsy & Thud', 'Searchlights, patrols and snacks', CROWN_LOOK.grunt, CROWN_LOOK.grunt2],
   ];
   for (const id of CROWN_STORY) { const f = crownFriendFor(id); if (f) cast.push([f.name, `With love from ${f.island}`, f.look]); }
@@ -2692,7 +2841,7 @@ function crownCreditsEnd(natural) {
   crownS.cred = null;
   if (STORY.cut) { STORY.cut.steps.length = 0; STORY.cut.wait = 0; cutNext(); }
   if (!F('crown_credits_seen')) { setF('crown_credits_seen'); badge('crown_hero'); }
-  say([[null, 'THE END.'], [null, `Thank you for playing, ${S.name}. The winds are home, and so is everyone else.`], [null, 'The Kitefish is always ready. Your Journal has bonus quests for the Stormcrown, and every island is still out there to explore.']]);
+  say([[null, 'THE END.'], [null, `Thank you for playing, ${S.name}. The boats are home, and so is everyone else.`], [null, 'The Kitefish is always ready. Your Journal has bonus quests for the Stormcrown, and every island is still out there to explore.']]);
 }
 function crownCreditsDraw(c) {
   const C = crownS.cred; if (!C) return;
@@ -2777,7 +2926,7 @@ function crownPendTick(dt) {
 }
 for (const id of Object.keys(SCENES)) { const sc = SCENES[id]; if (sc.island !== 'crown' || sc._crownWrap) continue; const f = sc.update; sc.update = function (dt) { crownPendTick(dt); if (f) f.call(this, dt); }; const en = sc.onEnter; sc.onEnter = function (...a) { crownSyncLooks(); if (en) return en.apply(this, a); }; sc._crownWrap = true; }
 
-// replay the finale from the launch pier: keeps the stamp, badges, secrets and Gale File
+// replay the finale from the launch pier: keeps the stamp, badges, secrets and Island File
 function crownReplay() {
   for (const k of Object.keys(S.flags)) if (k.startsWith('crown_') && k !== 'crown_seen' && k !== 'crown_pw') delete S.flags[k];
   S.inv = S.inv.filter((id) => !id.startsWith('crown_'));

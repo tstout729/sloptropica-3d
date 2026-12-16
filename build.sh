@@ -7,7 +7,7 @@ ISL=$(printf "%s\n" "$@" | grep -v "/hub.js$" | tr "\n" " "); [ -z "$*" ] && ISL
 mkdir -p "$(dirname "$OUT")"
 CORE="src/core/art.js src/core/avatar.js src/core/m3.js"
 [ -f src/core/avatar3d.js ] && CORE="$CORE src/core/avatar3d.js"
-CORE="$CORE src/core/engine.js src/core/talk.js src/core/audio.js src/core/ui.js src/core/story.js src/core/r3d.js src/core/r3map.js src/core/main.js src/core/account.js"
+CORE="$CORE src/core/engine.js src/core/talk.js src/core/audio.js src/core/ui.js src/core/story.js src/core/r3d.js src/core/r3map.js src/core/main.js src/core/account.js src/core/folklore.js src/core/cases.js src/core/wilds.js src/core/leads.js src/core/post.js"
 {
   cat src/shell.html
   printf '<script>\n/* three.js r170 (MIT) + postprocessing addons */\n'; cat vendor/three.bundle.js; printf '\n</script>\n'
@@ -16,7 +16,7 @@ CORE="$CORE src/core/engine.js src/core/talk.js src/core/audio.js src/core/ui.js
   node --input-type=module -e '
     import { stripTypeScriptTypes } from "node:module";
     import { readFileSync } from "node:fs";
-    for (const name of ["flight", "rescues"]) {
+    for (const name of ["flight", "rescues", "atlas", "voyages", "hoist", "post"]) {
       const source = readFileSync("src/core/" + name + ".mts", "utf8");
       console.log(stripTypeScriptTypes(source).replace(/^export /gm, ""));
     }

@@ -34,6 +34,14 @@ function updateHud() {
   $('btnRace').hidden = mode !== 'map' || !!mapState.to;
   if (inPlay && scene) { UI.placeIsland.textContent = (ISLANDS[scene.island] || {}).name || ''; UI.placeScene.textContent = scene.name; }
   const back = mode === 'map' && typeof mapCanClose === 'function' && !!scene && !!S && !!S.island;
+  const leads = $('btnLeads');
+  leads.hidden = !inPlay || !scene || !voyageBooks[scene.island];
+  if (!leads.hidden) {
+    const progress = atlasState(scene.island);
+    leads.dataset.mail = String(!!progress.signal && !progress.read);
+    leads.dataset.done = String(progress.ending != null);
+    leads.querySelector('span').textContent = progress.ending != null ? 'Leads ✓' : 'Leads ' + progress.chapter + '/4';
+  }
   $('btnBag').hidden = !inPlay; $('btnMap').hidden = !(inPlay || back); $('btnMap').querySelector('span').textContent = back ? 'Back' : 'Map';
   if (typeof updatePowerBtn === 'function') updatePowerBtn();
   const cc = $('coinCount'), cv = String(S ? (S.coins || 0) : 0);
@@ -69,7 +77,7 @@ function openModal(html, cls = '', onClose) {
   // a window taller than the screen shows a soft shade along the bottom until it has been scrolled to the end
   const mb = UI.modalBody, more = () => UI.modal.classList.toggle('more', mb.scrollHeight - mb.scrollTop - mb.clientHeight > 6);
   mb.onscroll = more; mb.scrollTop = 0; setTimeout(more, 60);
-  const first = UI.modalBody.querySelector('[autofocus], .btn.primary, button, input'); if (first) setTimeout(() => first.focus({ preventScroll: true }), 30);
+  const first = UI.modalBody.querySelector('[autofocus], .btn.primary, button, input'); if (first && cls !== 'atlas-modal') setTimeout(() => first.focus({ preventScroll: true }), 30);
 }
 function closeModal() {
   // Closing the celebration early is equivalent to waiting for it. Capture the
@@ -237,6 +245,7 @@ function openBag() {
 // ---------------- journal (quests, secrets, stamps) ----------------
 const ISLAND_ORDER = () => Object.keys(ISLANDS).filter((id) => !ISLANDS[id].hub).sort((a, b) => (ISLANDS[a].order || 0) - (ISLANDS[b].order || 0));
 function islandObjective(island) {
+  if (S?.voyages?.[S.island]?.called && S.voyages[S.island].ending == null) return 'Open Leads · ' + atlasTask(S.island);
   return (!F('showDirections') && island?.objective?.()) || island?.goal?.() || '';
 }
 function journalTasks(tasks, label, guided) {
@@ -269,6 +278,7 @@ function openJournal(tab) {
       <p class="goal">${esc(objective)}</p>
       ${!guided && direction && objective !== direction ? `<details><summary>Point me in the right direction</summary>${esc(direction)}</details>` : ''}
       <label class="guide-toggle"><input id="directions" type="checkbox" ${guided ? 'checked' : ''}> Show step-by-step directions</label>
+      ${atlasLabel(isl)}
       ${journalTasks(quests, 'Clues & errands', guided)}
       ${journalTasks(bonus, 'Bonus quests', guided)}
       <p class="secrets">Secrets found · ${secretsFound} of ${I.secrets || 0}</p></section>` : ''}
@@ -282,6 +292,7 @@ function openJournal(tab) {
     else { c.setLineDash([10, 8]); circ(c, 0, 0, 86); c.lineWidth = 4; c.strokeStyle = 'rgba(34,28,53,.25)'; c.stroke(); c.fillStyle = 'rgba(34,28,53,.3)'; c.font = '800 64px Sniglet, Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, 4); }
   });
   $('bClose').onclick = closeModal; journalTabWire();
+  if ($('aJournal')) $('aJournal').onclick = () => openAtlas(isl);
   if ($('directions')) $('directions').onchange = (e) => { setF('showDirections', e.target.checked); STORY.goalT = 0; openJournal(); };
   if ($('bCloset')) $('bCloset').onclick = openCloset;
   $('bErase').onclick = () => {
@@ -386,6 +397,7 @@ function awardStamp(id) {
       openModal(`<div class="award"><canvas id="stampCv" width="300" height="300"></canvas>
         <p class="eyebrow">Island complete${islandTime(id) ? ' · ' + islandTime(id) : ''}</p><h2>${esc(I.name)}</h2>
         ${I.encore ? '<p>Replay “' + esc(I.encore().title) + '” in Journal → Stories.</p>' : ''}
+        ${S.voyages?.[id]?.ending!=null?'<p>'+esc(atlasTask(id))+'</p>':''}
         <p class="reward"><span><i class="coin-ico"></i> +${coins} coins</span>${I.rewardOutfit ? `<span>New outfit: ${esc(OUTFITS[I.rewardOutfit].name)}</span>` : ''}</p>
         <p>${note ? esc(note) : done >= n ? `Every stamp collected! ${esc(S.name)}, you’re the most famous traveler in the Driftwind chain.` : `${n - done} more island${n - done > 1 ? 's' : ''} to go. Hop on the Kitefish whenever you’re ready.`}</p>
         <div class="row"><button class="btn big primary" id="bAw">Keep exploring</button><button class="btn big" id="bAwMap">Open the map</button></div></div>`, 'award-modal');
@@ -398,9 +410,9 @@ function awardStamp(id) {
   if (I.comicOutro) setTimeout(() => playComic(I.comicOutro(), finish), 400); else finish();
 }
 
-// ---------------- journal tabs: album, Gale Files, powers & pets, badges ----------------
+// ---------------- journal tabs: album, Island Files, powers & pets, badges ----------------
 function journalTabs(on) {
-  const t = [['island', 'Island'], ['stories', 'Stories'], ['album', 'Photo album'], ['files', 'Gale Files'], ['kit', 'Powers & pets'], ['badges', 'Badges'], ['help', 'Controls']];
+  const t = [['island', 'Island'], ['stories', 'Stories'], ['album', 'Photo album'], ['files', 'Island Files'], ['kit', 'Powers & pets'], ['badges', 'Badges'], ['help', 'Controls']];
   return `<div class="jtabs">${t.map(([k, l]) => `<button class="btn small ${k === on ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
 }
 function journalTabWire() { UI.modalBody.querySelectorAll('.jtabs [data-tab]').forEach((b) => { b.onclick = () => { sfx('page'); openJournal(b.dataset.tab); }; }); }
@@ -421,7 +433,7 @@ function openJournalTab(tab) {
   } else if (tab === 'files') {
     const all = Object.entries(SAGA).sort((a, b) => (a[1].n || 0) - (b[1].n || 0));
     const got = all.filter(([id]) => S.saga.includes(id));
-    body = `<p class="goal">Secret files of the sky-pirate crew behind every island's trouble. Found <strong>${got.length} of ${all.length}</strong>.</p>
+    body = `<p class="goal">Letters, exhibits and first-hand accounts from your travels. Found <strong>${got.length} of ${all.length}</strong>.</p>
       <ul class="quests files">${all.map(([id, f]) => S.saga.includes(id) ? `<li class="done"><span class="tick">✓</span><span><strong>${esc(f.title)}</strong> <small>(${esc((ISLANDS[f.island] || {}).name || '')})</small> <button class="btn small" data-file="${id}">Read</button></span></li>` : `<li><span class="tick"></span><span><strong>???</strong> — hidden somewhere on ${esc((ISLANDS[f.island] || {}).name || 'an island')}</span></li>`).join('')}</ul>`;
   } else if (tab === 'kit') {
     const pw = Object.entries(POWERS), pets = Object.entries(PETS);
@@ -440,7 +452,7 @@ function openJournalTab(tab) {
         <li><span>${K('Space')} or ${K('↑')}</span><span>Jump</span></li>
         <li><span>${K('E')} or ${K('Enter')}</span><span>Talk, use, read, go in. ${K('↑')} also opens a door.</span></li>
         <li><span>${K('↑', '↓')}</span><span>Climb ladders. ${K('↓')} drops through a thin platform.</span></li>
-        <li><span>${K('B')} ${K('J')} ${K('M')} ${K('Q')}</span><span>Backpack, journal, map, power</span></li>
+        <li><span>${K('B')} ${K('J')} ${K('M')} ${K('Q')} ${K('L')}</span><span>Backpack, journal, map, power, island leads</span></li>
         <li><span>${K('Space')}</span><span>Next line in a conversation</span></li>
         <li><span>${K('1')}–${K('9')} or ${K('↑', '↓')} ${K('Enter')}</span><span>Pick an answer</span></li>
         <li><span>${K('←', '→', '↑', '↓')} ${K('Enter')}</span><span>On the map: pick an island and fly there</span></li>

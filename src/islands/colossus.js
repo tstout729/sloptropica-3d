@@ -4,8 +4,6 @@
 // and enormous sleeping colossi. You land as the ground shakes: the great Bronze
 // Warden, Tamberon, has woken and is stomping toward the village.
 // The twist: the "monster" is chasing the person who stole its heart.
-// Saga tie-in: Tavia Lark is a Gale agent; the harpoon barb she left in the
-// Warden's chest is a Siphon that drinks the flare when YOU bring the heart home.
 // Globals: colo* / COLO_* / colo3* (3D kit). Flags: colo_*. Scenes: colo_*.
 // ============================================================
 ISLANDS.colossus = {
@@ -14,7 +12,6 @@ ISLANDS.colossus = {
   get start() { const at = coloFinaleAt(); return F('colo_done') ? 'colo_village' : at ? at.scene : F('colo_heart_home') ? 'colo_village' : 'colo_harbor'; },
   get spawn() { const at = coloFinaleAt(); return F('colo_done') ? { x: 1300, y: 460 } : at ? at.spawn : F('colo_heart_home') ? { x: 1100, y: 460 } : { x: 380, y: 460 }; },
   map: { x: 850, y: 255 }, stampColor: '#e8a93a', secrets: 11, music: 'colossus',
-  length: 'About 35–45 minutes',
   intro: 'A postcard from Lark’s Legendary Tours offered you a summer job on Colossus Cay, the island of temples, olive groves and giant stone guardians that have slept for three hundred years. Your ticket includes a seat at tomorrow’s historic rampage. How could a tour guide know the time and place?',
   locked: () => !S || (S.stamps || []).filter((s) => ['cove', 'moss', 'frost', 'comet', 'hollow', 'volt', 'colossus', 'tangle'].includes(s)).length < 3,
   lockedHint: 'Earn any 3 island stamps to chart this island.',
@@ -26,6 +23,7 @@ ISLANDS.colossus = {
     if (!F('colo_village_talk')) return 'Warn the people of Laurel Village.';
     if (!F('colo_twist')) return 'Why does the Warden follow the tour flag?';
     if (!F('colo_trials_open')) return 'Bring the news to the Oracle.';
+    if (coloTrialsDone() === 3 && !F('colo_power')) return coloGoal();
     if (!F('colo_power')) return 'Earn the thunder of Kelavo · ' + coloTrialsDone() + '/3 trials';
     if (!F('colo_climbed')) return 'Find a way onto the Warden’s shoulders.';
     if (F('colo_boss')) return 'Catch Tavia before the steps collapse!';
@@ -112,7 +110,7 @@ function coloSecret(key, coins, x, y, extra = {}) { return { key: 'secret_coloss
 function coloCoins(prefix, list) { return list.map(([x, y], i) => ({ key: prefix + i, coin: 5, x, y })); }
 function coloText(c, text, x, y, size = 16, col = INK, align = 'center') { c.font = `800 ${size}px Sniglet, Nunito, sans-serif`; c.textAlign = align; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(text, x, y); }
 // the runtime state that isn't saved (bosses, chases, animations)
-const COLO = { hook: null, pillar: 0, tamX: 0, tamWalk: 0, lab: { room: 0, t: 0 }, sea: null, boss: null, chase: null, camPull: 1, camPullTo: 1, clapRings: [], heartFlare: 0, siphonT: -1, trial: null, gust: 0, flash: 0 };
+const COLO = { hook: null, pillar: 0, tamX: 0, tamWalk: 0, lab: { room: 0, t: 0 }, sea: null, boss: null, chase: null, camPull: 1, camPullTo: 1, clapRings: [], trial: null, gust: 0, flash: 0 };
 
 // ---------------- the journal ----------------
 function coloGoal() {
@@ -126,6 +124,8 @@ function coloGoal() {
   if (!F('colo_twist')) return 'Ring the cliff bell to lure the Warden.';
   if (!F('colo_trials_open')) return 'Tell the Oracle what happened on the cliffs.';
   if (coloTrialsDone() < 3) return `Pass the Oracle’s three trials (${coloTrialsDone()} of 3 done).`;
+  if (coloGardenActive()) return coloGardenGoal();
+  if (!F('colo_stair_open')) return 'Ask the Oracle to unlock the Storm Stair.';
   if (!F('colo_power')) return 'Climb the Storm Stair to Kelavo’s Drum.';
   if (!F('colo_tempdoor')) return 'Press Q to Thunder Clap the cracked door.';
   if (!F('colo_called')) return 'Thunder Clap at the overlook to call the Warden.';
@@ -152,6 +152,7 @@ function coloQuests() {
       q.push({ name: 'Trial of Courage: the Sea Cave', done: F('colo_t_sea'), hint: 'Rope down from the cliffs. Thalo at the harbor has a knife for knots.' });
     }
   }
+  if (coloGardenActive() || F('colo_harvest')) q.push({ name: 'The orchard under the sea', done: F('colo_harvest'), hint: coloGardenGoal() });
   if (coloTrialsDone() === 3) q.push({ name: 'Earn the Thunder Clap', done: F('colo_power'), hint: 'The Storm Stair behind the Oracle. Put your three tokens on Kelavo’s Drum.' });
   if (F('colo_power')) q.push({ name: 'Climb the Bronze Warden', done: F('colo_climbed'), hint: 'Clap at the temple overlook (clap there again if you ever leave him). Clap away cracked plates and dizzy drones on the way up.' });
   if (F('colo_climbed')) q.push({ name: 'Win back the heart-stone', done: F('colo_heart_home'), hint: F('colo_chase') ? 'The Warden is kneeling at the foot of the Thousand Steps. Use the Heart-Stone on his chest.' : F('colo_boss') ? 'Run down the Thousand Steps after Tavia. Jump the gaps!' : COLO.boss?.phase ? 'Break her fans, stun all three drones at once, then smash her cracked barricade.' : 'At the bell rack, the sea bells must outweigh the town bells. Or challenge Tavia directly.' });
@@ -184,7 +185,7 @@ ITEMS.colo_knife = { name: 'Shell Knife', desc: 'Thalo’s net-cutter: a sharp s
 ITEMS.colo_laurel = { name: 'Laurel of Wits', desc: 'Proof you beat the Turning Labyrinth.', icon(c) { coloIconBase(c); c.lineWidth = 4; c.strokeStyle = '#4f8a3a'; c.beginPath(); c.arc(32, 32, 18, 0.5, Math.PI * 2 - 0.5 + Math.PI); c.stroke(); for (let i = 0; i < 10; i++) { const a = 0.6 + i * 0.5; c.save(); c.translate(32 + Math.cos(a) * 18, 32 + Math.sin(a) * 18); c.rotate(a); c.beginPath(); c.ellipse(0, 0, 7, 3.5, 0.6, 0, TAU); fs(c, i % 2 ? '#6cc26a' : '#4fb06a', 1.5); c.restore(); } } };
 ITEMS.colo_feather = { name: 'Feather of Riddles', desc: 'A stone feather from Threeface. Warm, somehow.', icon(c) { coloIconBase(c); c.save(); c.translate(32, 32); c.rotate(-0.6); c.beginPath(); c.moveTo(0, 26); c.quadraticCurveTo(-16, 0, 0, -26); c.quadraticCurveTo(16, 0, 0, 26); fs(c, '#b8a8e8'); c.strokeStyle = '#6a5aa8'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 26); c.lineTo(0, -22); c.stroke(); c.restore(); } };
 ITEMS.colo_pearl = { name: 'Pearl of Courage', desc: 'Sneezed out by a five-necked sea serpent. Still a bit damp.', icon(c, t) { coloIconBase(c); circ(c, 32, 32, 16); fs(c, '#e8f4ff'); c.fillStyle = `rgba(255,255,255,${0.6 + Math.sin(t * 3) * 0.2})`; circ(c, 26, 26, 5); c.fill(); c.fillStyle = 'rgba(120,200,220,.35)'; circ(c, 36, 38, 7); c.fill(); } };
-ITEMS.colo_heart = { name: 'Heart-Stone', desc: 'The Warden’s heart: a sun-gold Windstone, warm as a cat in a sunbeam.', icon(c, t) { coloIconBase(c); c.fillStyle = `rgba(255,210,90,${0.35 + Math.sin(t * 4) * 0.15})`; circ(c, 32, 30, 26); c.fill(); c.beginPath(); c.moveTo(32, 8); c.lineTo(50, 26); c.lineTo(40, 50); c.lineTo(24, 50); c.lineTo(14, 26); c.closePath(); fs(c, '#ffc83a'); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(32, 12); c.lineTo(42, 24); c.lineTo(30, 24); c.closePath(); c.fill(); } };
+ITEMS.colo_heart = { name: 'Heart-Stone', desc: 'The Warden’s heart: a sun-gold seed-shaped stone, warm as a cat in a sunbeam.', icon(c, t) { coloIconBase(c); c.fillStyle = `rgba(255,210,90,${0.35 + Math.sin(t * 4) * 0.15})`; circ(c, 32, 30, 26); c.fill(); c.beginPath(); c.moveTo(32, 8); c.lineTo(50, 26); c.lineTo(40, 50); c.lineTo(24, 50); c.lineTo(14, 26); c.closePath(); fs(c, '#ffc83a'); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(32, 12); c.lineTo(42, 24); c.lineTo(30, 24); c.closePath(); c.fill(); } };
 
 // ---------------- the power: Thunder Clap ----------------
 function coloClapIcon(c) {
@@ -253,11 +254,11 @@ BADGES.colo_knot = { name: 'Knot a Problem', desc: 'Untangled every neck of the 
 BADGES.colo_nohit = { name: 'Untouchable Tour', desc: 'Foiled Tavia’s tour without getting hit.' };
 BADGES.colo_friend = { name: 'Hello, Old Friend', desc: 'Woke the sleeping Warden with a gentle clap, just to say hi.', secret: true };
 
-// ---------------- the Gale Files ----------------
+// ---------------- letters from the tour tent ----------------
 SAGA.colo_file1 = { n: 14, island: 'colossus', title: 'Lark’s Private Itinerary', style: 'letter',
-  text: 'LARK’S LEGENDARY TOURS: PRIVATE ITINERARY (Gale eyes only)\nGale Work Order No. 7. From: Tock. To: Lark. Tick.\n*Day 1, 2 a.m.:* Harpoon the heart-stone out of the sleeping bronze. Leave the barb in the scrape. The barb IS Siphon No. 7. Do not lose it. They cost a fortune.\n*Day 2:* Mail one postcard to one eager young hero. Offer “a summer job”.\n*Day 3:* Hide where the giant can’t reach you. (Hint: on the giant.)\n*Day 4:* Put up a good fight. Then LOSE it. Let the hero carry the heart home. A Windstone that comes home flares brightest. Our barb drinks it all.\nThe Captain says: be cheerful. Heroes trust cheerful. Tock.' };
+  text: 'Print a ticket for the Warden’s walk. Remove heart-stone or he’ll fall asleep halfway through. Ring at cart, school, bakery, baths. Sell souvenir rubble.\n\nBelow, in small uncertain letters: If he misses the bakery, cancel the rubble order.' };
 SAGA.colo_file2 = { n: 15, island: 'colossus', title: 'A Letter Signed “C.”', style: 'letter',
-  text: 'Tavia,\nYou asked me why I want the winds. When I was your age I rode a Kitefish over Driftwind Harbor, higher than anyone. On the day of the Great Squall my tow-line went slack, and the harbor let me fall away into the storm.\nThen they built me a statue. A bronze statue. As if bronze could say sorry.\nWhen the Stormcrown flies, no island will ever cut anybody’s line again. They will all pay for the wind, and I will decide who flies.\nBe careful with the giant. Bronze never listens.\n— C.' };
+  text: 'Tavia,\nWhen you were small you’d sit in the fork of the last olive tree and tell stories to the bees. We used to stand underneath and listen. You already had an audience. You could have asked.\nLove, Granny Calla' };
 
 // notes used by items
 function coloStarMapNote() {
@@ -453,11 +454,11 @@ function colo3Stall(K, x, y, z, w = 170, cols = ['#e8524a', '#fff3d6'], o = {}) 
 function colo3HillTown(K, x, y, z, n = 10, seed = 1) {
   for (let i = 0; i < n; i++) { const hx = x + (M3.hsh(i * 3 + seed) - 0.5) * 600, hy = y - M3.hsh(i * 7 + seed) * 160; K.box({ x: hx, y: hy, z: z + M3.hsh(i) * 120, w: 70 + M3.hsh(i * 2) * 50, h: 50 + M3.hsh(i * 5) * 40, d: 60, col: i % 4 ? CC.white : '#efe2c8', rough: 0.95 }); if (i % 3 === 0) K.sphere({ x: hx, y: hy - 60, z: z + 20, r: 22, sy: 0.8, col: CC.blue }); }
 }
-// the Gale emblem (gust swirl in a brass ring) as a picture
+// A little pennant marks equipment rented from Lark’s Legendary Tours.
 function coloEmblemDraw(c, w, h) {
   const r = Math.min(w, h) / 2 - 3; c.save(); c.translate(w / 2, h / 2);
   c.lineWidth = r * 0.16; c.strokeStyle = '#c9a24a'; c.beginPath(); c.arc(0, 0, r * 0.9, 0, TAU); c.stroke();
-  c.lineWidth = r * 0.12; c.strokeStyle = '#e8eef8'; c.beginPath(); for (let a = 0; a < 9; a += 0.2) { const rr = r * 0.12 + a * r * 0.07; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.stroke();
+  c.fillStyle = '#ff876c'; c.beginPath(); c.moveTo(-r * 0.38, -r * 0.52); c.lineTo(r * 0.58, 0); c.lineTo(-r * 0.38, r * 0.52); c.fill();
   c.restore();
 }
 function colo3Emblem(K, x, y, z, s = 40) { K.picture({ x, y, z, w: s, h: s, key: 'coloemblem', alpha: true, draw: coloEmblemDraw }); }
@@ -478,9 +479,7 @@ function colo3Colossus(K, o = {}) {
     for (let i = 0; i < 3; i++) K.box({ x: 0, y: -40 - i * 34, w: 120 - i * 6, h: 26, d: 30, z: 106 - i * 4, ...coloBD(), r: 8 });
     K.torus({ x: 0, y: -232, z: 126, r: 30, t: 9, ...coloBD(), seg: 24 });
     K.cyl({ x: 0, y: -232 + 22, z: 118, r: 22, h: 44, col: '#2a1a10', rough: 0.9, rx: Math.PI / 2, seg: 16 }).position.set(0, 232, 116);
-    // harpoon scrape and the brass barb lodged in it (the Siphon)
     const sc = K.box({ x: 46, y: -268, w: 90, h: 7, d: 6, z: 124, col: '#3a2412', rough: 0.9, cast: false }); sc.rotation.z = 0.5;
-    if (o.barb !== false) { const b = K.group({ x: 78, y: -300, z: 128, dynamic: true }); K.lathe({ parent: b, pts: [[0, 0], [7, -2], [9, -10], [6, -18], [0, -20]], ...coloB({ col: CC.gold }), seg: 10 }); K.sphere({ parent: b, x: 0, y: -10, z: 3, r: 5, col: '#cfeaff', opacity: 0.7, rough: 0.05 }); heartGlow.push(['barb', b]); root.userData.barb = b; }
     const hg = K.sphere({ x: 0, y: -232, z: 128, r: 24, col: '#ffcf4a', glow: 2.6, ico: 1, flat: true }); heartGlow.push(['heart', hg]);
     for (const k of [-1, 1]) { K.sphere({ x: k * 205, y: -320, r: 78, sy: 0.82, ...coloB() }); K.torus({ x: k * 205, y: -320, r: 64, t: 6, ...coloBD(), ry: Math.PI / 2 }); }
     K.box({ x: -60, y: -120, w: 10, h: 80, d: 4, z: 112, col: CC.patina, rough: 0.8, cast: false }); K.box({ x: 90, y: -90, w: 8, h: 60, d: 4, z: 108, col: CC.patina, rough: 0.8, cast: false });
@@ -516,8 +515,8 @@ function colo3Colossus(K, o = {}) {
   });
   for (const g of [body, head, armL, armR, legL, legR]) M3.bake(g);
   if ((o.z || 0) < -1200) root.traverse((m) => { if (m.isMesh) m.castShadow = false; });
-  const st = { root, body, head, armL, armR, legL, legR, glow: heartGlow, eyes: root.userData.eyes, barb: root.userData.barb || null, phase: 0, yaw: 0 };
-  st.setHeart = (on, barbGlow) => { for (const [k, m] of heartGlow) { if (k === 'heart') m.visible = !!on; } };
+  const st = { root, body, head, armL, armR, legL, legR, glow: heartGlow, eyes: root.userData.eyes, phase: 0, yaw: 0 };
+  st.setHeart = (on) => { for (const [k, m] of heartGlow) { if (k === 'heart') m.visible = !!on; } };
   st.walk = (t, speed = 1, amp = 0.32) => { st.phase += speed; const p = t * 1.7 * speed; legL.rotation.x = Math.sin(p) * amp; legR.rotation.x = -Math.sin(p) * amp; armL.rotation.x = -Math.sin(p) * amp * 0.8; armR.rotation.x = Math.sin(p) * amp * 0.8; body.position.y = 470 + Math.abs(Math.cos(p)) * 14 * speed; };
   st.idle = (t) => { legL.rotation.x = legR.rotation.x = 0; body.position.y = 470 + Math.sin(t * 1.2) * 4; armL.rotation.x = Math.sin(t * 0.8) * 0.05; armR.rotation.x = -Math.sin(t * 0.8) * 0.05; };
   st.eyeCol = (c, k = 3.4) => { for (const e of st.eyes) { e.material = M3.std(c, { glow: k }); } };
@@ -537,7 +536,7 @@ function colo3Sleeper(K, x, y, z, s = 1, col = '#d9ccb0', flip = 1) {
   });
   return g;
 }
-// small Gale gust drone (brass ball, spinning rotor ring, emblem eye)
+// small tour gust drone (brass ball, spinning rotor ring, emblem eye)
 function colo3Drone(K, h) {
   const g = K.group({ x: 0, y: 0, z: 0, dynamic: true });
   K.sphere({ parent: g, x: 0, y: 0, r: 16, ...coloB({ col: '#a98a52' }) });
@@ -548,15 +547,6 @@ function colo3Drone(K, h) {
   K.torus({ parent: g, x: 0, y: 4, r: 17, t: 2.5, col: '#5a6274', metal: 0.6, rx: Math.PI / 2 });
   const stars = K.group({ parent: g, x: 0, y: -30, z: 0, dynamic: true }); for (let i = 0; i < 3; i++) K.sphere({ parent: stars, x: Math.cos(i * 2.1) * 16, y: 0, z: Math.sin(i * 2.1) * 16, r: 4, col: '#ffe27a', glow: 2 });
   return (t, dt, hh) => { rot.rotation.y = t * (hh.stun > 0 ? 2 : 30); stars.visible = hh.stun > 0; stars.rotation.y = t * 5; g.rotation.z = hh.stun > 0 ? Math.sin(t * 9) * 0.5 : Math.sin(t * 3) * 0.1; };
-}
-function colo3Siphon(K, o = {}) {
-  const g = K.group({ x: o.x || 0, y: o.y || 0, z: o.z || 0, s: o.s || 1, dynamic: true });
-  K.lathe({ parent: g, pts: [[0, 0], [16, 0], [20, -8], [20, -14], [14, -18], [14, -20], [0, -20]], ...coloB({ col: '#c9a24a' }) });
-  const belly = K.sphere({ parent: g, x: 0, y: -40, r: 20, col: '#ffd25a', glow: 2.2, opacity: 0.85, rough: 0.05 });
-  for (let i = 0; i < 4; i++) K.cyl({ parent: g, x: Math.cos(i * 1.57) * 17, y: -20, z: Math.sin(i * 1.57) * 17, r: 2.4, h: 40, ...coloB({ col: '#c9a24a' }) });
-  K.lathe({ parent: g, x: 0, y: -60, pts: [[0, 0], [20, 0], [12, -10], [6, -18], [0, -22]], ...coloB({ col: '#c9a24a' }) });
-  K.picture({ parent: g, x: 0, y: -10, z: 21, w: 18, h: 18, key: 'coloemblem', alpha: true, draw: coloEmblemDraw });
-  return { g, belly };
 }
 
 // ============================================================
@@ -577,7 +567,7 @@ function coloBlob2D(c, col, w = 60, h = 90, label) { rr(c, -w / 2, -h, w, h, 14)
 function colo3BgWarden(K, sc, o = {}) {
   if (F('colo_called') && !F('colo_heart_home') && !o.always) return null;
   const done = F('colo_heart_home'), twist = F('colo_twist');
-  const W_ = colo3Colossus(K, { x: o.x ?? 1200, y: o.y ?? 560, z: o.z ?? -2600, s: o.s ?? 0.85, barb: !coloDone() });
+  const W_ = colo3Colossus(K, { x: o.x ?? 1200, y: o.y ?? 560, z: o.z ?? -2600, s: o.s ?? 0.85 });
   W_.setHeart(done);
   if (done) W_.eyeCol('#ffe9a8', 2.2);
   else W_.eyeCol(twist ? '#ff7a3a' : '#ffb84a', 3.6);
@@ -862,8 +852,6 @@ function coloFountainNote() {
 }
 function coloEpilogue() {
   if (COLO.epi || coloDone()) return; COLO.epi = true;
-  // again: the player has already found a Siphon on another island, so the hero knows the trick this time
-  const again = galeSeen() > 0;
   setMusic('colossus_end');
   cutscene([
     { wait: 0.6 },
@@ -877,22 +865,15 @@ function coloEpilogue() {
       ['Archon Fig', 'Kneel, {name}. By the olive and the bronze, I crown you WARDEN-FRIEND OF THE CAY!']] },
     { do: () => { confetti(120); sfx('fanfare'); snapPhoto('Laurel and hearty!', 'colo_p_laurel'); } }, { wait: 1.2 },
     { say: [['Oracle Velloa', 'I foresaw this! I foresaw a celebration… with… honey cakes!', { mood: 'happy' }], ['Granny Calla', 'For once, she’s right.']] },
-    { say: [['Kip', 'Hey. Look at Mister Tam’s chest, up on the hill. Something tiny is glowing next to his heart.']] },
-    { do: () => { COLO.siphonT = T; }, cam: 1700, t: 1.4 },
-    { say: [[null, 'In the scrape on the Warden’s chest, the little brass barb glows gold. Its glass belly is full of light. Full of the heart-stone’s flare.']] },
-    { wait: 1.6 },
-    { say: [[null, 'With a click it springs loose, sprouts tiny vanes, and zips away into the clouds on a thread of wind.'],
-      ['me', again ? 'Another Siphon. I put the heart home, and it drank. Just like last time.' : 'That barb DRANK the flare! It lit up the moment I put the heart back.'],
-      ['me', again ? 'Tavia never wanted to keep the heart-stone. Like the others, she needed me to FIX things.' : 'Tavia never wanted to keep the heart-stone. She wanted me to bring it HOME.'],
-      ['Doro', F('colo_bellwalk') ? 'She gave you the bag on purpose. Kip found this tucked in its lining.' : 'So that’s why she “tripped” on her own flag. She dropped it right at your feet!'],
-      ['Doro', 'Her private itinerary. With a swirly emblem on it.']] },
-    { do: () => sagaFile('colo_file1') }, { wait: 0.4 },
-    { say: [['me', again ? '“Siphon No. 7.” They’re COUNTING them.' : '“The barb IS Siphon No. 7.” A Siphon. So that’s what it’s called.']] },
-    { cam: null, t: 0.4 },
-    { say: [['Oracle Velloa', 'Wait. A real prophecy is coming. Not a snack one. Shh.'],
-      ['Oracle Velloa', '“Over the harbor, a crown of storms gathers. Every flare you were tricked into making has fed it.”', { mood: 'wow' }],
-      ['Oracle Velloa', '…Also I foresee a sandwich. But mostly the storm crown.'],
-      ['me', again ? 'Every island I save feeds that storm. The harbor has to hear this.' : 'A crown of storms, over the harbor? I have to warn them.']] },
+    { say: [['Kip', 'I thought he was waving at us. Look at his hand.'],
+      [null, 'One bronze finger traces a ditch in the dirt. The spring runs into it. Floating on the water are hundreds of olive pits.'],
+      ['Doro', 'Three hundred years asleep and he woke up just in time for planting.'],
+      ...(S.voyages?.colossus?.ending === 0 ? [['Kip', 'The bakery’s on his shoulder now! If you want to catch a loaf, stand here when he shrugs.']]
+        : S.voyages?.colossus?.ending === 1 ? [['Kip', 'Hear the bell up the hill? The village is above the tide. The market stalls still move every time he takes a step.']] : []),
+      ...coloHarvestEnding(),
+      ['Granny Calla', 'What shall I tell Tavia?'],
+      ['Archon Fig', 'Her tickets are good for one day picking olives. Hers is a season ticket.']] },
+    { do: () => sagaFile('colo_file1') },
     ...(F('colo_bellwalk') ? [{ say: [['Kip', 'Look! A new postcard from Tavia. “Walk across my amazing brand-new bridge.”'],
       ['me', 'Pass me a pen. I’m sending a correction.'],
       [null, 'You cross out “my” and write “Tamberon’s”. Kip adds a little heart where the stamp should go.']] }] : []),
@@ -962,17 +943,6 @@ SCENES.colo_village = {
     this._w = colo3BgWarden(K, this, F('colo_heart_home') ? { x: 1700, z: -2400, s: 0.9, y: 640, still: true, always: true } : { x: 1600, x1: 900, x2: 2200, z: -2900, s: 0.9, y: 540 });
     K.motes({ x1: 0, x2: 2600, y1: 150, y2: 450, z1: -300, z2: 120, n: 40, size: 6, col: '#fff3c4', kind: 'float', opacity: 0.6 });
     if (F('colo_heart_home')) K.motes({ x1: 600, x2: 2000, y1: 100, y2: 440, z1: -200, z2: 100, n: 80, size: 9, col: '#ffd25a', kind: 'fall', opacity: 0.8 });
-    // the Siphon zipping away in the epilogue
-    if (F('colo_heart_home')) { const sp = colo3Siphon(K, { x: 1700, y: 0, z: -2400, s: 1.6 }); sp.g.visible = false; this._sip = sp; this._sp0 = null; }
-  },
-  tick3d(t, dt) {
-    const sp = this._sip, Wd = this._w; if (sp) {
-      if (COLO.siphonT > 0 && !coloDone()) {
-        const k = (T - COLO.siphonT); if (!this._sp0) { this._sp0 = new THREE.Vector3(1760, -100, -2300); if (Wd && Wd.barb) Wd.barb.getWorldPosition(this._sp0); }
-        if (Wd && Wd.barb) Wd.barb.visible = k < 1.6;
-        sp.g.visible = k >= 1.6 && k < 7; const kk = Math.max(0, k - 1.6); sp.g.position.set(this._sp0.x + kk * 240, this._sp0.y + kk * 120 + kk * kk * 30, this._sp0.z - kk * 200); sp.g.rotation.z = Math.sin(t * 8) * 0.2; sp.g.scale.setScalar(Math.max(0.4, 1.6 - kk * 0.2));
-      } else { sp.g.visible = false; if (Wd && Wd.barb) Wd.barb.visible = !coloDone(); }
-    }
   },
 };
 
@@ -1073,6 +1043,7 @@ function coloOracleTalk() {
     return;
   }
   if (coloTrialsDone() === 3 && !F('colo_stair_open')) {
+    if (!F('colo_harvest')) return coloGardenTalk();
     cutscene([
       { say: [['Oracle Velloa', 'Wits, riddles AND courage. The tablet is full!', { mood: 'happy' }], () => { setF('colo_stair_open'); badge('colo_trials'); },
         ['Oracle Velloa', 'The Storm Stair is open. Climb to the Temple of Kelavo and place your tokens on his drum.'],
@@ -1189,7 +1160,7 @@ SCENES.colo_tent = {
     for (const k of [-1, 1]) { const m = K.picture({ x: 600 + k * 640, y: 260, z: -110, w: 340, h: 520, key: 'colo-tentwall', glow: 0.3, draw() { } }); m.rotation.y = -k * 1.2; }
     K.cyl({ x: 690, y: 460, z: -236, r: 8, h: 480, col: '#8a6a4a' });   // the tent pole: clear of the harpoon rack it used to cover
     K.box({ x: 600, y: 462, w: 900, h: 2, d: 220, z: -50, col: '#2f72bd', tex: 'carpet', tile: 220, cast: false });
-    // itinerary board, harpoon rack, postcards, cot, map, Gale crates
+    // itinerary board, harpoon rack, postcards, cot, map, tour crates
     K.box({ x: 300, y: 300, w: 150, h: 130, d: 8, z: -60, col: '#c9a26a', tex: 'planks', tile: 40 });
     K.picture({ x: 300, y: 235, z: -55, w: 130, h: 110, key: 'colo-itin', draw(c, w, h) { c.fillStyle = '#fff3d6'; c.fillRect(0, 0, w, h); for (let i = 0; i < 5; i++) { c.fillStyle = i === 2 ? '#e8524a' : '#8a7a6a'; c.fillRect(10, 12 + i * 19, w - 20 - (i % 2) * 20, 6); } } });
     for (const k of [-1, 1]) K.cyl({ x: 300 + k * 60, y: 460, z: -60, r: 4, h: 170, col: '#8a6a4a' });
@@ -1577,7 +1548,7 @@ function coloSeaStart() {
       ['Grumbletide', 'GRRRAAAWWWL!', { mood: 'angry' }],
       ['Nib', 'Sorry! Sorry about them! I’m Nib, the small head. The others are cranky. Someone’s horrid net is knotted around our necks and it PINCHES.'],
       ['Nib', 'When a head bites at you, its neck flops onto the rocks. That’s when you can cut the knot! Please hurry. And please don’t get bitten.'],
-      ['me', 'A net with… a swirly brass tag on it. That’s the Gale emblem!']] },
+      ['me', 'A net with… a little flag on its brass tag. Lark’s Legendary Tours!']] },
     { card: ['Trial of Courage', 'Grumbletide'] },
     () => { bossBar({ name: 'Grumbletide’s Knots', max: 3, col: '#62c6c9' }); coloSeaPhase(1); },
   ]);
@@ -1690,7 +1661,7 @@ SCENES.colo_seacave = {
     for (const g of this.grounds) { for (let i = 0; i < 5; i++) K.sphere({ x: g[0] + 20 + M3.hsh(i + g[0]) * (g[1] - g[0] - 40), y: 452, z: -150 + M3.hsh(i * 3 + g[0]) * 120, r: 9, sy: 0.5, col: ['#5aa870', '#e8a8c8', '#ffd2a0'][i % 3] }); }
     // glowing anemones and shell pickings
     for (let i = 0; i < 12; i++) K.sphere({ x: 100 + i * 160, y: 540, z: -380 + M3.hsh(i) * 120, r: 10, col: i % 2 ? '#ff8ad8' : '#8affe0', glow: 1.6, cast: false });
-    // the old Gale net, draped on a rock at the back (a clue)
+    // the old tour net, draped on a rock at the back (a clue)
     const net = K.picture({ x: 300, y: 380, z: -400, w: 200, h: 120, key: 'colonet2', alpha: true, draw(c, w, h) { c.strokeStyle = 'rgba(120,90,60,.9)'; c.lineWidth = 2; for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(i * w / 11, 0); c.lineTo(i * w / 11 + 8, h); c.stroke(); } for (let j = 0; j < 6; j++) { c.beginPath(); c.moveTo(0, j * h / 5); c.lineTo(w, j * h / 5 + 6); c.stroke(); } coloEmblemDraw(c, 50, 50); } });
     K.light({ x: 1700, y: 300, z: -200, col: '#bff4ff', int: 1.4, dist: 1400 });
     K.light({ x: 500, y: 300, z: 0, col: '#6ad8e8', int: 0.8, dist: 900 });
@@ -1892,6 +1863,7 @@ function coloDrumTalk() {
   if (F('colo_power')) { say([[null, 'Kelavo’s great drum hums quietly, as if it’s keeping time with your heartbeat.']]); return; }
   const tokens = ['colo_laurel', 'colo_feather', 'colo_pearl'];
   if (!tokens.every(has)) { say([[null, 'A huge bronze drum on the altar, with three hollows in its rim: a laurel, a feather and a pearl.'], ['me', 'I need all three trial tokens.']]); return; }
+  if (typeof atlasGate === 'function' && atlasGate('colossus')) return;
   setMusic('colossus_boss');
   cutscene([
     { me: 820 },
@@ -2241,7 +2213,7 @@ function coloBellOffer() {
     ['Take the satchel and run. (Action)', [() => { race = true; }]],
   ] }], () => {
     if (!race) return openPuzzle(coloCausewayPuzzle());
-    COLO.boss.phase = 1; bossBar({ name: 'Tavia Lark, Gale Agent', max: 3, col: '#62c6c9' });
+    COLO.boss.phase = 1; bossBar({ name: 'Tavia Lark, Tour Director', max: 3, col: '#62c6c9' });
     coloCheckpoint(160, 420); toast('Walk into the wind and Thunder Clap (Q) near both gust fans!');
   });
 }
@@ -2252,14 +2224,15 @@ function coloBossReset() {
 }
 function coloBossStart() {
   coloBossReset();
-  // (this island only opens after three stamps, so the hero has nearly always met a Siphon before: "again" is the usual case)
-  const again = galeSeen() > 0;
   cutscene([
     { do: () => { COLO.camPullTo = 1.9; } }, { wait: 1.6 },
     { say: [['Tavia Lark', 'Well, well, WELL. Look who climbed a giant. Legend-tastic. Truly. I’d give you five stars.', { mood: 'smug' }],
       ['me', 'Give back the heart-stone, Tavia.'],
-      ['Tavia Lark', 'Can’t. It’s not for me, it’s for my boss, the Captain. She has a… collection. Of flares. Long story.'],
-      ...(again ? [['me', 'Not that long. I’ve met her Siphons.'], ['Tavia Lark', 'Ooh, you’ve met my colleagues! Then you know the Gale ALWAYS gets its flare.', { mood: 'happy' }]] : []),
+      ['Tavia Lark', 'I spent my life showing people sleeping statues. They look once. They yawn. Then they buy lunch somewhere else.'],
+      ['Tavia Lark', 'Today they queued at dawn. I even have a waiting list!'],
+      ...(has('colo_olive_token') ? [['me', 'I brought you a map, Tam. Listen. Can you hear the spring?'],
+        [null, 'You tuck the little seed behind his ear. One enormous foot stops in midair.'],
+        ['me', 'He’s looking for his orchard. Your tour is standing in it.']] : [['me', 'He wants his heart back, Tavia.']]),
       ['Tavia Lark', 'In a moment the bells will ring. Have your cameras ready. The bakery goes third!'],
       ['me', 'The old sea bells. If I can make them pull harder than her bells…'],
       ['Tavia Lark', 'Step away from those owls, assistant. Unless you fancy a race through my gust fans?']] },
@@ -2311,7 +2284,7 @@ function coloBossBarricade() {
   cutscene([
     { me: 1180 },
     { say: [[null, 'The barricade bursts apart. You grab the satchel strap. Tavia grabs the other strap.'],
-      ['Tavia Lark', 'Let GO! It’s MINE! Well, it’s the Captain’s! Well, technically it’s the GIANT’S, but—'],
+      ['Tavia Lark', 'Let GO! It’s MINE! Well, I RENTED it! Technically it’s the GIANT’S, but—'],
       [null, 'All the dust from the fight drifts up into the Warden’s enormous bronze nose.'],
       ['me', 'Uh-oh.']] },
     { do: () => { COLO.sneeze = T; sfx('whoosh'); shake(18, 1.2); flash('#fff', 0.8); } }, { wait: 1.1 },
@@ -2385,7 +2358,7 @@ SCENES.colo_shoulders = {
       for (let i = 0; i < 18; i++) { const a = -0.2 + i / 17 * (Math.PI + 0.4); K.sphere({ x: Math.cos(a) * 172, y: -220 - Math.sin(a) * 10, z: Math.sin(a) * 120, r: 18, sx: 1.6, sy: 0.6, col: i % 2 ? CC.gold : '#c9a03a', metal: 0.8, rough: 0.3 }); }
     });
     M3.bake(head); this._head = head;
-    // the scrape and the barb on the collar (the Siphon is hidden in plain sight)
+    // the scar on the collar
     K.box({ x: 840, y: 520, w: 120, h: 6, d: 6, z: 60, col: '#3a2412', ry: 0, rz: 0.3, cast: false });
     // gust fans (until broken), Tavia's barricade, her satchel glowing
     const fans = [];
@@ -2439,25 +2412,22 @@ function coloChaseEscape() {
     { say: [['me', 'GOT IT!', { mood: 'happy' }]] },
     { do: () => { COLO.skiff = T; sfx('whoosh'); } }, { wait: 1.6 },
     { say: [['Brine', 'GRAB HER, BRAMBLE! GRAB HER!', { mood: 'angry' }], ['Bramble', 'Grabbing, Brine. Gently. Hello, Miss Lark.'],
-      ['Tavia Lark', 'Just GO! Fly! FLY!'], ['Brine', 'And YOU, hero! The Captain will hear about THIS!'], ['Bramble', 'Nice to meet you, though.']] },
+      ['Tavia Lark', 'Just GO! Fly! FLY!'], ['Brine', 'And YOU, hero! We’ll leave you a terrible review!'], ['Bramble', 'Nice to meet you, though.']] },
     { do: () => { COLO.skiffGo = T; } }, { wait: 1.6 },
-    { say: [['Tavia Lark', galeSeen() > 0 ? 'Go on, hero, put it back! My colleagues say you ALWAYS do! Glowing reference!' : 'This isn’t over, assistant! You were a GREAT assistant, by the way! Glowing reference!', { mood: 'smug' }]] },
+    { say: [['Tavia Lark', 'Go on, then! Give him his nap! I’m taking the rest of the season off!', { mood: 'angry' }]] },
     { wait: 0.6 },
     { say: [[null, 'The ground shakes one last time. The Bronze Warden steps around the ruined temple and kneels at the foot of the stair. In the middle of his great chest, the empty socket waits.']] },
     () => { setF('colo_chase'); stopChase(); },
   ]);
 }
 function coloHeartHome() {
-  const again = galeSeen() > 0;
   take('colo_heart');
   setMusic('colossus_end');
   cutscene([
-    ...(again ? [{ say: [['me', 'She WANTS me to put it back. But he can’t rest without it.'], ['me', 'So I’ll do it with my eyes open. Watch the brass, not the gold.']] }] : []),
-    { do: () => { COLO.flare = T; sfx('magic'); } }, { wait: 0.8 },
+    { do: () => { COLO.heartbeat = T; sfx('magic'); } }, { wait: 0.8 },
     { do: () => { flash('#fff3c4', 1); shake(14, 1.4); sfx('fanfare'); } }, { wait: 1.4 },
-    { say: [[null, 'The heart-stone slides into the Warden’s chest and BLAZES, a flare of gold so bright that the whole island lights up like noon.'],
-      [null, 'Just for a blink, something else glints in the harpoon scrape beside the socket. Then the light fades to a warm, steady glow.'],
-      ...(again ? [['me', 'There! Something in that scrape just drank the flare.']] : [])] },
+    { say: [[null, 'The stone settles between two bronze ribs. A soft knock answers it, once, twice. A heartbeat.'],
+      [null, 'Then a second sound, like rain on a roof. Seeds rattling in a giant’s pocket.']] },
     { do: () => snapPhoto('Home is where the heart-stone is.', 'colo_p_heart') },
     { say: [[null, 'The Warden’s eyes soften from angry orange to a sleepy gold. He looks at you for a long moment… and very gently bows his enormous head.'],
       ['me', 'You’re welcome, Old Tam. Go and get some sleep.']] },
@@ -2489,7 +2459,7 @@ SCENES.colo_steps = {
   bg(c) { coloBg2D(c, this, { top: '#4a5a9a', mid: '#e8a070', bot: '#ffd8a0' }); },
   onEnter() {
     coloCheckpoint(160, 380);
-    COLO.skiff = 0; COLO.skiffGo = 0; COLO.satT = 0; COLO.flare = 0; COLO.home = 0;
+    COLO.skiff = 0; COLO.skiffGo = 0; COLO.satT = 0; COLO.heartbeat = 0; COLO.home = 0;
     if (coloDone()) COLO.replay = true;   // once the island is saved, the steps are only ever the Echo Stone's rerun (also after a reload half way down)
     const tv = coloActor('colo_steps', 'Tavia Lark'); if (tv) tv.hideZip = false;
     if (!F('colo_chase') || COLO.replay) setTimeout(() => { if (scene && scene.id === 'colo_steps') coloChaseStart(); }, 500);
@@ -2537,7 +2507,7 @@ SCENES.colo_steps = {
     // the kneeling Warden at the foot of the stair
     const Wd = colo3Colossus(K, { x: 4120, y: 1500, z: -1000, s: 1.7 }); Wd.eyeCol('#ff9a3a', 3.0); Wd.setHeart(false); this._wd = Wd;
     Wd.body.position.y = 470 - 220; Wd.legL.rotation.x = -1.5; Wd.legR.rotation.x = -1.2; Wd.head.rotation.x = 0.25;
-    this._flareGlow = K.glow({ x: 4120, y: 690, z: -940, r: 520, col: '#ffd25a', opacity: 0 });
+    this._heartGlow = K.glow({ x: 4120, y: 690, z: -940, r: 520, col: '#ffd25a', opacity: 0 });
     this._sat = K.group({ x: 0, y: 0, z: 30, dynamic: true }); K.sphere({ parent: this._sat, x: 0, y: 0, r: 13, col: '#ffcf4a', glow: 3, ico: 1, flat: true }); K.glow({ parent: this._sat, x: 0, y: 0, z: 4, r: 50, col: '#ffd25a', opacity: 0.8 }); this._sat.visible = false;
     K.motes({ x1: 0, x2: 4400, y1: 100, y2: 800, z1: -300, z2: 120, n: 80, size: 7, col: '#ffe8c0', kind: 'float', opacity: 0.5 });
   },
@@ -2556,8 +2526,8 @@ SCENES.colo_steps = {
     if (this._sat) { this._sat.visible = !!COLO.satT && T - COLO.satT < 0.7; if (this._sat.visible) { const k = (T - COLO.satT) / 0.6; this._sat.position.set(lerp(4310, P.x, k), -(lerp(720, P.y - 90, k) - Math.sin(k * Math.PI) * 120), 30); } }
     const Wd = this._wd; if (Wd) {
       Wd.root.visible = (F('colo_chase') || !!COLO.skiffGo) && !COLO.replay;
-      const lit = !!COLO.flare; Wd.setHeart(lit);
-      if (this._flareGlow) this._flareGlow.material.opacity = lit ? Math.max(0.15, 1 - (T - COLO.flare) / 2.5) : 0;
+      const lit = !!COLO.heartbeat; Wd.setHeart(lit);
+      if (this._heartGlow) this._heartGlow.material.opacity = lit ? Math.max(0.15, 1 - (T - COLO.heartbeat) / 2.5) : 0;
       if (lit && !this._calm) { this._calm = true; Wd.eyeCol('#ffe9a8', 2.2); }
       Wd.head.rotation.x = COLO.home ? 0.25 + Math.min(0.5, (T - COLO.home) * 0.5) : 0.25;
       Wd.body.position.y = 250 + Math.sin(t * 1.2) * 4;
@@ -2653,8 +2623,8 @@ function coloFriezePuzzle() {
 function coloScopePuzzle() {
   const spots = [
     { id: 'socket', x: 470, y: 250, r: 38, slot: 'Empty socket', txt: 'His heart socket is EMPTY. The Sunstone from Kip’s card is gone!' },
-    { id: 'scrape', x: 545, y: 200, r: 34, slot: 'Fresh scrape', txt: 'A long, fresh scrape across his chest, like something sharp was dragged over it. A harpoon?' },
-    { id: 'glint', x: 590, y: 176, r: 20, slot: 'Brass glint', txt: 'Something tiny and brass is stuck at the end of the scrape. It glints… like the thing on Tavia’s backpack.' },
+    { id: 'scrape', x: 545, y: 200, r: 34, slot: 'Fresh scrape', txt: 'A long, fresh scrape across his chest, with a fleck of red paint in it.' },
+    { id: 'glint', x: 590, y: 176, r: 20, slot: 'Brass glint', txt: 'A tiny brass flag pin, torn off a bag. Where have I seen one like that?' },
     { id: 'eyes', x: 470, y: 96, r: 40, slot: 'His stare', txt: 'Bonus sighting: his eyes are pointing at… these cliffs. At the lighthouse. Who’s here? Me. And Tavia. (The three clues are on his body.)', extra: true },
   ];
   return {
@@ -2695,7 +2665,7 @@ function coloScopePuzzle() {
       st.msg = 'Just bronze and sea. Keep looking.';
     },
     check: (st) => ['socket', 'scrape', 'glint'].every((k) => st.found[k]),
-    onSolve(st) { say([['me', 'Empty heart socket. A harpoon scrape. A brass glint like the one on Tavia’s pack.'], ...(st && st.found.eyes ? [['me', 'And he’s staring straight at these cliffs.']] : []), ['me', 'Hmm. Tavia’s waiting by the bell…']]); },
+    onSolve(st) { say([['me', 'Empty heart socket. A fresh scrape. A pin like the one on Tavia’s pack.'], ...(st && st.found.eyes ? [['me', 'And he’s staring straight at these cliffs.']] : []), ['me', 'Hmm. Tavia’s waiting by the bell…']]); },
   };
 }
 // --- the Balance Gate (labyrinth): weight × distance must match on both sides ---
@@ -2759,7 +2729,12 @@ function coloComicOutro() {
   return [[
     { caption: 'The Bronze Warden sleeps again, his heart glowing warm in his chest.', draw(c, t, w, h) { panelBg(c, w, h, ['#ffb070', '#ffe2a8']); c.fillStyle = '#c9b27a'; c.fillRect(0, h * 0.7, w, h); coloPanelGiant(c, w / 2, h * 0.75, 1, '#ffe9a8', true); coloText(c, 'z z', w * 0.68, h * 0.2, 20, '#7a4a2a'); } },
     { caption: 'Laurel Village crowns its newest legend: Warden-Friend of the Cay.', draw(c, t, w, h) { panelBg(c, w, h, ['#7cc0ee', '#ffe2a8']); c.fillStyle = '#d8cdb4'; c.fillRect(0, h * 0.78, w, h); panelPerson(c, COLO_LOOK.archon, w * 0.28, h * 0.92, 0.9, { facing: 1, mood: 'happy' }); panelPlayer(c, w * 0.62, h * 0.92, 0.9, { facing: -1, mood: 'happy' }); c.strokeStyle = '#4fb06a'; c.lineWidth = 5; c.beginPath(); c.arc(w * 0.62, h * 0.4, 24, Math.PI * 0.9, Math.PI * 2.1); c.stroke(); } },
-    { caption: 'But somewhere in the clouds, a glass belly full of golden light zips home to a growing storm…', draw(c, t, w, h) { panelBg(c, w, h, ['#2a2a4a', '#6a6a9a']); c.fillStyle = 'rgba(40,40,70,.9)'; c.beginPath(); c.ellipse(w * 0.55, h * 0.35, 120, 40, 0, 0, TAU); c.fill(); c.fillStyle = '#ffd25a'; circ(c, w * 0.3 + Math.sin(t * 2) * 6, h * 0.6, 10); c.fill(); c.strokeStyle = 'rgba(255,230,150,.6)'; c.beginPath(); c.moveTo(0, h); c.quadraticCurveTo(w * 0.2, h * 0.7, w * 0.3, h * 0.6); c.stroke(); panelSfx(c, '?!', w * 0.8, 50, 30); } },
+    { caption: getF('colo_harvest') === 'kitchen' ? 'The first oil of the new grove goes into a village supper.' : 'In the new orchard, even the smallest gardener has a tree.', draw(c, t, w, h) {
+      panelBg(c, w, h, ['#70cbd1', '#ffeca2']); c.fillStyle = '#709948'; c.fillRect(0, h * 0.73, w, h);
+      for (let i = 0; i < 5; i++) { const x = w * (i + 0.5) / 5; c.fillStyle = '#835531'; c.fillRect(x - 4, h * 0.44, 8, h * 0.37);
+        circ(c, x, h * 0.39 + 13 * Math.sin(i + t), 33); fs(c, i % 2 ? '#719346' : '#a8c456'); }
+      panelPlayer(c, w * 0.44, h * 0.97, 1, { facing: 1, mood: 'happy' });
+    } },
   ]];
 }
 
@@ -2809,3 +2784,202 @@ for (const id in SCENES) {
   for (const p of sc.plats || []) { p.low3d = coloLowPlat(sc, p); if ((p.s === 'stone' || p.s === 'crumble') && !p.model3d) p.model3d = coloStonePlat; }
   for (const a of sc.actors || []) if (!a.look && !a.model3d && a.draw) a.model3d = a.name === 'Bronze Owlet' ? (K) => PETS.colo_owlet.model3d(K) : () => { };
 }
+
+// THE ORCHARD UNDER THE SEA. The trials unlock a map, but the map shows
+// the shoreline before the valley flooded. The players design its replacement.
+function coloGardenActive() {
+  return coloTrialsDone() === 3 && !F('colo_stair_open') && !F('colo_power') && !coloDone() && !F('colo_harvest');
+}
+function coloGardenGoal() {
+  if (!F('colo_seed_chart')) return 'Take all three tokens to the Oracle.';
+  if (!F('colo_seed_beds')) return 'Find Mara in Owl Grove, right of the terraces.';
+  if (!F('colo_aqueduct')) return 'Repair the spring in the Valley of the Sleepers.';
+  if (!F('colo_jars')) return 'Find the water jars in Laurel Village.';
+  return 'Return to the Oracle with the planting plan.';
+}
+function coloHarvestEnding() {
+  if (getF('colo_harvest') === 'kitchen') return [['Thea Pressly', 'Half the grove for the ovens, half for the vats. A month of dinners for all of Laurel. I’ll bring the bread.']];
+  if (F('colo_harvest')) return [['Kip', 'Every kid in the village gets a sapling! I’ve named mine Little Tam. It’s taller than me.']];
+  return [['Archon Fig', 'It seems the Warden was a gardener. We shall need a very large watering can.']];
+}
+function coloGardenTalk() {
+  if (!F('colo_seed_chart')) return say([['Doro', 'Hold the three tokens together against the window. Their shadows make a map.'],
+    ['Oracle Velloa', 'I see our original orchard. A hundred trees in the old harbor. Salty, soggy and entirely underwater.'],
+    ['me', 'That’s where Tam keeps trying to go. He’s following a map of a place that’s gone.'],
+    ['Oracle Velloa', 'Give him a new one. Mara in Owl Grove has the last six cuttings.'],
+    () => { give('colo_tide_map'); setF('colo_seed_chart'); }]);
+  if (!F('colo_jars')) return say([['Oracle Velloa', coloGardenGoal()]]);
+  say([['Doro', 'Paper would blow right out of his hand. So I carved your new plan into a seed.'],
+    ['Oracle Velloa', getF('colo_planting') === 'kitchen' ? 'A grove that feeds a village. I foresee a great many dirty plates.' : 'Six mother trees. In a few years, a sapling in every yard.'],
+    ['Doro', 'When you reach his ear, tell him where we moved his garden. I’ll stay here and open the sluice.'],
+    () => { setF('colo_harvest', getF('colo_planting')); give('colo_olive_token'); },
+    ['Oracle Velloa', 'Now, before I forget, ask me for the key to the Storm Stair.']]);
+}
+ITEMS.colo_tide_map = { name: 'Tamberon’s lost orchard', desc: 'Three shadows on a scrap of linen.', icon(c) { folkSeal(c, '#649541'); },
+  read: { title: 'The old shoreline', style: 'paper', text: 'Tamberon sleeps with a seed from every tree in his pocket. At the first spring rain he replants the trees lost in winter.\nThen the harbor flooded. The orchard disappeared, and the Warden slept on.\nMara keeps the last six cuttings in Owl Grove.' } };
+ITEMS.colo_olive_token = { name: 'The smallest map', desc: 'Six trees carved into an olive pit.', icon(c) { ell(c, 32, 33, 19, 27); fs(c, '#aab346'); for (let i = 0; i < 6; i++) { circ(c, 25 + i % 2 * 14, 19 + Math.floor(i / 2) * 14, 4); fs(c, '#624528', 1.5); } },
+  read: { title: 'Doro’s tiny writing', style: 'letter', text: 'Dear Tam,\nWe saved your trees. When you feel the little map behind your ear, follow the sound of running water.\nYour neighbors, Laurel Village.' } };
+const COLO_GARDEN_INK = { ink: '#193d39', sky: ['#75bfa0', '#f4d8ae', '#bb865a'] };
+function coloSeedPuzzle() {
+  const land = '433122430122450111550111555511555551';
+  const g = folkGrid(13, 63, 62, 41, 6, 6);
+  const conflict = (a, b) => a % 6 === b % 6 || Math.floor(a / 6) === Math.floor(b / 6) || land[a] === land[b] ||
+    (Math.abs(a % 6 - b % 6) === 1 && Math.abs(Math.floor(a / 6) - Math.floor(b / 6)) === 1);
+  const clash = (d, i) => d.trees.some(j => j !== i && conflict(i, j));
+  return folkPanel({ ...COLO_GARDEN_INK, id: 'colo_seed_beds', title: 'Mara’s six cuttings', submit: 'Plant',
+    brief: 'One tree in each row, each column and each lettered plot. No touching corners.',
+    hint: 'Tap soil or press arrows and Space to plant or lift a tree. A red trunk means the roots overlap. All six seedlings are needed.',
+    start: () => ({ trees: [] }), hit: g.hit, key: g.key,
+    move(d, i) {
+      if (d.trees.includes(i)) d.trees = d.trees.filter(j => j !== i);
+      else if (d.trees.length < 6) d.trees.push(i);
+      else return 'Six trees planted. Lift a tree to try another position.';
+    },
+    draw(c, d, t) {
+      [...land].forEach((zone, i) => {
+        const [x, y] = g.point(i);
+        folkTile(c, x, y, 59, 38, ['#c9b0ed', '#ffcb90', '#a3d9e4', '#ef9e99', '#f1e5aa', '#abd49d'][zone]);
+        folkText(c, 'ABCDEF'[zone], x + 13, y + 20, 15);
+        if (d.trees.includes(i)) {
+          c.fillStyle = clash(d, i) ? '#c62734' : '#754325'; c.fillRect(x + 32, y + 19, 7, 16);
+          circ(c, x + 36 + Math.sin(t * 2 + i), y + 14, 12); fs(c, clash(d, i) ? '#e6605e' : '#397a43', 2);
+        }
+      }); g.draw(c);
+      folkTile(c, 400, 70, 327, 230, '#ffedbf');
+      folkText(c, 'MARA’S FIELD BOOK', 564, 100, 20);
+      ['Separate rows', 'Separate columns', 'Separate letters', 'No diagonal neighbors'].forEach((s, i) => folkText(c, s, 564, 138 + 30 * i, 18));
+      folkText(c, d.trees.length + ' / 6 planted', 564, 273, 20, '#23644b');
+    },
+    report: d => d.trees.some(i => clash(d, i)) ? 'Red saplings compete for light. Check their row, column, letter and diagonals.' : 'A few clear plots are all that remain of the old orchard.',
+    error: d => d.trees.length !== 6 ? 'Give all six cuttings a bed.' : d.trees.some(i => clash(d, i)) ? 'The red trees need more room.' : '',
+    hints: ['Look for the narrowest plots. Column one must hold E or F.', 'Count columns from the left. Place D in the second column of row one, then E at the left of row three.', 'One tree per row, top to bottom. Use columns 2, 5, 1, 3, 6, 4.'],
+    success: 'All six roots take hold. Then a line of white salt creeps up the stems.',
+    complete() { say([['Mara', 'The ground is still salty. A good bath will save the cuttings.'],
+      ['Mara', 'There’s a freshwater spring in the Valley of the Sleepers, beyond the empty cradle. Follow the broken tiles.']]); },
+  });
+}
+// N, E, S, W are bits 1, 2, 4, 8. A lit pipe alone is insufficient. The
+// actual flow must reach every tile and leave no open end on a cliff edge.
+function coloWaterFlow(pipes) {
+  const wet = new Set([0]), leaks = new Set();
+  function neighbor(i, k) {
+    const j = i + [-6, 1, 6, -1][k];
+    return j >= 0 && j < 24 && Math.abs(i % 6 - j % 6) <= 1 && pipes[j] & (1 << ((k + 2) % 4)) ? j : -1;
+  }
+  for (const i of wet) for (let k = 0; k < 4; k++) if (pipes[i] & (1 << k)) {
+    const j = neighbor(i, k);
+    if (j < 0) leaks.add(i); else wet.add(j);
+  }
+  return { wet, leaks };
+}
+function coloSpringPuzzle() {
+  const g = folkGrid(18, 65, 73, 61, 6, 4);
+  return folkPanel({ ...COLO_GARDEN_INK, id: 'colo_aqueduct', title: 'The hillside aqueduct', submit: 'Open sluice',
+    brief: 'Bring spring water to all 24 tiles. Seal every open edge.',
+    hint: 'Tap a tile or use arrows and Space to turn it clockwise. Blue is wet. A red dot marks a leak from the flowing section.',
+    start: () => ({ pipes: [8, 13, 5, 14, 10, 12, 9, 11, 5, 13, 6, 12, 11, 10, 9, 3, 15, 8, 3, 1, 3, 4, 3, 1] }),
+    hit: g.hit, key: g.key,
+    move(d, i) { const m = d.pipes[i]; d.pipes[i] = ((m << 1) | (m >> 3)) & 15; },
+    draw(c, d, t) {
+      const { wet, leaks } = coloWaterFlow(d.pipes);
+      d.pipes.forEach((m, i) => {
+        const [x, y] = g.point(i);
+        folkTile(c, x, y, 71, 59, wet.has(i) ? '#b4e0c8' : '#e9c497');
+        c.save(); c.translate(x + 36, y + 30);
+        const color = wet.has(i) ? '#1486b6' : '#79594f';
+        for (let k = 0; k < 4; k++) if (m & (1 << k)) {
+          c.strokeStyle = color; c.lineWidth = 13; c.beginPath(); c.moveTo(0, 0); c.lineTo([0, 37, 0, -37][k], [-31, 0, 31, 0][k]); c.stroke();
+        }
+        circ(c, 0, 0, i === 0 ? 16 + Math.sin(t * 3) : 8); fs(c, i === 0 ? '#ffda69' : color, 1.5);
+        if (leaks.has(i)) { circ(c, 0, 0, 7); fs(c, '#ee453b', 1.5); }
+        c.restore();
+      }); g.draw(c);
+      folkTile(c, 471, 74, 254, 222, '#fff0c7');
+      folkText(c, 'GOLD  /  SPRING', 598, 105, 18);
+      folkText(c, wet.size + ' / 24', 598, 165, 36, '#116488');
+      folkText(c, 'tiles watered', 598, 200, 16);
+      folkText(c, leaks.size + ' leaking', 598, 256, 21, '#92352a');
+    },
+    report: () => 'Start at the gold spring in the top left. Every branch needs a matching channel on the next tile.',
+    error: d => { const f = coloWaterFlow(d.pipes); return f.leaks.size ? 'Trace from the spring. There are still red leaks.' : f.wet.size < 24 ? 'A dry section is cut off.' : ''; },
+    hints: ['Straight channels along the top run horizontally. The spring must point east.', 'The left edge from top to bottom is east, southeast, north-east-south, northeast.', 'From reset rotate row 1 by 231000, row 2 by 201001, row 3 by 103000 and row 4 by 030103 quarter turns.'],
+    success: 'Cool water pours down the hillside and rinses the salt off the roots.',
+    complete() { say([[null, 'Clear water bursts from six stone mouths. A tiny bronze hand turns up in the silt. It’s gripping a watering can.'],
+      ['me', 'Tam was a gardener. We’ve been calling that watering can his shield for three hundred years.'],
+      [null, 'A scratched arrow points to the water jars by the entrance to Laurel Village.']]); },
+  });
+}
+function coloJarPuzzle() {
+  const kitchen = getF('colo_planting') === 'kitchen', target = kitchen ? [6, 6, 0] : [4, 7, 1], cap = [12, 7, 5];
+  return folkPanel({ ...COLO_GARDEN_INK, id: 'colo_jars', title: kitchen ? 'The village supper' : 'The nursery jars', submit: 'Water beds',
+    brief: kitchen ? 'Divide 12 measures equally between the two big jars. Leave the small jar dry.' : 'Save four measures for beds, seven for saplings and one for a cutting.',
+    hint: 'Tap one jar and then another. A pour stops when the source empties or the receiving jar fills. No water may be wasted. Keys 1–3.',
+    start: () => ({ amounts: [12, 0, 0], held: -1 }), hit: x => x < 10 || x >= 730 ? -1 : Math.floor((x - 10) / 240),
+    move(d, i) {
+      if (i > 2) return;
+      const k = d.held;
+      if (k < 0) { if (!d.amounts[i]) return 'That jar is dry.'; d.held = i; return; }
+      d.held = -1;
+      if (i === k) return;
+      const amount = Math.min(d.amounts[k], cap[i] - d.amounts[i]);
+      if (!amount) return 'The receiving jar is already full.';
+      d.amounts[k] -= amount; d.amounts[i] += amount;
+      return 'Poured ' + amount + ' from jar ' + (k + 1) + ' into jar ' + (i + 1) + '.';
+    },
+    draw(c, d, t) {
+      cap.forEach((capacity, i) => {
+        const x = 130 + i * 240, y = 238 - 13 * capacity, v = d.amounts[i];
+        folkTile(c, x - 103, 67, 206, 238, i === d.held ? '#ffcf5e' : '#fff1cc');
+        rr(c, x - 62, y, 124, capacity * 13 + 7, 14); fs(c, '#b66b45', 3);
+        if (v) { rr(c, x - 56, 239 - v * 13, 112, v * 13, 8); fs(c, '#5ecadb', 1); }
+        for (let k = 1; k < capacity; k++) { c.fillStyle = '#5f3830'; c.fillRect(x - 61, 239 - k * 13, 13, 2); }
+        folkTile(c, x - 52, 184, 104, 40, '#fff2d9', v + ' / ' + capacity, 21);
+        folkText(c, 'Jar ' + (i + 1) + '    Goal ' + target[i], x, 275, 18);
+      });
+    },
+    report: d => d.held < 0 ? 'Each jar belongs to one plot. The marks were painted on the outside, so you can’t stop halfway.' : 'Choose a jar to fill from jar ' + (d.held + 1) + '.',
+    error: d => d.amounts.every((v, i) => v === target[i]) ? '' : 'Compare the amounts with the three goals.',
+    hints: kitchen ? ['Use the seven-measure jar to fill the smallest. Two will remain.', 'Empty the small jar back into the largest. Save those two in the small jar and repeat.', 'From reset use jar pairs 12, 23, 31, 23, 12, 23, 31, 23, 12, 23, 31.']
+      : ['Fill the small jar twice, tipping both into the middle jar. You’ll be left with three.', 'Pour the full middle jar back into the biggest one. Put the three in the middle before filling the small jar again.', 'From reset use jar pairs 13, 32, 13, 32, 21, 32, 13, 32.'],
+    success: 'The soil drinks every drop. A green shoot breaks the surface.',
+    complete() { say([['Thea Pressly', kitchen ? 'We can keep both food plots alive! The ovens will be busy this winter.' : 'Even this twig gets a drink. I’ll put Kip’s name on the pot.'],
+      ['Thea Pressly', 'Take the planting plan to the Oracle. Tell her the gardener is welcome home.']]); },
+  });
+}
+function coloJarsTalk() {
+  if (F('colo_jars')) return say([[null, F('colo_harvest') ? coloHarvestEnding()[0][1] : coloGardenGoal()]]);
+  if (F('colo_planting')) return openPuzzle(coloJarPuzzle());
+  say([['Thea Pressly', 'We have twelve measures of fresh water. Enough for two big plots, or a nursery and a little garden.'],
+    ['Thea Pressly', 'The kitchen feeds everyone this winter. A nursery starts a grove in every yard next year. Choose where the water goes.'],
+    { choices: [
+      ['Grow food for the village kitchen.', [() => setF('colo_planting', 'kitchen')]],
+      ['Give every family a sapling.', [() => setF('colo_planting', 'nursery')]],
+    ] }], () => openPuzzle(coloJarPuzzle()));
+}
+SCENES.colo_grove.actors.push({ name: 'Mara', x: 1290, y: 460, look: { ...COLO_LOOK.nell, hair: 'curly', hairColor: '#f1d9bb', hat: 'flower', hatColor: '#fd8648', shirt: '#388261' },
+  cond: () => F('colo_seed_chart'), talk() {
+    if (F('colo_seed_beds')) return say([['Mara', F('colo_harvest') ? 'I saved one of the new leaves for you. Press it between two pages.' : coloGardenGoal()]]);
+    say([['Mara', 'Six cousins from six little groves. Plant them apart. An illness that gets one won’t get them all.'],
+      ['Mara', 'One to a row, one to a column, one to a family plot. No touching corners.']], () => openPuzzle(coloSeedPuzzle()));
+  } });
+SCENES.colo_sleepers.actors.push({ name: 'Hillside Spring', x: 1880, y: 460, w: 135, h: 132, behind: true, cond: () => F('colo_seed_beds'),
+  talk() { if (!F('colo_aqueduct')) return openPuzzle(coloSpringPuzzle()); say([[null, F('colo_harvest') ? 'Tiny olive leaves are sailing down the channels.' : coloGardenGoal()]]); },
+  draw(c) { folkTile(c, -60, -95, 120, 95, '#72c6da', 'SPRING'); },
+  model3d(K) {
+    for (let i = 0; i < 3; i++) K.box({ x: 0, y: -i * 37, z: -25, w: 154 - i * 38, h: 38, d: 58, tex: 'stone', col: '#d1b581' });
+    K.cyl({ x: 0, y: -101, z: -25, r: 34, h: 14, col: '#47aab0' });
+    if (F('colo_aqueduct')) K.motes({ x1: -33, x2: 33, y1: -110, y2: -4, z1: 2, z2: 13, n: 28, kind: 'fall', col: '#b5f7ff', size: 6 });
+  } });
+SCENES.colo_village.actors.push({ name: 'Water Jars', x: 207, y: 460, w: 158, h: 150, behind: true, cond: () => F('colo_aqueduct'), talk: coloJarsTalk,
+  draw(c) { folkTile(c, -78, -82, 155, 82, '#f5bb71', 'JARS'); },
+  model3d(K) {
+    for (let i = 0; i < 3; i++) {
+      const x = i * 52 - 52, s = 1.1 - i * 0.16;
+      K.lathe({ x, y: 0, z: -6, s, pts: [[0, 0], [16, 0], [23, -41], [11, -58], [13, -66], [0, -66]], col: '#bf6037' });
+      K.torus({ x, y: -39 * s, z: -6, r: 23 * s, t: 2, col: '#f0c86f', rx: Math.PI / 2 });
+      if (F('colo_harvest')) {
+        K.cyl({ x, y: -55 * s, z: -6, h: 47, r: 3, col: '#66462d' });
+        K.sphere({ x, y: -105 * s, z: -6, r: 24, col: getF('colo_harvest') === 'kitchen' ? '#a6ac4b' : '#588c41', ico: 1 });
+      }
+    }
+  } });

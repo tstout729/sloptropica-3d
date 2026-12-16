@@ -95,9 +95,9 @@ The pet follows the player in every scene. Clicking it makes it say one of its `
 
 Use badges for achievements such as "Beat the boss without getting hit" or "Found every secret". Prefix ids with your island id.
 
-## The Gale Files: `SAGA.id = { n, island, title, text, style }` and `sagaFile(id)`
+## Island Files · `SAGA.id = { n, island, title, text, style }` and `sagaFile(id)`
 
-These are pages of the villain crew's secret files, collected across all islands. See `src/SAGA.md` for the overarching story.
+These are local records, letters and keepsakes. File numbers control shelf order in the Journal. Keep old IDs stable for returning players. See [the island guide](SAGA.md) for the story, Leads and paper birds.
 
 ## Photo album: `snapPhoto(caption, id)`
 

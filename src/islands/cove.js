@@ -17,7 +17,7 @@ let coveClam = 0;             // giant clam timer
 ISLANDS.cove = {
   name: 'Tidewhistle Cove', tag: 'The clock stopped. The sea left. Somebody did it on purpose.', order: 1,
   start: 'cove_dock', spawn: { x: 380, y: 460 }, map: { x: 210, y: 390 },
-  stampColor: '#e8524a', secrets: 8, music: 'cove', length: 'About 30 minutes',
+  stampColor: '#e8524a', secrets: 8, music: 'cove',
   intro: 'In Tidewhistle Cove, the great clocktower rings the tide in and out. Three days ago it stopped dead at noon. The sea rolled out and never came back, and every boat in the harbor is stuck in the mud.',
   goal: () => {
     if (S.stamps.includes('cove')) return 'Tidewhistle Cove is saved! Hunt for secrets, or fly on to the next island.';
@@ -1391,7 +1391,7 @@ function coveConfession() {
     ['me', 'There’s something else, isn’t there? Somebody was on the clock face this morning.'],
     ['Mortimer Muckle', 'All right! ALL RIGHT! It wasn’t even my idea! Well. The boots were. And the treasure. But not the CLOCK!', { mood: 'sad' }],
     ['Mortimer Muckle', 'A man came to my stall a week ago. Tall. Thin. Top hat. And where his face should be… a CLOCK.'],
-    ['Mortimer Muckle', 'He went “tick… tock…” when he talked. He PAID me to pull the gears and keep the clock stopped until the Festival. Paid in brass! Here, take it. It gives me the shivers.'],
+    ['Mortimer Muckle', 'He kept asking what I’d bid for my own stall. He PAID me to pull the gears and keep the clock stopped until the Festival. Paid in brass! Here, take it. It gives me the shivers.'],
     () => { give('cove_galecoin'); setF('cove_confess'); },
     ['me', 'The man on the clock face! I SAW him!'],
     ['Mortimer Muckle', 'Why would anybody pay to keep a clock STOPPED? I only wanted to sell boots. I’m a simple, greedy man!', { mood: 'sad' }],
@@ -1608,8 +1608,8 @@ SCENES.cove_seabed = {
     } },
     { name: 'Hole in the hull', x: 2655, y: 560, w: 90, h: 100, hint: 'Go into the shipwreck', door: 'cove_wreck', spawn: { x: 120, y: 460 }, lock: () => !F('cove_pinch_home') ? 'Lady Pinchworth is sitting right in the doorway. She doesn’t look like she’s moving.' : !has('cove_lantern') ? 'It’s pitch black in there. You’d need a lantern.' : null },
     { name: 'Mortimer Muckle', x: 1700, y: 560, look: { ...COVE_LOOK.muckle }, voice: 0.9, cond: () => F('cove_flee') && !coveTide(), talk(a) {
-      if (a.stuck && coveV3() && !F('cove_confess')) { say([['Mortimer Muckle', 'You want to know about the ticking man, don’t you?'], ...coveConfession()]); return; }
-      if (a.stuck) { say([['Mortimer Muckle', rnd(['Psst. Want to buy a boot? Slightly used. By me. Right now.', 'The ticking man paid me in brass. Brass! Who pays in BRASS?', 'If anyone asks, I’m a very tall clam.', 'The mud is in my socks. The mud is in my SOUL.'])]]); return; }
+      if (a.stuck && coveV3() && !F('cove_confess')) { say([['Mortimer Muckle', 'You want to know about the auctioneer, don’t you?'], ...coveConfession()]); return; }
+      if (a.stuck) { say([['Mortimer Muckle', rnd(['Psst. Want to buy a boot? Slightly used. By me. Right now.', 'The auctioneer paid me in brass. Brass! Who pays in BRASS?', 'If anyone asks, I’m a very tall clam.', 'The mud is in my socks. The mud is in my SOUL.'])]]); return; }
       say([['Mortimer Muckle', 'Stay back! These pies are made of one hundred percent organic MUD!', { mood: 'angry' }]]);
     } },
     { name: 'Admiral Squawk', x: 2560, y: -60, w: 60, h: 40, passive: true, cond: () => !!coveSwoop && coveSwoop.t < 4.2, draw(c, t, a) { c.scale(a.f || 1, 1); c.save(); c.scale(1.7, 1.7); drawGull(c, t * 1.5); c.restore(); c.beginPath(); c.moveTo(-2, -12); c.lineTo(22, -12); c.lineTo(18, -22); c.lineTo(2, -22); c.closePath(); fs(c, '#2f5f9a', 2); if (a.carry) { c.save(); c.translate(6, 22); rr(c, -14, -6, 28, 6, 2); fs(c, '#4a3a2a', 2); rr(c, -9, -30, 18, 26, 2); fs(c, '#4a3a2a', 2); c.restore(); } } },
@@ -2424,8 +2424,9 @@ function coveNellTalk() {
     return;
   }
   if (coveTide()) { say([[N, 'Case CLOSED! Starling & {name}, Detectives. I’m getting business cards made.', { mood: 'happy' }]]); return; }
-  if (coveV3() && F('cove_boss_won')) { say([[N, rnd(['Two-detective agency! I’ve ordered a second magnifying glass. And a second cape.', F('cove_siphon') ? 'A Siphon in the BELL. I knew bells shouldn’t tick. I didn’t SAY I knew. But I knew.' : 'Bells don’t go gloop, partner. Go and look!'])]]); return; }
-  if (coveV3() && F('cove_tock_mast')) { say([[N, F('cove_minnow_stolen') && !F('cove_chase_won') ? 'He stole a GEAR and ran over the ROOFS? Get him, partner!' : F('cove_hoisted') ? 'Old Thunder’s back! Now the gears, partner. Top of the tower!' : hasPower('cove_grapple') ? 'Is that Granny Maud’s grapple?! Haul Old Thunder up! I’ll round up some helpers!' : 'Mister TOCK? A Gale agent with a clock for a face? This is the BIGGEST case in the history of the agency! Ask Keeper Winifred about the bell!']]); return; }
+  if (coveV3() && F('cove_boss_won')) return say([[N, 'Starling and {name}. Two detectives. One very large client list.']]);
+  if (coveAuctionActive()) return coveNellAuction();
+  if (coveV3() && F('cove_tock_mast')) { say([[N, F('cove_minnow_stolen') && !F('cove_chase_won') ? 'He stole a GEAR and ran over the ROOFS? Get him, partner!' : F('cove_hoisted') ? 'Old Thunder’s back! Now the gears, partner. Top of the tower!' : hasPower('cove_grapple') ? 'Is that Granny Maud’s grapple?! Haul Old Thunder up! I’ll round up some helpers!' : 'Tolliver Pike? He’s selling my school ferry! Ask Keeper Winifred about the bell!']]); return; }
   if (F('cove_flee')) { say([[N, F('cove_caught') ? 'You CAUGHT him?! Now fix the clock, partner! Top of the tower!' : 'He ran for the shipwreck on the seabed! Dock, ladder, mud flats, seabed. Go go GO!']]); return; }
   if (F('cove_nell_distract') && !has('cove_ledger')) { say([[N, '(whispering) I’m keeping him busy! Climb in the stockroom window! I can do this ALL DAY. Mr. Muckle, what’s the shiniest boot you’ve ever seen?']]); return; }
   if (coveReadyToAccuse()) { say([[N, 'We’ve got EVERYTHING. Boot prints, the key ticket, the ledger! Go talk to Muckle and show him the proof. I’ll fetch the Mayor!', { mood: 'happy' }]]); return; }
@@ -2784,6 +2785,7 @@ function coveBellsTalk() {
   if (coveTide()) { say([[null, 'The Tide Bells sway gently. Somewhere below, the sea is right where it belongs.']]); return; }
   if (!coveClockRunning()) { say([[null, 'Five bells: big blue, purple, green, yellow, and little red. Their hammers are frozen. The clock has to be running first.' + (F('cove_minnow_stolen') ? ' (The Minnow Gear is missing from the train!)' : '')]]); return; }
   if (coveV3() && F('cove_chimed')) return coveRescueChoice();
+  if (coveV3() && typeof atlasGate === 'function' && atlasGate('cove')) return;
   openPuzzle(coveBellPuzzle());
 }
 
@@ -3215,7 +3217,8 @@ ISLANDS.cove.objective = () => {
   if (coveTide()) return 'Get Muckle out of Snapjaw’s claw!';
   if (F('cove_chimed')) return 'Choose a rescue at the Tide Bells.';
   if (coveClockRunning()) return 'Call the sea back with the festival tune.';
-  if (F('cove_minnow_stolen')) return 'Stop Tock from silencing the clock.';
+  if (F('cove_minnow_stolen')) return 'Stop Pike from silencing the clock.';
+  if (coveAuctionActive()) return coveAuctionGoal();
   if (F('cove_caught')) return 'Get Old Thunder ringing again.';
   if (F('cove_flee')) return 'Catch Muckle before he reaches the wreck.';
   if (!F('cove_met_ottoline')) return 'Find out why the ferry can’t dock.';
@@ -3227,7 +3230,7 @@ function coveRescueChoice() {
   say([
     ['Nell Starling', 'STOP! That speck on the rocks is waving a boot.'],
     ['Mortimer Muckle', 'THEY’RE WATERPROOF. I’M NOT!'],
-    ['Nell Starling', 'Tock left a great brass crab at the wreck. When the sea lifts it, it’ll grab him. We can ring in the tide a little at a time.'],
+    ['Nell Starling', 'Pike left a great brass crab at the wreck. When the sea lifts it, it’ll grab him. We can ring in the tide a little at a time.'],
     { choices: [
       ['Send the skiff between tides.', [() => openPuzzle(coveSkiffPuzzle())]],
       ['Face the crab with my grapple!', [() => { setF('cove_tide'); coveTideComes(); }]],
@@ -3323,7 +3326,7 @@ function coveTideComes() {
       { wait: 0.8 },
       ['Nell Starling', 'PARTNER! MUCKLE!', { mood: 'wow' }],
       ['Nell Starling', 'Snapjaw’s got him! The skiff’s washed off the pier!'],
-      ['me', 'Tock!'],
+      ['me', 'Pike!'],
       ['Nell Starling', 'Use Granny Maud’s grapple! Zip down the cliff! GO, GO, GO!'],
       () => cutscene([{ scene: 'cove_flood', spawn: { x: 700, y: 560 } }]),
     ] : [['me', 'The tide is back! I should tell the Mayor!']]),
@@ -3462,7 +3465,7 @@ function coveComicOutro() {
       for (let i = 0; i < 3; i++) { c.save(); c.translate(60 + i * 90 + Math.sin(t + i) * 10, 60 + (i % 2) * 20); c.scale(0.3, 0.3); drawGull(c, t + i); c.restore(); }
       panelSfx(c, 'WHOOSH!', 150, 86, 28);
     } },
-    { caption: 'Mr. Muckle floats home too. In his own boot.', draw(c, t, w, h) {
+    { caption: F('cove_skiff') ? 'The school ferry follows Muckle’s little skiff home.' : 'Mr. Muckle floats home too. In his own boot.', draw(c, t, w, h) {
       coveComicSky(c, w, h, ['#5cb2e6', '#a6dcf4', '#d8f0ff'], t, { sun: [40, 40], hills: 180 });
       coveWater(c, 0, w, 178, h);
       const b = Math.sin(t * 2) * 4;
@@ -3497,7 +3500,19 @@ function coveComicOutro() {
       c.save(); c.translate(170, 214); coveSquawk(c, t, 0.85); c.restore();
       rr(c, 196, 186, 34, 28, 4); fs(c, '#9aa3b8'); for (let i = 0; i < 3; i++) coveFish(c, 205 + i * 8, 186, 0.45, '#9fb8d0', false);
     } },
-    { caption: 'And Keeper Winifred says the clock has never kept better time.', draw(c, t, w, h) {
+    { caption: F('cove_charter') ? coveCharterEnding().at(-1)[1] : 'And Keeper Winifred says the clock has never kept better time.', draw(c, t, w, h) {
+      if (F('cove_charter')) {
+        coveComicSky(c, w, h, ['#79d8de', '#ffdf9e'], t, { sun: [210, 64], hills: 151 });
+        coveWater(c, 0, w, 176, h);
+        c.save(); c.translate(w / 2, 170 + 6 * Math.sin(t * 2)); c.scale(1.9, 1.9);
+        boat(c, 0, 0, '#ad3e3e');
+        const books = getF('cove_charter') === 'books';
+        for (let i = 0; i < 5; i++) {
+          if (books) { rr(c, 6 + i * 7, -13, 7, 15 + i % 2 * 3, 1); fs(c, ['#895cbd', '#ffd058', '#3aa7a4'][i % 3], 1); }
+          else { circ(c, 12 + i * 6, -3, 5); fs(c, '#d88645', 1); }
+        }
+        c.restore(); panelPerson(c, COVE_LOOK.nell, w * 0.31, 174 + 6 * Math.sin(t * 2), 0.82, { facing: 1, mood: 'happy' }); return;
+      }
       panelBg(c, w, h, ['#3a2a3a', '#5a3a3a']);
       for (let i = 0; i < 3; i++) { c.save(); c.globalAlpha = 0.5; c.translate([40, 270, 250][i], [40, 50, 200][i]); c.rotate(t * (i % 2 ? 0.4 : -0.3)); c.drawImage(coveGearSpr(i), -60, -60, 120, 120); c.restore(); }
       c.fillStyle = 'rgba(255,220,150,.1)'; c.beginPath(); c.moveTo(180, 0); c.lineTo(240, 0); c.lineTo(160, h); c.lineTo(100, h); c.fill();
@@ -5147,18 +5162,13 @@ for (const id of ['cove_bakery', 'cove_tinker', 'cove_stock']) SCENES[id].env3d 
 // keep the same 3D player avatar across scene changes (works around a core leak, see report)
 
 // ============================================================
-// STORY v3 — "THE TICKING MAN"
-// The clock was stopped by Muckle… but Muckle was only the paid
-// stooge. A masked Gale agent, Mister Tock, hid a Siphon inside the
-// great bell, Old Thunder, and let the hero do the rest.
-//   Ch.1 Stopped at Noon   Ch.2 Three Clues   Ch.3 The Ticking Man
-//   Ch.4 The Rising Tide   Epilogue: the bell that ticked
+// The auctioneer in the clock mask. Muckle did it for boot sales. Pike did it for the fleet.
 // ============================================================
 const coveV3 = () => F('cove_v3');
 const coveBellDown = () => coveV3() && !F('cove_hoisted');
 const coveClockRunning = () => F('cove_gears_set') && (!F('cove_minnow_stolen') || F('cove_refit'));
 const coveDone = () => F('cove_done') || (!coveV3() && S.stamps.includes('cove'));
-const COVE_TOCK_LOOK = { skin: '#d8d2c0', hair: 'bald', hairColor: '#2a1a14', hat: 'tophat', hatColor: '#2a2838', shirt: '#7a5a3a', pattern: 'stripe', extra: 'vest', extraColor: '#c9a24a', pants: '#3a3350', shoes: '#2a2030', glasses: 'monocle', body: 'tall', eyes: 'sleepy' };
+const COVE_TOCK_LOOK = { skin: '#d8d2c0', hair: 'bald', hairColor: '#2a1a14', hat: 'tophat', hatColor: '#173644', shirt: '#cc3840', pattern: 'stripe', extra: 'vest', extraColor: '#12818c', pants: '#3a3350', shoes: '#2a2030', glasses: 'monocle', body: 'tall', eyes: 'sleepy' };
 const COVE_KEEPSAKES = ['cove_bottle', 'cove_goldboot', 'cove_pearl', 'cove_doubloon', 'cove_marble', 'cove_cogcharm'];
 
 // ---------- old saves: offer the new story ----------
@@ -5295,12 +5305,12 @@ function cove3ZipRope(K) {
 }
 function coveZipRope2D(c) { const e = coveRopeEnds(); if (!e) return; c.lineWidth = 3; c.strokeStyle = '#d9b27a'; c.beginPath(); c.moveTo(e[0], e[1]); c.lineTo(e[2], e[3]); c.stroke(); circ(c, e[2], e[3], 6); fs(c, '#9aa3b8', 2); }
 
-// ---------- Mister Tock: the man in the clock mask ----------
-// Tock is two actors: his body (a normal avatar look) and his rig (the clock mask + kite-glider), which copies his position.
+// ---------- Tolliver Pike: the man in the clock mask ----------
+// Pike is two actors: his body (a normal avatar look) and his rig (the clock mask + kite-glider), which copies his position.
 function coveTock(o) {
-  const tock = Object.assign({ name: 'Mister Tock', x: o.x, y: o.y, look: COVE_TOCK_LOOK, voice: 0.55, noCopy: true, face: -1, fixedFace: true, cond: o.cond, glide: false, mask: 'grin', bubbleY: -150,
-    talk() { say([['Mister Tock', rnd(['Tick. Tock. Run along, hero. Clocks to fix, tides to ring.', 'Tick… tock… You’re late. You’re ALWAYS late. That’s what I like about you.', 'Don’t mind me. Just a gentleman admiring the view. Tick.'])]]); } }, o.extra || {});
-  const rig = { name: 'Tock’s mask', x: o.x, y: o.y, w: 2, h: 2, passive: true, cond: o.cond, tock,
+  const tock = Object.assign({ name: 'Tolliver Pike', x: o.x, y: o.y, look: COVE_TOCK_LOOK, voice: 0.55, noCopy: true, face: -1, fixedFace: true, cond: o.cond, glide: false, mask: 'grin', bubbleY: -150,
+    talk() { say([['Tolliver Pike', rnd(['Going once! Going twice!', 'Fine boat you have there. Is it for sale?', 'What am I bid for one slightly damp detective?'])]]); } }, o.extra || {});
+  const rig = { name: 'Pike’s mask', x: o.x, y: o.y, w: 2, h: 2, passive: true, cond: o.cond, tock,
     update(dt, a) { a.x = tock.x; a.y = tock.y; },
     draw(c, t, a) { coveTockMask2D(c, t, a.tock); },
     model3d(K, a) { return cove3TockRig(K, a); } };
@@ -5315,9 +5325,9 @@ function coveTockMask2D(c, t, tk) {
   const [h, m] = coveTockFace(tk.mask); c.lineWidth = 2.5; c.strokeStyle = INK; for (const [a, l] of [[h, 7], [m, 10]]) { c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(a) * l, -Math.cos(a) * l); c.stroke(); }
   c.fillStyle = INK; circ(c, -5, -4, 1.8); c.fill(); circ(c, 5, -4, 1.8); c.fill(); c.restore();
 }
-function cove3GaleEmblem(c, x, y, r, col = '#c9a24a') {
+function cove3AuctionSeal(c, x, y, r, col = '#c9a24a') {
   c.save(); c.translate(x, y); c.lineWidth = r * 0.16; c.strokeStyle = col; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.stroke();
-  c.lineWidth = r * 0.14; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.rotate(TAU / 3); c.beginPath(); c.arc(r * 0.28, 0, r * 0.5, Math.PI * 0.9, Math.PI * 1.9); c.stroke(); }
+  c.fillStyle = col; c.rotate(-0.5); c.fillRect(-r * 0.6, -r * 0.55, r * 1.2, r * 0.56); c.fillRect(-r * 0.13, 0, r * 0.26, r * 0.8);
   c.restore();
 }
 function cove3TockRig(K, a) {
@@ -5338,7 +5348,7 @@ function cove3TockRig(K, a) {
       K.extrude({ pts: [[-110, 14], [0, -22], [110, 14], [0, 2]], d: 3, z: 0, col: '#5a6274', rough: 0.8 });
       K.cyl({ x: 0, y: 6, z: 2, r: 2.2, h: 64, col: C3.brass, metal: 0.7 }).rotation.z = 0;
       const sp = K.cyl({ x: 0, y: 0, z: 3, r: 2, h: 210, col: '#8a6040' }); sp.rotation.z = Math.PI / 2; sp.position.set(0, -6, 3);
-      K.picture({ x: 0, y: -4, z: 2.5, w: 36, h: 36, alpha: true, key: 'c3galeemb', res: 3, draw(c, w, h) { cove3GaleEmblem(c, w / 2, h / 2, w * 0.4); } });
+      K.picture({ x: 0, y: -4, z: 2.5, w: 36, h: 36, alpha: true, key: 'c3auction', res: 3, draw(c, w, h) { cove3AuctionSeal(c, w / 2, h / 2, w * 0.4); } });
       for (const k of [-1, 1]) K.rope({ pts: [[k * 90, 12, 0], [k * 10, 80, 4]], r: 0.8, col: '#3a2e26', seg: 2 });
     });
   });
@@ -5351,7 +5361,7 @@ function cove3TockRig(K, a) {
     root.visible = !(tk.hideWhen && tk.hideWhen());
   };
 }
-// fly an actor along a path (used for Tock's kite-glider exits): pts [[x,y],...], secs
+// fly an actor along a path (used for Pike's kite-glider exits): pts [[x,y],...], secs
 function coveFly(a, pts, secs, done) { a.fly = { pts, t: 0, secs, done }; a.glide = true; }
 function coveFlyTick(dt) {
   for (const a of (scene && scene.actors) || []) {
@@ -5366,7 +5376,7 @@ function coveFlyTick(dt) {
 
 // ---------- shared story items ----------
 Object.assign(ITEMS, {
-  cove_galecoin: { name: 'Brass Coin Pouch', desc: 'Muckle’s payment from “the ticking man”: brass coins stamped with a swirl in a ring, and a note signed T.', read: { title: 'A note folded inside the coin pouch', style: 'letter', text: 'Muckle,\nPull the three gears. Keep the clock STOPPED until the Festival. Sell all the boots you like.\nHalf now, half after.\nTell no one, or I shall be very… cross.\nTick. Tock.\n— T.' }, icon(c) { ell(c, 32, 40, 20, 16); fs(c, '#7a5a3a', 3); rr(c, 22, 18, 20, 10, 4); fs(c, '#6a4a2a', 2); for (const [x, y] of [[20, 50], [44, 52]]) { circ(c, x, y, 8); fs(c, '#e0b04e', 2); } c.save(); cove3GaleEmblem(c, 32, 40, 8, '#e0b04e'); c.restore(); } },
+  cove_galecoin: { name: 'Brass Coin Pouch', desc: 'Muckle’s payment from “the auctioneer”: brass coins stamped with a little auction hammer, and a note signed T.', read: { title: 'A note folded inside the coin pouch', style: 'letter', text: 'Muckle,\nPull the three gears. Keep the clock STOPPED until the Festival. Sell all the boots you like.\nHalf now, half after.\nTell no one, or I shall be very… cross.\nTick. Pike.\n— T.' }, icon(c) { ell(c, 32, 40, 20, 16); fs(c, '#7a5a3a', 3); rr(c, 22, 18, 20, 10, 4); fs(c, '#6a4a2a', 2); for (const [x, y] of [[20, 50], [44, 52]]) { circ(c, x, y, 8); fs(c, '#e0b04e', 2); } c.save(); cove3AuctionSeal(c, 32, 40, 8, '#e0b04e'); c.restore(); } },
 });
 ITEMS.cove_grapple && Object.assign(ITEMS.cove_grapple, { name: 'Homemade Grappling Hook', desc: 'Rope knotted onto an iron hook. Good for one big pull. Probably only one.' });
 
@@ -5377,15 +5387,15 @@ Object.assign(BADGES, {
   cove_b_roof: { name: 'Roof Runner', desc: 'Outran the tick-crabs over the rooftops of Tidewhistle.' },
   cove_b_crab: { name: 'Crab Cracker', desc: 'Outsmarted Snapjaw, a clockwork crab the size of a cottage.' },
   cove_b_dry: { name: 'Dry Socks', desc: 'Rescued Muckle without a close call with the tide.' },
-  cove_b_tock: { name: 'Clock Watcher', desc: 'Found what Mister Tock dropped on the clock face.', secret: true },
+  cove_b_tock: { name: 'Clock Watcher', desc: 'Found what Tolliver Pike dropped on the clock face.', secret: true },
 });
-SAGA.cove_file1 = { n: 2, island: 'cove', title: 'Work Order No. 1: Tidewhistle', style: 'paper',
-  text: 'GALE WORK ORDER No. 1 — TIDEWHISTLE COVE\nAgent: Mister Tock.\n1. Hire a local stooge to pull the clock gears. Pay in brass. Stooges love brass.\n2. Hide Siphon No. 1 inside the great bell. Drop the bell if you must. Blame the stooge.\n3. Let the hero fix EVERYTHING. Look annoyed. Throw a crab or two. Heroes work faster when they’re annoyed.\n4. When the tide rushes home, the Windstone flares. The bell drinks. Collect at noon.\n— C.V.\nP.S. Tock, stop drawing faces on the paperwork.' };
-SAGA.cove_file2 = { n: 3, island: 'cove', title: 'Tock’s Pocket Notebook', style: 'book',
-  text: 'Things the Captain says when she thinks I can’t hear. (I can always hear. I am mostly ears and gears.)\n• “Driftwind cut my line.” She says it to the window every night.\n• She keeps a frayed stub of old tow-line knotted round her glove. She rubs it with her thumb when she thinks nobody is looking. Nobody is allowed to touch it.\n• She looks at the statue in Driftwind Harbor through her spyglass, then goes very quiet.\n• Once she called the Stormcrown “a statue that flies”. I did not ask.\nTick. Tock. Note to self: buy more oil.' };
+SAGA.cove_file1 = { n: 2, island: 'cove', title: 'The Bill of Sale', style: 'paper',
+  text: 'AUCTION CANCELLED\nProperty: The entire fleet of Tidewhistle Cove, including one school ferry and a duck confused for a yacht.\nGrounds: The auctioneer failed to announce the sale at three consecutive noons. Noons missed while the clock was stopped do NOT count.\nWitnesses: Class 3B and the duck.' };
+SAGA.cove_file2 = { n: 3, island: 'cove', title: 'Pike’s Pocket Notebook', style: 'book',
+  text: 'Three days stuck in mud makes a ship salvage if nobody claims it. Must announce the sale at noon each day. Very important.\nStop the tide clock at noon. Then ALL DAY is noon! Announce once, leave the hammer ticking under the bell. Brilliant. Buy every boat for a penny each. Charge the town rent.' };
 
 // ---------- pet: Ticklet, a wound-down tick-crab ----------
-PETS.cove_ticklet = { name: 'Ticklet', desc: 'A tiny brass tick-crab left behind by Mister Tock. Wind it up and it follows you anywhere.', price: 0, where: 'Granny Maud’s boathouse loft (after the stamp)', fly: false,
+PETS.cove_ticklet = { name: 'Ticklet', desc: 'A tiny brass tick-crab left behind by Tolliver Pike. Wind it up and it follows you anywhere.', price: 0, where: 'Granny Maud’s boathouse loft (after the stamp)', fly: false,
   lines: ['Tick-tick!', '*clicks its claws happily*', 'Tk-tk-tk… (it wants winding)', '*scuttles in a little circle*'],
   model3d(K, pet) { const up = cove3TickCrab(K, 0.55); return (t) => up(t, pet.moving); },
   draw(c, t, pet) { c.save(); c.scale(0.55, 0.55); drawCrab(c, t, 1, '#d9aa4c'); c.restore(); } };
@@ -5436,7 +5446,7 @@ SCENES.cove_boathouse = {
     coveHookPoint({ name: 'Loft Hook Ring', x: 1040, y: 222, tx: 1040, ty: 200, locked: 'An iron ring under the loft. Granny Maud used to swing up there on a grappling line. You’d need her grapple.' }),
     { name: 'Wound-Down Tick-Crab', x: 1150, y: 200, w: 60, h: 40, cond: () => coveDone() && !F('cove_ticklet'), hint: 'Look at: a tiny ticking crab', draw(c, t) { c.save(); c.scale(0.55, 0.55); drawCrab(c, 0, 1, '#d9aa4c'); c.restore(); },
       model3d(K) { const up = cove3TickCrab(K, 0.55); return (t) => up(t, false); },
-      talk() { say([[null, 'A tiny brass tick-crab, hiding in a coil of rope. One of Tock’s! Its key has wound right down. It looks… lonely.'], { choices: [
+      talk() { say([[null, 'A tiny brass tick-crab, hiding in a coil of rope. One of Pike’s! Its key has wound right down. It looks… lonely.'], { choices: [
         ['Wind it up', [() => { setF('cove_ticklet'); givePet('cove_ticklet'); sfx('magic'); sparkle(1150, 180, '#ffe7a0', 14); }, [null, 'Tk… tk-tk-tk! The little crab blinks its lamp eyes, does a happy spin, and scuttles straight up your sleeve.'], ['me', 'I’ll call you Ticklet. You’re on OUR side now.']]],
         ['Leave it be', []]] }]); } },
   ],
@@ -5611,7 +5621,7 @@ SCENES.cove_light.actors.push({ name: 'Hatch to the boathouse', x: 770, y: 1520,
 })();
 
 // ============================================================
-// OVER THE ROOFTOPS — the chase after Mister Tock (NEW)
+// OVER THE ROOFTOPS — the chase after Tolliver Pike (NEW)
 // Out through the smashed clock face, across the roofs of
 // Tidewhistle with a clattering swarm of tick-crabs behind you,
 // and one last grapple-leap to the cliff top.
@@ -5626,7 +5636,7 @@ function coveRoofTop(x) {
   for (let i = 0; i < R.length - 1; i++) if (x > R[i][1] && x < R[i + 1][0]) { const u = (x - R[i][1]) / (R[i + 1][0] - R[i][1]); return lerp(R[i][2], R[i + 1][2], u) - Math.sin(u * Math.PI) * 70; }
   return x < 0 ? R[0][2] : R[R.length - 1][2];
 }
-function coveRoofTock() { return SCENES.cove_roofs.actors.find((a) => a.name === 'Mister Tock'); }
+function coveRoofTock() { return SCENES.cove_roofs.actors.find((a) => a.name === 'Tolliver Pike'); }
 const [COVE_RT, COVE_RT_RIG] = coveTock({ x: 900, y: 340, cond: () => !!coveRoofRun || F('cove_minnow_stolen') && !F('cove_chase_won') });
 SCENES.cove_roofs = {
   id: 'cove_roofs', island: 'cove', name: 'Over the Rooftops', w: 3400, h: 540, ground: 'stone', noPet: false,
@@ -5663,7 +5673,7 @@ SCENES.cove_roofs = {
     if (R) {
       R.t += dt;
       for (const cp of COVE_ROOF_CP) if (P.onGround && P.x >= cp[0] && P.x < cp[0] + 300 && lastEntry.x < cp[0]) lastEntry = { x: cp[0], y: cp[1] };
-      // Tock keeps just ahead of you, hopping the gaps
+      // Pike keeps just ahead of you, hopping the gaps
       if (!COVE_RT.fly && !R.done) { const tx = Math.min(3300, Math.max(COVE_RT.x, P.x + 430)); COVE_RT.x += clamp(tx - COVE_RT.x, -400 * dt, 380 * dt); COVE_RT.y = coveRoofTop(COVE_RT.x); COVE_RT.face = 1; COVE_RT.moving = true; COVE_RT.walkT = (COVE_RT.walkT || 0) + dt * 12; }
     }
     if (P.y > 590 && !fade.dir && !COVE_ZIP.on) {
@@ -5689,9 +5699,9 @@ function coveRoofStart(trial) {
   const go = () => { coveRoofRun = { t: 0, trial }; lastEntry = { x: 150, y: 300 }; coveEquipGrapple(); startChase({ speed: 205, accel: 6, max: 262, gap: 460, reach: 46, name: 'tick-crabs' }); };
   if (trial) { P.x = 150; P.y = 300; snapCamera(); say([[null, 'Three… two… one… RUN!']], go); return; }
   cutscene([
-    { say: [['Mister Tock', 'Tick! Tock! Out through the clock face? Bravo, hero. BRAVO.', { mood: 'smug' }],
+    { say: [['Tolliver Pike', 'Going twice! Out through the clock face? Bravo, hero. BRAVO.', { mood: 'smug' }],
       ['me', 'Give back the Minnow Gear!'],
-      ['Mister Tock', 'Catch me first! Oh, and do say hello to my little ticks. They’re SO pleased to meet you.']] },
+      ['Tolliver Pike', 'Catch me first! Oh, and do say hello to my little ticks. They’re SO pleased to meet you.']] },
     { do: () => { COVE_RT.mask = 'tick'; sfx('chug'); shake(4, 0.5); } },
     { say: [[null, 'Out of the broken clock face behind you pours a clattering, ticking, snapping swarm of brass wind-up crabs. RUN!']] },
     { do: go },
@@ -5710,20 +5720,20 @@ function coveRoofLanded() {
   const tk = COVE_RT; tk.x = 3290; tk.y = 220; tk.face = -1; tk.moving = false; tk.mask = 'wow';
   cutscene([
     { do: () => { badge('cove_b_roof'); snapPhoto('One giant leap for {name}', 'cove_leap'); } },
-    { say: [['Mister Tock', 'Tick… tock… Granny Maud’s grapple? Oh, you ARE resourceful.', { mood: 'wow' }],
-      ['me', 'Nowhere left to run, Tock. Hand over the gear!'],
+    { say: [['Tolliver Pike', 'Sold! Granny Maud’s grapple? Oh, you ARE resourceful.', { mood: 'wow' }],
+      ['me', 'Nowhere left to run, Pike. Hand over the gear!'],
       () => { tk.mask = 'smug'; },
-      ['Mister Tock', 'This little thing? Oh, KEEP it. Truly.', { mood: 'smug' }]] },
+      ['Tolliver Pike', 'This little thing? Oh, KEEP it. Truly.', { mood: 'smug' }]] },
     { do: () => { sfx('whoosh'); burst(3200, 160, ['#e0b04e', '#fff6c8'], 10); give('cove_gear_small'); } },
     { say: [[null, 'He flicks the Minnow Gear through the air. You catch it!'],
-      ['Mister Tock', 'Go on. Fit it back. Ring your little bells. I *insist*.'],
-      ['me', '…You INSIST?'],
-      ['Mister Tock', 'Tick. Tock. You’re LATE, hero. You’re always late.']] },
+      ['Tolliver Pike', 'While you were chasing me my hammer closed the sale. I’m your new landlord.'],
+      ['me', 'You haven’t heard from the ferry crew yet.'],
+      ['Tolliver Pike', 'A class of eight-year-olds? Terrifying.']] },
     { do: () => { coveFly(tk, [[3290, 220], [3330, 200], [3420, 120], [3600, 60], [3900, -40]], 2.6); sfx('whoosh'); } },
     { wait: 1.2 },
     { say: [[null, 'He snaps open a kite-glider, steps off the cliff, and swoops away over the bay toward the old wreck on the seabed.'],
       [null, 'Behind you, the tick-crabs grind to a stop on the roof, wound right down.'],
-      ...(galeSeen() > 0 ? [['me', 'He WANTS the bells rung. I know this trick: I fix it, and the Gale drinks.'], ['me', 'But Tidewhistle needs its tide. The clock comes first.']] : [['me', 'Why would he WANT me to ring the bells? …Whatever he’s up to, the clock comes first.']])] },
+      ['me', 'We need the tide back. Then Nell and I can prove there never was a sale.']] },
     { do: () => { setF('cove_chase_won'); } },
     { say: [[null, 'You climb down the cliff path to Clocktower Square.']] },
     { scene: 'cove_square', spawn: { x: 1480, y: 460 } },
@@ -5805,7 +5815,7 @@ function cove3SlopeRoof(K, x1, x2, ridgeY, o = {}) {
 })();
 
 // ============================================================
-// THE RISING TIDE — boss: SNAPJAW, Mister Tock's clockwork crab (NEW)
+// THE RISING TIDE — boss: SNAPJAW, Tolliver Pike's clockwork crab (NEW)
 // The tide is rushing home and Muckle is still stuck out on the
 // seabed. Snapjaw has grabbed him. Three phases:
 //   1 (dry): hook Snapjaw's legs to flip it, then yank its key
@@ -5900,7 +5910,7 @@ function coveBossAnim(dt) {
   if (B.st === 'toMast') { B.x += clamp(322 - B.x, -300 * dt, 300 * dt); B.y += clamp(560 - B.y, -200 * dt, 200 * dt); if (Math.abs(B.x - 322) < 2) { B.st = 'mast'; B.mastY = 560; } }
   if (B.st === 'mast') { B.mastY += clamp(140 - B.mastY, -110 * dt, 110 * dt); B.x = 322; B.y = B.mastY; }
   if (B.sparDown) B.sparT = Math.min(1, B.sparT + dt * 2.2);
-  // Tock rides on top; Muckle dangles from the big claw
+  // Pike rides on top; Muckle dangles from the big claw
   const tk = COVE_BT, mk = coveBossActor('Mortimer Muckle');
   if (!B.tockFly && B.ph <= 3) { tk.x = B.st === 'mast' ? 360 : B.x + B.face * 10; tk.y = B.st === 'mast' ? B.mastY - 112 : B.y - 132 + B.flip * 60; tk.face = B.face; tk.fly = null; }
   if (mk && !F('cove_boss_won') && !B.freed) { mk.x = B.st === 'mast' ? 252 : B.x + B.face * 140; mk.y = B.st === 'mast' ? B.mastY + 50 : B.y - 40 - B.flip * 30; mk.face = -B.face; }
@@ -5938,7 +5948,7 @@ function coveBossHit() {
   if (B.ph === 1) {
     B.st = 'stun';
     cutscene([
-      { say: [['Mister Tock', 'Tick! Up, you rusty dinner-plate! UP!', { mood: 'angry' }], [null, 'Snapjaw rights itself and scuttles up onto Gull Rock as the tide comes pouring in. Two twelfths… three…'], ['Mortimer Muckle', 'The water’s at my KNEES! My knees are expensive!']] },
+      { say: [['Tolliver Pike', 'Up, you rusty dinner-plate! UP!', { mood: 'angry' }], [null, 'Snapjaw rights itself and scuttles up onto Gull Rock as the tide comes pouring in. Two twelfths… three…'], ['Mortimer Muckle', 'The water’s at my KNEES! My knees are expensive!']] },
       { do: () => { B.ph = 2; B.st = 'toRock'; B.timer = 40; B.bombT = 2.5; P.x = 1320; P.y = 500; P.vx = 0; P.vy = 0; lastEntry = { x: 1320, y: 480 }; } },
       { wait: 1.2 },
       { say: [[null, 'You scramble onto the barrel raft. The rising tide lifts it higher and higher…'], ['me', 'That spar hanging over the rock! If the raft floats me high enough, I can hook it and drop it on Snapjaw!']] },
@@ -5946,7 +5956,7 @@ function coveBossHit() {
   } else if (B.ph === 2) {
     B.st = 'stun';
     cutscene([
-      { say: [[null, 'BONNNK! The spar crashes onto Snapjaw’s shell. Its eyes spin like pinwheels.'], ['Mister Tock', 'My SHELL! Do you know how long that took to polish?', { mood: 'angry' }],
+      { say: [[null, 'BONNNK! The spar crashes onto Snapjaw’s shell. Its eyes spin like pinwheels.'], ['Tolliver Pike', 'My SHELL! Do you know how long that took to polish?', { mood: 'angry' }],
         [null, 'Snapjaw skitters off the rock and splashes away toward the old wreck, with Muckle still flapping in its claw. The tide surges: six twelfths… nine…']] },
       { do: () => { B.ph = 3; B.st = 'toMast'; B.timer = 45; B.bombT = 3; P.x = 1320; P.y = 420; P.vx = 0; P.vy = 0; lastEntry = { x: 1320, y: 410 }; } },
       { wait: 1.4 },
@@ -6007,12 +6017,12 @@ function coveBossIntro() {
     { card: ['Chapter 4', 'The Rising Tide'] },
     { cam: 1300, t: 1.0 },
     { say: [[null, 'Out on the seabed, the tide is already racing over the sand. And standing in it, hissing steam from every joint, is a clockwork crab as big as a cottage.'],
-      ['Mister Tock', 'Tick. Tock. Meet SNAPJAW, hero. My finest work. Nine hundred gears and not one ounce of manners.', { mood: 'smug' }],
+      ['Tolliver Pike', 'Meet SNAPJAW, hero. My finest work. Nine hundred gears and not one ounce of manners.', { mood: 'smug' }],
       ['Mortimer Muckle', 'HELP! It picked me up like a sandwich!'],
-      ['Mister Tock', 'Our friend Mr. Muckle saw my face. The Gale has use for a man with no conscience and a great many boots.'],
-      ['Mortimer Muckle', 'I don’t want to be a sky pirate! I get AIRSICK!'],
-      ['me', 'Put him down, Tock!'],
-      ['Mister Tock', 'Make me. Oh, and mind the tide. It comes in one twelfth, two twelfths, three… and then it comes in VERY fast.']] },
+      ['Tolliver Pike', 'My star witness wants to change his story. Nobody leaves my auction until the bill is paid.'],
+      ['Mortimer Muckle', 'I’ll tell them everything! Even about the duck!'],
+      ['me', 'Put him down, Pike!'],
+      ['Tolliver Pike', 'Make me. Oh, and mind the tide. It comes in one twelfth, two twelfths, three… and then it comes in VERY fast.']] },
     { cam: null },
     { do: () => { B.ph = 1; B.st = 'walk'; B.snapT = 2.5; bossBar({ name: 'SNAPJAW', max: 3, col: '#e0b04e' }); lastEntry = { x: 700, y: 560 }; coveEquipGrapple(); coveBossMsg('Hook Snapjaw’s legs with your grapple (Q) to flip it over!'); } },
   ]);
@@ -6025,13 +6035,13 @@ function coveBossWin() {
     { say: [[null, 'YANK! The giant wind-up key spins out of Snapjaw’s back and splashes into the sea.'], [null, 'Ka-chunk… tk… tk… tk…… Snapjaw winds right down. Its claw falls open.']] },
     { do: () => { B.freed = true; if (mk) { mk.x = 400; mk.y = 430; mk.mood = 'wow'; } sfx('splash'); } },
     { say: [['Mortimer Muckle', 'I’m FREE! I’m wet, but I’m FREE!', { mood: 'happy' }],
-      ['Mister Tock', 'Tick… tock… Oh, BOTHER.', { mood: 'angry' }],
+      ['Tolliver Pike', 'No sale? Oh, BOTHER.', { mood: 'angry' }],
       () => { tk.mask = 'smug'; },
-      ['Mister Tock', 'No matter, hero. I already have what I came for. You’ll see. You’ll HEAR, actually.'],
-      ['me', galeSeen() > 0 ? 'A Siphon. You’ve hidden a Siphon here. WHERE?' : 'What’s that supposed to mean?']] },
+      ['Tolliver Pike', 'The hammer has already fallen. Check the bell, little detective!'],
+      ['me', 'So that’s what’s ticking up there.']] },
     { do: () => { B.tockFly = true; coveFly(tk, [[tk.x, tk.y], [tk.x + 60, tk.y - 80], [tk.x + 400, tk.y - 260], [tk.x + 900, -200]], 2.4); sfx('whoosh'); bossBar(null); } },
     { wait: 1.6 },
-    { say: [[null, 'Tock’s kite-glider catches the wind and carries him away over the town.'], ['Mortimer Muckle', 'You… you came back for me. After the boots. And the PIES.', { mood: 'sad' }],
+    { say: [[null, 'Pike’s kite-glider catches the wind and carries him away over the town.'], ['Mortimer Muckle', 'You… you came back for me. After the boots. And the PIES.', { mood: 'sad' }],
       ['Mortimer Muckle', 'I’ll make it up to everyone. Every pie. Every boot. I swear it on my moustache.', { mood: 'sad' }],
       [null, 'A little dinghy rows up through the waves. In it sits Harbormaster Quayle, holding a shovel.'],
       ['me', 'Quayle?!'],
@@ -6054,9 +6064,9 @@ function cove3Snapjaw(K) {
     K.sphere({ x: 0, y: -110, r: 86, sx: 1.2, sy: 0.4, sz: 0.75, mat: brass });
     K.torus({ x: 0, y: -96, z: 0, r: 118, t: 6, mat: brass, rx: Math.PI / 2, seg: 40 }).scale.set(1.05, 0.72, 1);
     for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; K.sphere({ x: Math.cos(a) * 124, y: -96, z: Math.sin(a) * 88, r: 5, mat: iron }); }
-    // shell plates and the Gale emblem
+    // shell plates and the auction seal
     for (let i = -2; i <= 2; i++) K.box({ x: i * 34, y: -140, z: 30, w: 26, h: 6, d: 50, mat: brass, r: 2 });
-    K.picture({ x: 0, y: -96, z: 92, w: 60, h: 60, alpha: true, key: 'c3snapemb', res: 3, draw(c, w, h) { c.fillStyle = 'rgba(42,40,56,.85)'; c.beginPath(); c.arc(w / 2, h / 2, w * 0.48, 0, TAU); c.fill(); cove3GaleEmblem(c, w / 2, h / 2, w * 0.36, '#e0b04e'); } });
+    K.picture({ x: 0, y: -96, z: 92, w: 60, h: 60, alpha: true, key: 'c3snapemb', res: 3, draw(c, w, h) { c.fillStyle = 'rgba(42,40,56,.85)'; c.beginPath(); c.arc(w / 2, h / 2, w * 0.48, 0, TAU); c.fill(); cove3AuctionSeal(c, w / 2, h / 2, w * 0.36, '#e0b04e'); } });
     // eyes on stalks
     for (const k of [-1, 1]) { K.cyl({ x: k * 30, y: -150, z: 50, r: 5, h: 50, mat: iron }); const e = K.sphere({ x: k * 30, y: -158, z: 54, r: 14, col: '#fff4c0', glow: 1.6, emissive: '#ffcc40' }); K.torus({ x: k * 30, y: -158, z: 62, r: 14, t: 3, mat: brass, seg: 16 }); if (k < 0) eyeL = e; else eyeR = e; }
     // portholes on the shell (it IS a boat-sized crab)
@@ -6209,7 +6219,7 @@ function coveHookScene() {
     { do: () => { coveQuayleTalk(true); } },
   ], () => {});
 }
-// the far clocktower on the dock: the bell drop and Tock's kite-glider
+// the far clocktower on the dock: the bell drop and Pike's kite-glider
 function cove3DockHook(K) {
   if (F('cove_hook')) return;
   const TX = 2500, TY = 330, TZ = -1950, S3 = 0.75, cy = TY - 229.6 * S3, by = TY - 515 * S3;
@@ -6257,11 +6267,11 @@ function coveCh2() { if (coveV3() && !F('cove_ch2')) { setF('cove_ch2'); setTime
     { name: 'Wim Sprocket', x: -100, y: 460, look: COVE_LOOK.wim, voice: 0.85, cond: () => COVE_HOIST.on, talk() { } },
     { name: 'Margo Haddock', x: -100, y: 460, look: COVE_LOOK.margo, voice: 1.15, cond: () => COVE_HOIST.on, talk() { } },
     // the festival crowd
-    { name: 'Keeper Winifred', x: 1290, y: 460, look: COVE_LOOK.ottoline, voice: 0.95, cond: () => F('cove_boss_won'), talk() { say([['Keeper Winifred', F('cove_siphon') ? 'Fifty years I’ve wound that clock. I never once looked inside the bell. Never again, dear. NEVER again.' : F('cove_fest') ? 'Tick… tick… Bells don’t tick, dear. Go and look inside Old Thunder. Up in the Clockworks.' : 'She’s ticking like a dream.']]); } },
+    { name: 'Keeper Winifred', x: 1290, y: 460, look: COVE_LOOK.ottoline, voice: 0.95, cond: () => F('cove_boss_won'), talk() { say([['Keeper Winifred', F('cove_done') ? 'Fifty years I’ve wound that clock. First time I’ve ever had to wind up an auction.' : F('cove_fest') ? 'Tick… tick… Bells don’t tick, dear. Go and look inside Old Thunder. Up in the Clockworks.' : 'She’s ticking like a dream.']]); } },
     { name: 'Harbormaster Quayle', x: 1860, y: 460, look: COVE_LOOK.quayle, voice: 0.7, cond: () => F('cove_boss_won'), talk() { coveQuayleTalk(); } },
     { name: 'Mortimer Muckle', x: 980, y: 460, look: { ...COVE_LOOK.muckle, hat: 'none' }, voice: 0.9, cond: () => F('cove_boss_won'), talk() { say([['Mortimer Muckle', rnd(['FREE BOOTS! Get your free boots! Waterproof! Mud-proof! Guilt-proof! …Mostly guilt-proof.', 'Eleven thousand pairs to go. I may have over-ordered.', 'Barnaby’s granny’s grapple, eh? Could I borrow it? I’d like to fish my hat back off that gull.'])]]); } },
   );
-  sc.pickups.push({ key: 'secret_cove_tocknote', item: 'cove_tocknote', secret: true, x: 1430, y: 112, cond: () => coveV3() && F('cove_hook'), onGet() { sagaFile('cove_file2'); badge('cove_b_tock'); say([['me', 'A little notebook, dropped on the ledge where the clock-faced man was standing. It has the same swirl on the cover…'], [null, 'You found a hidden Gale File! Read it in your Journal.']]); } });
+  sc.pickups.push({ key: 'secret_cove_tocknote', item: 'cove_tocknote', secret: true, x: 1430, y: 112, cond: () => coveV3() && F('cove_hook'), onGet() { sagaFile('cove_file2'); badge('cove_b_tock'); say([['me', 'A little notebook, dropped on the ledge where the masked auctioneer was standing. A little gold hammer on the cover…'], [null, 'Pike’s pocket notebook. Read the small print in your Journal.']]); } });
   const on = sc.onEnter;
   sc.onEnter = function () {
     if (on) on.call(this);
@@ -6274,7 +6284,7 @@ function coveCh2() { if (coveV3() && !F('cove_ch2')) { setF('cove_ch2'); setTime
   };
   sc.key3d = () => [coveTide() ? 1 : 0, coveBellDown() ? 1 : 0, F('cove_nell_distract') && !has('cove_ledger') ? 1 : 0, F('cove_boss_won') ? 1 : 0].join();
 })();
-Object.assign(ITEMS, { cove_tocknote: { name: 'Tock’s Pocket Notebook', desc: 'A tiny notebook with a gust-swirl on the cover, dropped on the clock face. (A secret! It’s a Gale File too.)', read: { title: 'Tock’s Pocket Notebook', style: 'book', text: SAGA.cove_file2.text }, icon(c) { rr(c, 14, 10, 36, 46, 4); fs(c, '#3a3350', 3); c.save(); cove3GaleEmblem(c, 32, 30, 10, '#e0b04e'); c.restore(); rr(c, 14, 10, 6, 46, 2); fs(c, '#2a2030', 1.5); } } });
+Object.assign(ITEMS, { cove_tocknote: { name: 'Pike’s Pocket Notebook', desc: 'An auctioneer’s notebook with an absurd plan for the school ferry.', read: { title: 'Pike’s Pocket Notebook', style: 'book', text: SAGA.cove_file2.text }, icon(c) { rr(c, 14, 10, 36, 46, 4); fs(c, '#3a3350', 3); c.save(); cove3AuctionSeal(c, 32, 30, 10, '#e0b04e'); c.restore(); rr(c, 14, 10, 6, 46, 2); fs(c, '#2a2030', 1.5); } } });
 function coveThunderTalk() {
   const lines = [[null, 'Old Thunder, Tidewhistle’s great bell, lies tipped on its side in a crater of cracked cobbles. It’s as big as a rowboat.']];
   if (!F('cove_bell_seen')) lines.push([null, 'You put your ear to the cold brass. From somewhere deep inside comes a faint… tick… tick… tick…'], ['me', 'Is the bell… TICKING?'], () => setF('cove_bell_seen'));
@@ -6336,7 +6346,7 @@ function coveGusV3() {
   say([[G, 'Granny’s salvage grapple? Ha! Locked in her sea trunk, down in the boathouse under my feet.'],
     [G, 'She set the lock herself. Only a true tide-reader can open it. I never could. I’m more of a tea-reader.', { mood: 'sad' }],
     [G, 'Funny thing. Three nights back, a tall fellow flew past my window on a kite. Had a clock where his face ought to be. Landed right on the clocktower.'],
-    ['me', 'Mister Tock! He’s been planning this for days.'],
+    ['me', 'Tolliver Pike! He’s been planning this for days.'],
     [G, 'Here, I’ll unbolt the hatch for you. Granny’s tide chart is on the wall down there. Read it first. She’d have wanted that.'],
     () => { setF('cove_gus_kit'); sfx('door'); }]);
   return true;
@@ -6350,16 +6360,16 @@ const [COVE_WT, COVE_WT_RIG] = coveTock({ x: -200, y: 460, cond: () => !!COVE_WT
     { name: 'Smashed clock face', x: 885, y: 400, w: 90, h: 240, hint: 'Climb out through the smashed clock face', door: 'cove_roofs', spawn: { x: 150, y: 300 }, cond: () => F('cove_minnow_stolen') && (!F('cove_chase_won') || coveDone()),
       lock: () => !F('cove_chase_won') || coveDone() ? null : 'No need to go back out there.' },
     { name: 'Old Thunder', x: 740, y: 300, w: 200, h: 240, cond: () => coveV3() && F('cove_hoisted'), hint: 'Look at: Old Thunder', talk() {
-      if (F('cove_fest') && !F('cove_siphon')) { coveSiphonReveal(); return; }
-      say([[null, F('cove_siphon') ? 'Old Thunder hangs quiet and true. The empty brackets where the Siphon was bolted are still there, scratched with a little gust-swirl.' : 'Old Thunder, back on its beam above the Tide Bells. Tick… tick… tick…'], ...(F('cove_siphon') ? [] : [['me', 'Bells don’t tick. Do they?']])]);
+      if (F('cove_fest') && !F('cove_done')) { coveAuctionReveal(); return; }
+      say([[null, F('cove_done') ? 'Old Thunder is quiet. A tiny auction hammer hangs beside it as a warning.' : 'From the inside of the bell, a very small hammer is tapping away.']]);
     } },
     { name: 'Nell Starling', x: 170, y: 460, look: COVE_LOOK.nell, voice: 1.45, cond: () => coveCrabLoose(), talk() { coveNellToFlood(); } },
   );
-  sc.key3d = () => [coveClockRunning() ? 1 : 0, F('cove_hoisted') ? 1 : 0, F('cove_minnow_stolen') ? 1 : 0, F('cove_siphon') ? 1 : 0, coveTide() ? 1 : 0].join();
+  sc.key3d = () => [coveClockRunning() ? 1 : 0, F('cove_hoisted') ? 1 : 0, F('cove_minnow_stolen') ? 1 : 0, F('cove_done') ? 1 : 0, coveTide() ? 1 : 0].join();
   const on = sc.onEnter; sc.onEnter = function () {
     if (on) on.call(this); COVE_WT.on = false; COVE_WT.fly = null;
     if (coveCrabLoose()) coveWhenFree(() => { if (coveCrabLoose()) coveNellToFlood(); }, 0.5);
-    // an old save can have the gears fitted without Tock's sabotage ever having played: play it now, or the rooftop chase (and its badge) is lost
+    // an old save can have the gears fitted without Pike's sabotage ever having played: play it now, or the rooftop chase (and its badge) is lost
     else if (coveV3() && F('cove_hoisted') && hasPower('cove_grapple') && F('cove_gears_set') && !F('cove_minnow_stolen') && !coveTide()) coveWhenFree(() => { if (!F('cove_minnow_stolen')) coveSabotage(); }, 0.6);
   };
   const up = sc.update; sc.update = function (dt) { if (up) up.call(this, dt); coveFlyTick(dt); };
@@ -6372,86 +6382,53 @@ function coveSabotage() {
     { do: () => { sfx('crack'); flash('#fff', 0.9); shake(12, 0.7); setF('cove_minnow_stolen'); tk.on = true; tk.x = 880; tk.y = 300; tk.mask = 'grin'; tk.face = 1; coveFly(tk, [[880, 300], [930, 380], [1000, 460]], 0.7, () => { tk.glide = false; }); } },
     { wait: 0.9 },
     { say: [[null, 'CRASH! The glass of the great clock face bursts inward and a tall, thin figure swings through on a line!'],
-      ['Mister Tock', 'Tick. Tock. Lovely work, hero. Truly. Every gear in its place.', { mood: 'smug' }],
-      ['Mister Tock', 'Well… NEARLY every gear.']] },
-    { walk: 'Mister Tock', to: 1100, speed: 420 },
+      ['Tolliver Pike', 'Fine workmanship, hero. Truly. Every gear in its place.', { mood: 'smug' }],
+      ['Tolliver Pike', 'Well… NEARLY every gear.']] },
+    { walk: 'Tolliver Pike', to: 1100, speed: 420 },
     { do: () => { sfx('scrape'); tk.mask = 'tick'; burst(1100, 204, ['#e0b04e', '#fff'], 10); } },
     { say: [[null, 'He plucks the little Minnow Gear right out of the running train. CLUNK. The whole clock grinds to a stop.'],
-      ['Mister Tock', 'The littlest gear does the biggest job. Didn’t anyone tell you?'],
+      ['Tolliver Pike', 'The littlest gear does the biggest job. Didn’t anyone tell you?'],
       ['me', 'Hey! Put that BACK!'],
-      ['Mister Tock', 'Catch me if you can, hero! Tick… TOCK!']] },
-    { walk: 'Mister Tock', to: 900, speed: 520 },
+      ['Tolliver Pike', 'Catch me if you can, hero! Last call!']] },
+    { walk: 'Tolliver Pike', to: 900, speed: 520 },
     { do: () => { coveFly(tk, [[900, 460], [890, 330], [920, 220], [1100, 60], [1300, -200]], 1.4, () => { tk.on = false; }); sfx('whoosh'); } },
     { wait: 1.2 },
     { say: [['me', 'He went out through the clock face! After him!']] },
   ]);
 }
-function coveSiphonReveal() {
-  // again: the player has already found a Siphon on another island, so the hero (and Tock) know the trick this time
-  const tk = COVE_WT, again = galeSeen() > 0;
+function coveAuctionReveal() {
   cutscene([
-    { do: () => { COVE_SIPH.tip = 1; } },
-    { say: [[null, 'You duck under Old Thunder and peer up inside the great bell.'],
-      [null, 'Bolted into its crown is a brass contraption the size of a lantern. Its glass belly swirls with a glowing sea-blue light, like a whole tide squeezed into a bottle.'],
-      [null, 'On its side: a gust-swirl inside a brass ring.'],
-      ['me', again ? 'A Siphon. ANOTHER one! It’s been in the bell since it FELL. And I hauled it up here MYSELF.' : 'The same swirl as on Muckle’s coins… It’s been in the bell since it FELL. And I hauled it up here MYSELF.']] },
-    { do: () => { sfx('whoosh'); tk.on = true; tk.mask = 'smug'; tk.x = 1300; tk.y = 100; tk.face = -1; coveFly(tk, [[1300, 100], [1000, 260], [900, 400], [880, 460]], 1.2, () => { tk.glide = false; }); } },
-    { wait: 1.3 },
-    { say: again ? [
-      ['Mister Tock', 'Tick. Tock. Found my Siphon, have you? And not your first, I hear.', { mood: 'smug' }],
-      ['me', 'Let me guess. There’s a Windstone in this tower.'],
-      ['me', 'The tide came home, it flared, and your Siphon drank it.'],
-      ['Mister Tock', 'Every last drop. Top marks, hero. You ARE learning.'],
-      ['me', 'I fixed it, and it drank. AGAIN. The stolen gear, the chase, the crab—'],
-      ['Mister Tock', 'Heroes work SO much faster when they’re cross. Who else would carry my Siphon up to the Windstone for me? Muckle? Please.'],
-    ] : [
-      ['Mister Tock', 'Tick. Tock. Found my Siphon, have you? Isn’t she lovely?', { mood: 'smug' }],
-      ['Mister Tock', 'Every clocktower that ever rang a tide has a little stone at its heart. A Windstone. When the tide comes rushing home, the Windstone FLARES.'],
-      ['Mister Tock', 'Most people never notice. My Siphon noticed. It drank every last drop.'],
-      ['me', 'You WANTED me to fix the clock! The stolen gear, the chase, the crab—'],
-      ['Mister Tock', 'Heroes work SO much faster when they’re cross. Who else would carry my Siphon up to the Windstone for me? Muckle? Please.'],
-    ] },
-    { do: () => { COVE_SIPH.yank = 1; sfx('scrape'); } },
-    { wait: 0.8 },
-    { photo: 'Tick. Tock. Gotcha?' },
-    { say: [[null, 'He plucks the Siphon out of the bell like an apple off a tree and tucks it under his arm. It glows right through his coat.'],
-      ['Mister Tock', 'Siphon Number One, collected. The Captain will be delighted.'],
-      ['me', again ? 'Tell your Captain I’m coming for every one of them.' : 'The CAPTAIN? Who’s the Captain?'],
-      ['Mister Tock', again ? 'Tick… tock… then do hurry, hero. You’re ALWAYS late.' : 'Tick… tock… you’re late, hero. You’re ALWAYS late.']] },
-    { do: () => { coveFly(tk, [[880, 460], [890, 320], [960, 200], [1200, 20], [1500, -240]], 1.6, () => { tk.on = false; }); sfx('whoosh'); } },
-    { wait: 1.5 },
-    { say: [[null, 'He steps out through the smashed clock face, snaps open his kite-glider, and is gone. The Siphon goes with him, a whole tide glowing under his arm.'],
-      [null, 'A folded paper flutters down from where he stood, stamped with the same gust-swirl.'],
-      () => sagaFile('cove_file1'),
-      ['me', 'A Gale work order. “Let the hero fix EVERYTHING.” He played me like a bell.'],
-      [null, 'Through the smashed clock face you can see clear across the sea to Driftwind Harbor. Above it, in a perfectly blue sky, dark storm clouds are gathering…'],
-      [null, '…and something enormous is moving inside them.'],
-      ['me', again ? 'It’s bigger than last time. Every Siphon they fill feeds that thing.' : 'What does the Gale want with a bottled tide? Whatever it is, it’s over the Harbor.']] },
-    { do: () => { setF('cove_siphon'); setF('cove_done'); if (S.stamps.includes('cove')) playComic(coveComicOutro(), () => {}); else awardStamp('cove'); } },
+    { say: [[null, 'A little auction hammer on a spring taps away inside Old Thunder. Each knock prints the date and time on a roll of paper.'],
+      ['Nell Starling', 'Pike needed a public notice on three different noons before he could sell an unclaimed boat. How many noons did he get?'],
+      [null, 'You unroll three days of tiny receipts. They all have the same date.'],
+      ['me', 'One. He stopped the clock. He stopped his own sale.'],
+      ['Nell Starling', 'Wait till you see the buyer. Class 3B bought the hammer itself for a penny.'],
+      [null, 'Far below, Pike stands on the dock. A child hands him a bill for three days of boat parking.'],
+      ...(S.voyages?.cove?.ending === 0 ? [['Nell Starling', 'Captain Biscuit has taken Minnow Lane to sea! Take your shoes off. It’s geography and we’re using the floor as a map.']]
+        : S.voyages?.cove?.ending === 1 ? [['Nell Starling', 'They’ve tied Minnow Lane to the square. Captain Biscuit gets the lead in Friday’s show. He insists on a speaking part.']] : []),
+      ...coveCharterEnding()] },
+    { do: () => { sagaFile('cove_file1'); sfx('bong'); } },
+    { photo: 'Going once. Going twice. Going home.' },
+    () => { setF('cove_done'); if (S.stamps.includes('cove')) playComic(coveComicOutro(), () => {}); else awardStamp('cove'); },
   ]);
 }
-const COVE_SIPH = { tip: 0, yank: 0 };
 function cove3WorksThunder(K) {
   if (!F('cove_hoisted')) return;
   const BZ = -200;
   K.box({ x: 740, y: 30, z: -110, w: 240, h: 22, d: 30, col: '#5a3a2a', tex: 'planks', tile: 40, r: 3 });
   for (const k of [-1, 1]) K.box({ x: 740 + k * 110, y: 40, z: -110, w: 18, h: 60, d: 18, col: '#4a2e1e' });
   const g = K.group({ x: 740, y: 40, z: -110, dynamic: true });
-  let siph = null, halo = null;
   K.into(g, () => {
     K.cyl({ x: 0, y: 26, r: 16, h: 26, col: '#6a4a2a', metal: 0.5 });
     K.lathe({ y: 26, pts: [[0, 0], [18, 0], [56, 28], [70, 92], [92, 128], [0, 128]], col: '#c9a24a', metal: 0.85, rough: 0.3, seg: 32 });
     K.torus({ x: 0, y: 150, r: 90, t: 4, col: '#a8782a', metal: 0.8, rx: Math.PI / 2, seg: 32 });
     K.sphere({ x: 0, y: 148, r: 15, col: '#4a4458', metal: 0.6 });
-    if (!F('cove_siphon')) {
-      siph = K.group({ x: 0, y: 112, z: 0, dynamic: true });
-      K.into(siph, () => { K.cyl({ x: 0, y: 14, r: 13, h: 28, col: '#7fd6ff', glow: 1.8, emissive: '#3ab0f0', opacity: 0.85 }); K.cyl({ x: 0, y: 18, r: 15, h: 5, col: C3.brass, metal: 0.8 }); K.cyl({ x: 0, y: -12, r: 15, h: 5, col: C3.brass, metal: 0.8 }); K.cone({ x: 0, y: -16, r: 12, h: 10, col: C3.brass, metal: 0.8 }); K.picture({ x: 0, y: 2, z: 15, w: 16, h: 16, alpha: true, key: 'c3galeemb', res: 3, draw(c, w, h) { cove3GaleEmblem(c, w / 2, h / 2, w * 0.4); } }); });
-      halo = K.glow({ x: 0, y: 120, z: 20, r: 60, col: '#7fd6ff', opacity: 0.35 });
-    }
+    // Pike's spring auction hammer, visible just below the rim.
+    K.box({ x: 45, y: 180, z: 20, w: 6, h: 48, d: 6, col: '#814229', rz: -0.35 });
+    K.cyl({ x: 53, y: 173, z: 22, r: 10, h: 25, col: '#b47240', rz: Math.PI / 2 });
   });
   K.anim((t) => {
-    const tip = COVE_SIPH.tip; g.rotation.z = tip ? -0.55 + Math.sin(t * 1.5) * 0.03 : Math.sin(t * 1.1) * 0.02;
-    if (siph) { const y = COVE_SIPH.yank; if (y) { COVE_SIPH.yank = Math.min(1, y + 0.02); siph.position.set(y * 160, -(112 + y * 260), y * 60); siph.rotation.z = y * 4; } siph.visible = COVE_SIPH.yank < 1; if (halo) halo.material.opacity = (0.25 + Math.sin(t * 3) * 0.1) * (COVE_SIPH.yank < 1 ? 1 : 0); }
+    g.rotation.z = Math.sin(t * 1.1) * 0.02;
   });
 }
 function cove3WorksSmash(K) {
@@ -6485,11 +6462,11 @@ function coveFestival() {
     { do: () => { sfx('bong'); shake(3, 0.4); } },
     { wait: 1.0 },
     { do: () => { tone(110, 0.6, 'sine', 0.3); tone(82, 0.8, 'triangle', 0.25); } },
-    { say: [[null, 'BONNNG… BONNNG… gl-glooop.'],
-      ['Nell Starling', 'Bells don’t go “gloop”.'],
-      ['Keeper Winifred', 'And bells don’t TICK, either. Listen…'],
-      [null, 'From high up in the belfry, faint but clear: tick… tick… tick…'],
-      ['me', galeSeen() > 0 ? 'Ticking. Glooping. THAT’S where he hid his Siphon. I’m going up there.' : 'Old Thunder has been ticking ever since it fell this morning. I’m going up there.']] },
+    { say: [[null, 'BONNNG… BONNNG… ka-chunk. Rrrrrrrrip!'],
+      ['Nell Starling', 'That’s paper unrolling. Listen.'],
+      ['Keeper Winifred', 'And something else. Listen closely…'],
+      [null, 'From high up in the belfry, faint but clear. Going once… going twice…'],
+      ['me', 'Pike’s auction! I’m going up to Old Thunder.']] },
     { do: () => setF('cove_fest') },
   ]);
 }
@@ -6533,7 +6510,8 @@ function coveGoalV3() {
   if (F('cove_chimed')) return 'Use the Tide Bells again. Untie the skiff before the second bell.';
   if (coveClockRunning()) return 'Ring the Tide-Ringing Tune on the Tide Bells.';
   if (F('cove_chase_won')) return 'Fit the Minnow Gear back in the gear train.';
-  if (F('cove_minnow_stolen')) return 'Chase Tock out through the smashed clock face!';
+  if (F('cove_minnow_stolen')) return 'Chase Pike out through the smashed clock face!';
+  if (coveAuctionActive()) return coveAuctionGoal();
   if (F('cove_hoisted')) return COVE_GEARS.every(has) ? 'Fit all three gears into the gear train.' : 'Fetch the Great Tide Gear from the wreck’s deck first.';
   if (hasPower('cove_grapple')) return S.power === 'cove_grapple' ? 'Grapple Old Thunder (press Q next to it).' : 'Equip the Anchor Grapple (Journal), then Q.';
   if (F('cove_gus_kit')) return 'Open Granny Maud’s sea trunk in the boathouse.';
@@ -6568,14 +6546,15 @@ function coveQuestsV3() {
       hint: F('cove_anchor') ? 'It’s lying where the anchor was.' : has('cove_grapple') ? 'Use your grappling hook on the old anchor out on the seabed.' : has('cove_hook') && has('cove_rope') ? 'A hook and a rope… Combine them in your Backpack.' : has('cove_ledger') ? 'Under the old anchor on the seabed. It’s too heavy to lift: you need a hook AND some rope. A tinker has hooks, and old boats have rope.' : 'Somewhere out on the seabed. The culprit will have written it down.' },
     { name: 'Catch the culprit', done: F('cove_caught'), hint: F('cove_flee') ? 'He ran for the shipwreck: dock, ladder, Mud Flats, Seabed. Stay close and he keeps running until there’s nowhere left.' : coveReadyToAccuse() ? 'Talk to Muckle at his stall, and show the right clue each time.' : 'Gather all three clues and the two hidden gears first.' },
   ];
+  if (coveAuctionActive() || F('cove_charter')) q.push({ name: 'Stop the fleet auction', done: F('cove_charter'), hint: coveAuctionGoal() });
   if (F('cove_hook')) q.push({ name: 'Who is the man with the clock face?', done: F('cove_tock_mast'), hint: F('cove_caught') ? 'Talk to Muckle, stuck in the mud on the seabed.' : 'Whoever stopped the clock might know him…' });
   if (F('cove_tock_mast')) q.push({ name: 'Hang Old Thunder back in the tower', done: F('cove_hoisted'), hint: hasPower('cove_grapple') ? 'Stand next to the bell in the square and press Q (the Power button).' : 'Keeper Winifred, inside the clocktower, knows who could lift it.' });
   if (F('cove_ask_thunder')) q.push({ name: 'Earn Granny Maud’s grapple', done: hasPower('cove_grapple'), hint: F('cove_gus_kit') ? 'The trunk is in the boathouse under the lighthouse. Granny Maud’s chart on the wall explains what the lock wants.' : 'Ask Old Barnaby at the lighthouse.' });
   if (F('cove_hoisted')) q.push({ name: 'Fix the gear train', done: F('cove_gears_set'), hint: COVE_GEARS.every(has) || F('cove_gears_set') ? 'Top of the clocktower. Each gear must just touch its neighbours: too big and it jams, too small and it spins on nothing.' : 'You need all three gears. The Great Tide Gear is still on the deck of the wreck, out on the seabed.' });
-  if (F('cove_minnow_stolen')) q.push({ name: 'Get the Minnow Gear back from Tock', done: F('cove_refit'), hint: F('cove_chase_won') ? 'Fit it back into the gear train.' : 'Chase him over the rooftops!' });
+  if (F('cove_minnow_stolen')) q.push({ name: 'Get the Minnow Gear back from Pike', done: F('cove_refit'), hint: F('cove_chase_won') ? 'Fit it back into the gear train.' : 'Chase him over the rooftops!' });
   if (F('cove_gears_set')) q.push({ name: 'Ring the tide back in', done: coveTide(), hint: has('cove_flyer') ? 'The tune is on the Festival Flyer in your Backpack. The seabed reopens after the festival.' : 'The festival poster and the Mayor’s flyers have the tune.' });
   if (F('cove_chimed') || coveTide()) q.push({ name: 'Get Muckle home', done: F('cove_boss_won'), hint: !coveTide() ? 'The knot has to be above water when you untie it.' : 'Out on the seabed, before the tide comes in! If you are back in town, Harbormaster Quayle will row you out from the dock.' });
-  if (F('cove_fest')) q.push({ name: 'Why is Old Thunder ticking?', done: F('cove_siphon'), hint: 'Look inside the bell, up in the Clockworks.' });
+  if (F('cove_fest')) q.push({ name: 'Why is Old Thunder ticking?', done: F('cove_done'), hint: 'Look inside the bell, up in the Clockworks.' });
   q.push(
     { name: 'Side quest: a shell for a Duchess', done: F('cove_pinch_home'), hint: F('cove_pinch_met') ? 'Something big, round, and hollow. With a spout?' : 'Someone grumpy lives by the shipwreck.' },
     { name: 'Side quest: Barnaby’s lost compass', done: F('cove_compass_back'), hint: F('cove_gus_compass') ? 'It went down with the Merry Margery.' : 'Old Barnaby at the lighthouse has a story.' },
@@ -6592,13 +6571,13 @@ function coveQuestsV3() {
     { name: 'Wind up a stowaway', done: F('cove_ticklet'), hint: 'Something small is ticking up in Granny Maud’s boathouse loft. Grapple up there!' },
     { name: 'Quayle’s Tide Table', done: F('cove_tidetable'), hint: 'Harbormaster Quayle has three tide riddles for a real Tide Warden.' },
   ];
-  I.secrets = 9; I.length = 'About 45 minutes';
+  I.secrets = 9;
   I.tag = 'The sea vanished at noon. Someone left muddy boot prints inside a locked tower.';
   I.intro = 'In Tidewhistle Cove, the great clocktower rings the tide in and out. Three days ago it stopped dead at noon, the sea rolled away, and every boat is stuck in the mud. And this morning, someone was seen on the clock face…';
   I.comicIntro = () => coveComicIntro().slice(0, 1);
 })();
 
-// ---------- seabed: Tock on the mast at the midpoint ----------
+// ---------- seabed: Pike on the mast at the midpoint ----------
 const [COVE_ST, COVE_ST_RIG] = coveTock({ x: 3215, y: 310, cond: () => coveV3() && F('cove_caught') && (!F('cove_tock_mast') || coveMastFly) });
 SCENES.cove_seabed.actors.push(COVE_ST, COVE_ST_RIG);
 (() => {
@@ -6611,27 +6590,27 @@ function coveMastTaunt() {
   const tk = COVE_ST; tk.mask = 'grin'; tk.face = -1;
   cutscene([
     { cam: 3000, y: 300, t: 0.8 },
-    { say: [['Mister Tock', 'Tick. Tock. Bravo, hero. You caught my little stooge.', { mood: 'smug' }],
-      ['Mortimer Muckle', 'THAT’S HIM! The ticking man! Up on the yardarm!'],
-      ['Mister Tock', 'Saves me paying him the other half. Tick.'],
-      ['me', galeSeen() > 0 ? 'Brass coins with a swirl on them. The GALE. I should have known.' : 'Who ARE you?'],
-      ['Mister Tock', galeSeen() > 0 ? 'Mister Tock, at your service.' : 'Mister Tock, of the Gale, at your service.'],
-      ['Mister Tock', 'Go on. Fix your little clock, hero. Ring your little bells.'],
+    { say: [['Tolliver Pike', 'Going once, going twice! You caught my little stooge.', { mood: 'smug' }],
+      ['Mortimer Muckle', 'THAT’S HIM! The auctioneer! Up on the yardarm!'],
+      ['Tolliver Pike', 'There goes half his commission.'],
+      ['me', 'Who ARE you?'],
+      ['Tolliver Pike', 'Auctioneer Tolliver Pike. Going once, going twice… sold! Three days stranded makes a fleet unclaimed salvage.'],
+      ['Tolliver Pike', 'Tomorrow the whole town will rent its boats from me. Including the school ferry. Half price for children. Per foot.'],
       ['Mortimer Muckle', 'Wait! I can’t get off this rock. The high-water mark’s above my head!'],
-      ['Mister Tock', 'Should have sold taller boots.']] },
+      ['Tolliver Pike', 'Should have sold taller boots.']] },
     { do: () => { coveMastFly = true; coveFly(tk, [[3215, 310], [3240, 240], [2900, 80], [2300, -120], [1600, -300]], 2.6, () => { coveMastFly = false; }); sfx('whoosh'); } },
     { wait: 2.0 },
     { cam: null },
     { do: () => setF('cove_tock_mast') },
-    { card: ['Chapter 3', 'The Ticking Man'] },
-    { say: [[null, 'Mister Tock glides away toward the town, laughing like a cuckoo clock.'], ['me', 'First the Great Tide Gear. Then I’m going to find out what that clock-faced creep is really up to.']] },
+    { card: ['Chapter 3', 'The Auctioneer'] },
+    { say: [[null, 'Tolliver Pike glides away toward the town, calling bids to the gulls.'], ['me', 'First the Great Tide Gear. Then I’m going to find out what that clock-faced creep is really up to.']] },
   ]);
 }
 
 function coveMayorV3() {
   const MY = 'Mayor Puddleby';
   if (coveDone()) { say([[MY, rnd(['The Tide Festival is ON! Rosco is entering the pie contest. Nobody else is. Out of fear.', 'Honorary Tide Warden {name}! I’ve had it written into the town rules. In glitter.', 'Mortimer has given away four thousand pairs of boots. The gulls are wearing some.'])]]); return true; }
-  if (F('cove_fest')) { say([[MY, 'Old Thunder going GLOOP at my festival? Go and see what’s wrong, Warden! Up in the Clockworks!']]); return true; }
+  if (F('cove_fest')) { say([[MY, 'Old Thunder announcing an auction at my festival? Go and see what’s wrong, Warden! Up in the Clockworks!']]); return true; }
   if (F('cove_boss_won')) { coveFestival(); return true; }
   if (coveTide()) { say([[MY, 'The tide! It’s HOME! …Why is everybody shouting about Muckle and a crab?'], [MY, 'Harbormaster Quayle is at the dock with his dinghy. Go, go, GO!']]); return true; }
   if (F('cove_mayor_hi') && coveBellDown() && F('cove_hook') && Math.random() < 0.5) { say([[MY, 'Old Thunder, lying in my square like a dropped pudding! Three hundred years that bell hung up there!', { mood: 'sad' }]]); return true; }
@@ -6639,14 +6618,15 @@ function coveMayorV3() {
 }
 function coveGearTrainV3(id) {
   if (!coveV3()) return false;
+  if (coveAuctionActive()) { say([['me', coveAuctionGoal()]]); return true; }
   if (!F('cove_hoisted') && !F('cove_gears_set')) { say([[null, 'The gear train’s main shaft runs straight up to where Old Thunder’s hammer should be. With no Thunder hanging there, the gears would just spin loose.'], ['me', 'Old Thunder has to go back up first.']]); return true; }
   if (F('cove_minnow_stolen') && !F('cove_refit')) {
     if (has('cove_gear_small') && (!id || id === 'cove_gear_small')) {
       take('cove_gear_small'); setF('cove_refit'); sfx('chug'); shake(4, 0.6);
-      say([[null, 'You click the Minnow Gear back onto its peg. TICK… TOCK… TICK-TOCK! The great clock runs again.'], ['me', 'Now the Tide Bells. And this time, nobody’s stopping me.'], ['me', galeSeen() > 0 ? '…Which is exactly what Tock wants. Fine. I’ll ring them, and THEN I’ll find his Siphon.' : '…Unless that’s exactly what Tock wants.']]);
+      say([[null, 'You click the Minnow Gear back onto its peg. TICK… TOCK… TICK-TOCK! The great clock runs again.'], ['me', 'Now the Tide Bells. And this time, nobody’s stopping me.']]);
       return true;
     }
-    say([[null, 'An empty peg where the Minnow Gear should be. The whole clock has stopped again.'], ['me', F('cove_chase_won') ? 'I need the Minnow Gear back on that peg.' : 'Tock took it! After him, out through the smashed clock face!']]);
+    say([[null, 'An empty peg where the Minnow Gear should be. The whole clock has stopped again.'], ['me', F('cove_chase_won') ? 'I need the Minnow Gear back on that peg.' : 'Pike took it! After him, out through the smashed clock face!']]);
     return true;
   }
   return false;
@@ -6658,3 +6638,187 @@ for (const id of Object.keys(SCENES)) {
   if (s.set3d && !s.set3d._c3) { const f = s.set3d; s.set3d = function (K) { if (R3.player && !R3.avatars.has('player')) R3.avatars.set('player', R3.player); const r = f.call(this, K); cove3ZipRope(K); return r; }; s.set3d._c3 = true; }
   if (!s._zipw) { const u = s.update; s.update = function (dt) { coveLaterTick(dt); coveZipTick(dt); if (u) u.call(this, dt); }; s._zipw = true; }
 }
+
+// THE PENNY FLEET. The court needs a berth, a sailing record and a working crew.
+// The old gear-train checkpoint remains valid for crews already past this act.
+function coveAuctionActive() {
+  return coveV3() && F('cove_tock_mast') && !F('cove_charter') && !F('cove_gears_set') && !coveTide() && !coveDone();
+}
+function coveAuctionGoal() {
+  if (!has('cove_gear_big') && !F('cove_gears_set') && !F('cove_lots')) return 'Take the Great Tide Gear from the wreck’s deck.';
+  if (!F('cove_lots')) return 'Read Pike’s sale board on Market Row.';
+  if (!F('cove_soundings')) return 'Find Kit near the west end of Harbor Dock.';
+  if (!F('cove_ask_thunder')) return 'Ask Keeper Winifred about Old Thunder in the tower.';
+  if (!F('cove_gus_kit')) return 'Ask Barnaby to open the hatch at the lighthouse.';
+  if (!F('cove_school_run')) return 'Rehearse a rescue in Granny Maud’s boathouse.';
+  return 'Show Nell your records in Clocktower Square.';
+}
+function coveCharterEnding() {
+  if (getF('cove_charter') === 'books') return [['Nell Starling', 'I named the library launch The Plot Thickens. Guess who gets the first card?'],
+    [null, 'After school the ferry delivers books to the lighthouse. Barnaby sends back his first novel.']];
+  if (F('cove_charter')) return [['Nell Starling', 'The bakery fitted a warming drawer under every seat!'],
+    [null, 'After school the ferry carries warm suppers to the fishing boats. Muckle washes up.']];
+  return [[null, 'The school ferry sounds its whistle. Eight children and a duck whistle back.']];
+}
+function coveNellAuction() {
+  if (!F('cove_school_run')) return say([['Nell Starling', 'He picked the wrong school. We keep records of EVERYTHING. Particularly who brings biscuits.'],
+    ['Nell Starling', coveAuctionGoal()]]);
+  say([['Nell Starling', 'Berth two, both class stops, five names on the crew list. Pike says the ferry has no owner.'],
+    ['me', 'The owners are eight years old.'],
+    ['Nell Starling', 'We bought her with bake sale money! The auctioneer has to take an active school boat off his list.'],
+    ['Nell Starling', 'But I want everyone to have a reason to look after her. Where shall she go after school?'],
+    { choices: [
+      ['Run a floating library.', [() => setF('cove_charter', 'books'), ['Nell Starling', 'I’ll put the mysteries up front. Passengers can walk straight into one.']]],
+      ['Carry dinners to the fishing boats.', [() => setF('cove_charter', 'supper'), ['Nell Starling', 'Soup in a storm! I’ll put lids on the bowls.']]],
+    ] }, ['Nell Starling', 'I’ll file the claim. You get the clock running. We still need to save the rest of the fleet.']]);
+}
+ITEMS.cove_manifest = { name: 'Class 3B’s berth slip', desc: 'A whole school owns this boat.', icon(c) { folkSeal(c, '#4f9da9'); },
+  read: { title: 'The ferry’s berth slip', style: 'letter', text: 'Berth two. Owner on file: Class 3B. Signed in purple crayon.\nCustoms needs a track marked at both islands and a demonstration of a full crew transfer. Kit keeps the ship’s log at the west end of Harbor Dock.' } };
+ITEMS.cove_passage = { name: 'The carbon copy', desc: 'A missing page of the school log.', icon(c) { folkSeal(c, '#4f9da9'); },
+  read: { title: 'Last trip before low tide', style: 'letter', text: 'Class 3B. Both stops served. 18 camera exposures.\nThe crew must cross in pairs or alone, with the lantern. Always send someone quick to bring the light back. Model pool at Granny Maud’s, below the lighthouse.' } };
+const COVE_TRIAL_INK = { ink: '#173b52', sky: ['#a6eff0', '#f7e5ab', '#5cb1bd'] };
+function coveSalePuzzle() {
+  const names = ['Ferry', 'Tuna', 'Skiff', 'Kite', 'Mail', 'Crab'];
+  const clues = ['Skiff is just left of Ferry.', 'Mail is two places right of Crab.', 'Tuna is just right of Crab.', 'Kite has the last berth.', 'Ferry is left of Tuna.'];
+  const valid = a => {
+    const [f, t, s, k, m, c] = names.map((_, i) => a.indexOf(i));
+    return [s + 1 === f, m === c + 2, c + 1 === t, k === 5, f < t];
+  };
+  return folkPanel({ ...COVE_TRIAL_INK, id: 'cove_lots', title: 'Six lots for one penny', submit: 'Check slips',
+    brief: 'Put the fleet back in berth order. All five witnesses saw the same dock.',
+    hint: 'Tap two boats to swap their signs, or press the berth numbers 1–6. Enter checks the order.',
+    start: () => ({ a: [3, 5, 2, 4, 0, 1], pick: -1 }),
+    hit: (x, y) => inRect(x, y, 10, 68, 719, 112) ? Math.floor((x - 10) / 120) : -1,
+    move(d, i) {
+      if (i >= 6) return;
+      if (d.pick < 0) { d.pick = i; return 'Pick another berth to swap with ' + names[d.a[i]] + '.'; }
+      [d.a[d.pick], d.a[i]] = [d.a[i], d.a[d.pick]]; d.pick = -1;
+    },
+    draw(c, d, t) {
+      c.fillStyle = '#3890a8'; c.fillRect(0, 129, 740, 53);
+      d.a.forEach((n, i) => {
+        const x = 69 + i * 120;
+        c.save(); c.translate(x, 117 + 3 * Math.sin(t * 2 + i)); c.scale(0.65, 0.65);
+        boat(c, 0, 0, ['#d95545', '#d79436', '#3867b7', '#398060', '#974e80', '#ec7825'][n]); c.restore();
+        folkTile(c, x - 55, 142, 110, 35, d.pick === i ? '#ffcb43' : '#fff6d5', (i + 1) + '  ' + names[n], 17);
+      });
+      clues.forEach((q, i) => folkText(c, q, i < 3 ? 19 : 389, 206 + i % 3 * 40, 17, INK, 'left', 336));
+    },
+    report: () => 'Pike shuffled the names on the auction board. Which boat had the school’s berth?',
+    error: d => { const i = valid(d.a).indexOf(false); return i < 0 ? '' : 'A witness objects! ' + clues[i]; },
+    hints: ['Group any boats whose signs have to touch.', 'Crab, Tuna and Mail have to stay together, in that order.', 'Put Skiff first. The school owner signed for berth two.'],
+    success: 'Under the second sign a tiny thumbprint shows through the paint.',
+    complete() { give('cove_manifest'); say([[null, 'The second slip reads “Class 3B” in purple crayon. A note is pinned to it.'],
+      [null, '“Pike tore up our log, but I still have the carbon paper. Meet me on Harbor Dock. Kit.”']]); },
+  });
+}
+function coveSoundingPuzzle() {
+  const map = 'A.1.3.B..2#.3.1.11#1.#.22232S1.#32D';
+  const g = folkGrid(17, 65, 58, 49, 7, 5, 28);
+  return folkPanel({ ...COVE_TRIAL_INK, id: 'cove_soundings', title: 'The ferry’s last crossing', submit: 'Develop log',
+    brief: 'Retrace 18 snapshots. Visit A and B from S, then finish at D.',
+    hint: 'Tap an adjacent square or use arrows and Space. The beacon cycles 1, 2, 3. A numbered square needs its flash. Never use a square twice.',
+    start: () => ({ path: [28] }), hit: g.hit, key: g.key,
+    move(d, i) {
+      const p = d.path, j = p.at(-1);
+      if (i === p.at(-2)) { p.pop(); return; }
+      if (p.length > 18) return 'No film left. Undo or reset.';
+      if (p.includes(i) || Math.abs(i % 7 - j % 7) + Math.abs(Math.floor(i / 7) - Math.floor(j / 7)) !== 1) return 'One new square at a time. Travel horizontally or vertically.';
+      if (map[i] === '#') return 'That dark patch is exposed rock.';
+      if (Number(map[i]) && Number(map[i]) !== (p.length - 1) % 3 + 1) return 'Wrong flash for this shoal. A plain square accepts any flash.';
+      if (i === 34 && (p.length !== 18 || !p.includes(0) || !p.includes(6))) return 'The final frame shows the dock. Check the stops and the film counter.';
+      p.push(i);
+    },
+    draw(c, d, t) {
+      const p = d.path;
+      [...map].forEach((v, i) => {
+        const [x, y] = g.point(i);
+        folkTile(c, x, y, 54, 45, i === p.at(-1) ? '#ffce48' : p.includes(i) ? '#72ccab' : v === '#' ? '#5d6475' : v === '.' ? '#a2ddec' : '#ffefc2', v === '.' ? '' : v, 21, v === '#' ? '#fff' : INK);
+      });
+      c.strokeStyle = '#ae4a31'; c.lineWidth = 4; c.beginPath();
+      p.forEach((i, j) => { const [x, y] = g.point(i); c[j ? 'lineTo' : 'moveTo'](x + 9, y + 34); }); c.stroke(); g.draw(c);
+      folkTile(c, 440, 70, 284, 232, '#fff4ce');
+      folkText(c, 'FRAME  ' + (p.length - 1) + ' / 18', 582, 95, 20);
+      for (let i = 0; i < 3; i++) {
+        const lit = i === (p.length - 1) % 3;
+        circ(c, 509 + 73 * i, 169, lit ? 29 + 2 * Math.sin(t * 3) : 22); fs(c, lit ? '#ffb941' : '#c3cecd');
+        folkText(c, i + 1, 509 + 73 * i, 170, 21);
+      }
+      folkText(c, 'NEXT FLASH', 582, 124, 14);
+      folkText(c, (p.includes(0) ? 'A signed' : 'A missing') + '   /   ' + (p.includes(6) ? 'B signed' : 'B missing'), 582, 226, 17);
+      folkText(c, '#  ROCK       S  START       D  DOCK', 582, 271, 14);
+    },
+    report: () => 'Light blue sea is always safe. The yellow tile is you. Tap the previous tile to back up.',
+    error: d => d.path.at(-1) === 34 ? '' : 'Both stops must appear in the log before the final dock frame.',
+    hints: ['Get to the island at the top left first. Allow six frames across the top and four down.', 'You need eight frames to reach A. Start right, up, up, right.', 'From S use right, up, up, right, up, left, left, up. Go straight along the top, then down.'],
+    success: 'Two prints in purple ink. Two real school stops.',
+    complete() { give('cove_passage'); say([['Kit Keel', 'That proves we sailed! Pike says nobody our age could crew a boat.'],
+      ['Kit Keel', 'Granny Maud has a model pool under the lighthouse. Show him how we do a lantern drill.'], ['Kit Keel', coveAuctionGoal()]]); },
+  });
+}
+function coveLanternPuzzle() {
+  const names = ['Kit', 'Nell', 'Dot', 'Jem', 'Polly'], times = [1, 2, 5, 8, 12];
+  return folkPanel({ ...COVE_TRIAL_INK, id: 'cove_school_run', title: 'The one-lantern drill', submit: 'File drill',
+    brief: 'Get all five crew to the far bank in 25 minutes. The slower swimmer sets the pace.',
+    hint: 'The lantern always crosses with one or two swimmers. Tap names or press 1–5, then Cross (6). Undo or reset as often as you like.',
+    start: () => ({ far: 0, selected: 0, lamp: 0, elapsed: 0 }),
+    hit(x, y) { return y > 243 && x > 243 && x < 497 ? 5 : x >= 15 && x < 725 && y <= 235 ? Math.floor((x - 15) / 142) : -1; },
+    move(d, i) {
+      const group = times.filter((_, k) => d.selected & 1 << k);
+      if (i === 5) {
+        if (!d.selected) return 'Someone must carry the lantern.';
+        const cost = Math.max(...group);
+        if (d.elapsed + cost > 25) return 'The lantern would go out. Undo a trip and try a different pairing.';
+        d.elapsed += cost; d.far ^= d.selected; d.selected = 0; d.lamp ^= 1; return;
+      }
+      if (i > 4 || Boolean(d.far & 1 << i) !== !!d.lamp) return 'Choose a swimmer on the lantern side.';
+      if (!(d.selected & 1 << i) && group.length >= 2) return 'Only two grips. Unselect a swimmer to make room.';
+      d.selected ^= 1 << i;
+    },
+    draw(c, d, t) {
+      c.fillStyle = '#3286a5'; c.fillRect(0, 119, 740, 66);
+      for (let i = 0; i < 38; i++) { c.fillStyle = '#86cbd4'; c.fillRect((i * 173 + t * 9) % 755 - 15, 126 + i * 23 % 53, 18, 3); }
+      times.forEach((v, i) => folkTile(c, 17 + i * 142, d.far & 1 << i ? 66 : 188, 136, 48, d.selected & 1 << i ? '#ffce53' : '#fff6da', names[i] + '  ' + v + 'm', 18));
+      folkTile(c, 16, 247, 209, 53, '#ffedbd', d.lamp ? 'Light ↑ FAR' : 'Light ↓ NEAR');
+      pzButton(c, 246, 247, 248, 53, 'Cross  ·  6', !!d.selected);
+      folkTile(c, 515, 247, 209, 53, '#ffedbd', (25 - d.elapsed) + ' min left');
+    },
+    report: d => d.far === 31 ? 'File the crew list with Nell.' : 'Who should bring the light back so the two slowest can travel together?',
+    error: d => d.far === 31 ? '' : 'Everyone needs to reach the top bank.',
+    hints: ['Send the fastest two first. Bring Kit back alone.', 'Let Jem and Polly cross together. Nell can return the lantern.', 'Kit + Nell, Kit back, Jem + Polly, Nell back, Kit + Dot, Kit back, Kit + Nell.'],
+    success: 'Five crew across, with the lantern still glowing.',
+    complete() { say([[null, 'The model ferry whistles. A receipt slides out with five names and a peculiar detail. Every crew member is a part-owner.'],
+      ['me', 'Back to Nell in Clocktower Square. We can file a claim.']]); },
+  });
+}
+SCENES.cove_market.actors.push({ name: 'Pike’s Sale Board', x: 2030, y: 460, w: 138, h: 160, behind: true,
+  cond: () => coveAuctionActive() || F('cove_charter'),
+  talk() { if (!F('cove_lots')) return openPuzzle(coveSalePuzzle()); say([[null, F('cove_charter') ? 'WITHDRAWN. The owners are in class until three.' : coveAuctionGoal()]]); },
+  draw(c) { folkTile(c, -68, -115, 136, 80, '#ffde91', 'FOR SALE'); },
+  model3d(K) {
+    for (const x of [-57, 57]) K.box({ x, y: 0, z: -13, w: 9, d: 10, h: 136, col: '#6a452e', tex: 'planks' });
+    K.box({ x: 0, y: -46, z: -8, w: 149, h: 99, d: 12, col: '#8c503c', tex: 'planks' });
+    const sold = F('cove_charter');
+    K.picture({ x: 0, y: -95, z: 0, w: 138, h: 84, key: 'coveAuction' + sold, draw(c, w, h) {
+      c.fillStyle = '#ffe8b8'; c.fillRect(0, 0, w, h); folkText(c, sold ? 'WITHDRAWN' : 'FOR SALE', w / 2, 26, 19, '#902f30');
+      folkText(c, sold ? 'CLASS 3B' : '6 BOATS · 1¢', w / 2, 59, 16);
+    } });
+  } });
+SCENES.cove_dock.actors.push({ name: 'Kit Keel', x: 458, y: 460, look: { ...COVE_LOOK.fergus, hair: 'curly', hat: 'beanie', hatColor: '#e9b746', shirt: '#137b83', pattern: 'stripe' },
+  cond: () => F('cove_lots'), talk() {
+    if (F('cove_charter') && coveDone()) return openNote(getF('cove_charter') === 'books'
+      ? { title: 'The Plot Thickens • First loan', style: 'book', text: 'THE LIGHT AT THE WINDOW by Barnaby.\nI lit the lighthouse every night for fifty years. One night, the lighthouse across the bay lit up too.\nI live alone. There is no lighthouse across the bay.\n\nChapter two is overdue.' }
+      : { title: 'The Supper Ferry • Menu', style: 'letter', text: 'Monday: warm rolls and tomato soup.\nTuesday: one pie per fishing boat.\nWednesday: somebody left the lids off. We are having soup on the ceiling.\n\nPlease return the bowls to Mr. Muckle. He has a very large drying rack.' });
+    if (F('cove_charter')) return say([['Kit Keel', 'The whole class is counting on you. I mean, literally. We do sums about it.']]);
+    if (F('cove_soundings')) return say([['Kit Keel', coveAuctionGoal()]]);
+    say([['Kit Keel', 'Pike took the log. But our camera stamps a carbon copy every time the beacon flashes. See these numbers?'],
+      ['Kit Keel', 'That’s when you can sail over a shoal. Trace our last trip and we can prove we run a school service.']], () => openPuzzle(coveSoundingPuzzle()));
+  } });
+SCENES.cove_boathouse.actors.push({ name: 'Model Rescue Pool', x: 866, y: 460, w: 146, h: 118, behind: true, cond: () => F('cove_soundings'),
+  talk() { if (!F('cove_school_run')) return openPuzzle(coveLanternPuzzle()); say([[null, F('cove_charter') ? 'Five tiny lanterns. Five owners.' : coveAuctionGoal()]]); },
+  draw(c) { folkTile(c, -65, -90, 130, 65, '#8edade', 'POOL'); },
+  model3d(K) {
+    K.box({ x: 0, y: 0, z: -12, w: 149, d: 69, h: 69, col: '#834327', tex: 'planks' });
+    K.box({ x: 0, y: -68, z: -12, w: 142, d: 63, h: 10, col: '#4dc9db' });
+    for (let i = 0; i < 5; i++) K.sphere({ x: i * 25 - 50, y: -78, z: i % 2 * 12 - 17, r: 8, col: i === 0 ? '#ffd842' : '#cf4b36' });
+  } });

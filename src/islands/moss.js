@@ -24,7 +24,7 @@ function mossNextFirefly() {
 ISLANDS.moss = {
   name: 'Glowmoss Hollow', tag: 'A jungle that glows by moonlight… until tonight.', order: 2,
   start: 'moss_landing', spawn: { x: 420, y: 460 }, map: { x: 290, y: 150 },
-  stampColor: '#3fa88a', secrets: 12, music: 'moss', length: 'About 30 minutes',
+  stampColor: '#3fa88a', secrets: 12, music: 'moss',
   intro: 'Glowmoss Hollow lives by the light of the Moon Lantern on Moonwatch Summit. Its glow calls the great silver Moonmoth home. But something cracked the lantern, its fireflies scattered, and the jungle is fading into the dark.',
   goal: () => {
     if (mossLit()) return 'Glowmoss Hollow shines again! Hunt for the last secrets, or fly on to another island.';
@@ -3323,7 +3323,7 @@ function mossPanelSummit(c, x, y, s, col) {
 function mossComicIntro() {
   return [
     [
-      { caption: 'Every night, the Moon Lantern shone from the top of Moonwatch Summit.', draw(c, t, w, h) {
+      { caption: 'Old Wick counts the silver Moonmoths every night. For sixty-two years the answer has been one.', draw(c, t, w, h) {
         mossPanelJungle(c, w, h, true, t); mossPanelMoon(c, 250, 50, 0.45, true);
         mossPanelSummit(c, 150, 230, 1.1, '#28306e');
         mossDrawLantern(c, 150, 96, 0.55, 'lit');
@@ -3378,13 +3378,14 @@ function mossComicOutro() {
         mossPanelCanopy(c, w, h, 205, '#0f3346', 1, t);
         for (let i = 0; i < 6; i++) { c.save(); c.translate(150 + Math.cos(t * 0.8 + i) * 90, 120 + Math.sin(t * 0.8 + i) * 30); drawFirefly(c, t, i); c.restore(); }
       } },
-      { caption: 'The Moonmoth came home, and Glowmoss Hollow glowed brighter than anyone could remember.', draw(c, t, w, h) {
+      { caption: 'One silver moth came home. Three small ones came out to meet her.', draw(c, t, w, h) {
         mossPanelJungle(c, w, h, true, t);
         mossPanelCanopy(c, w, h, 150, '#0f3346', 1, t);
         c.save(); c.translate(150 + Math.sin(t * 0.7) * 40, 125 + Math.cos(t * 1.4) * 8); mossDrawMoonmoth(c, t, 0.3); c.restore();
+        for (let k = -1; k <= 1; k++) { c.save(); c.translate(150 + 53 * k, 171 + 8 * Math.sin(t * 2 + k)); mossDrawMoonmoth(c, t, .14); c.restore(); }
         for (let i = 0; i < 4; i++) { c.save(); c.translate(40 + i * 75, 224); c.scale(0.6, 0.6); mushroom(c, 0, 0, 1, 1, ['#5ee6d0', '#ff8fd0', '#9b7bff', '#ffb04a'][i]); c.restore(); }
       } },
-      { caption: 'And Gloomble looked at the glow for the very first time, without one single tear.', draw(c, t, w, h) {
+      { caption: 'And Gloomble kept one bend of the river dark, so there would always be stars.', draw(c, t, w, h) {
         mossPanelJungle(c, w, h, true, t);
         mossPanelCanopy(c, w, h, 185, '#0f3346', 1, t);
         c.save(); c.translate(150, 210); mossDrawGloomble(c, t, { s: 1.15, goggles: true, happy: true }); c.restore();
@@ -3392,7 +3393,7 @@ function mossComicOutro() {
       } },
     ],
     [
-      { caption: 'Old Wick finally had an assistant Lanternkeeper. He polishes the glass with his ears.', draw(c, t, w, h) {
+      { caption: 'The Keeper of the Dark helps out with the lamp too. He polishes the glass with his ears.', draw(c, t, w, h) {
         mossPanelJungle(c, w, h, true, t);
         for (let i = 0; i < 9; i++) { rr(c, i * 36 - 4, 200, 38, 30, 3); fs(c, shade('#5a5678', (hash(i) - 0.5) * 0.2), 2); } c.fillStyle = '#2f7a5e'; for (let i = 0; i < 6; i++) { ell(c, 20 + i * 52, 201, 12, 3); c.fill(); }
         mossDrawLantern(c, 190, 92, 0.6, 'lit');
@@ -5125,7 +5126,7 @@ moss3Scene('moss_burrow', {
 // GLOWMOSS HOLLOW v3 — "The Moon Lantern and the Shadow-Machine"
 // The lantern goes out the moment you land. Catch the five Moon-fireflies,
 // earn Moonglow, face the shadow on the summit… and find out the jolly
-// travelling lantern-polisher is a Gale agent with a Gloom Engine.
+// travelling lantern-polisher is a collector with a Gloom Engine.
 // ============================================================
 const MOSS_HOOK = { bright: 0, lamp: 0, flicker: 0, thorns: 0, zx: 700, zy: 330, run: false };
 const MOSS_GLOW = { until: -1, at: -9 };
@@ -5133,8 +5134,8 @@ const mossGlyphOn = () => T < MOSS_GLOW.until;
 const mossGlyphFade = () => clamp((MOSS_GLOW.until - T) / 1.5, 0, 1);
 const mossEvid = () => ['print', 'oil', 'crate'].filter((k) => F('moss_evid_' + k)).length;
 const MOSS_BUFFO = { skin: '#f2c8a2', hair: 'tuft', hairColor: '#8a4a2a', hat: 'tophat', hatColor: '#6a3a5a', shirt: '#fff3d6', pattern: 'stripe', extra: 'apron', extraColor: '#e8a04a', pants: '#5a4a6a', shoes: '#4a3424', mustache: '#8a4a2a', body: 'round', eyes: 'happy', brows: true, scarf: '#e8524a' };
-const MOSS_BUFFO_GALE = { ...MOSS_BUFFO, shirt: '#5a6274', pattern: 'stripe', extra: 'vest', extraColor: '#3a4256', hat: 'goggles', hatColor: '#c9a24a', pants: '#2a2838', scarf: '#c9a24a', eyes: 'sleepy' };
-const MOSS_GRUNT = { skin: '#e0b48c', shirt: '#5a6274', pattern: 'stripe', extra: 'vest', extraColor: '#3a4256', hat: 'beanie', hatColor: '#3a4256', pants: '#2a2838', shoes: '#2a2030' };
+const MOSS_BUFFO_COLLECTOR = { ...MOSS_BUFFO, shirt: '#5a6274', pattern: 'stripe', extra: 'vest', extraColor: '#3a4256', hat: 'goggles', hatColor: '#c9a24a', pants: '#2a2838', scarf: '#c9a24a', eyes: 'sleepy' };
+
 
 // ---------- the power: Moonglow ----------
 function mossGlowIcon(c) {
@@ -5199,26 +5200,24 @@ BADGES.moss_flawless = { name: 'Untouchable Glow', desc: 'Beat the Gloom Engine 
 BADGES.moss_friend = { name: 'Friend in the Dark', desc: 'Helped Gloomble see the light without tears.' };
 BADGES.moss_puns = { name: 'Groan-Worthy', desc: 'Made Grandmother Gnarl laugh three times in a row without a single dud joke.', secret: true };
 
-// ---------- the Gale Files ----------
-SAGA.moss_file1 = { n: 4, island: 'moss', style: 'letter', title: 'Work Order No. 2: Glowmoss Hollow',
-  text: 'GALE WORK ORDER No. 2 — GLOWMOSS HOLLOW\nAgent: Brassbuckle.\n\nDisguise: travelling lantern-polisher. Smile a lot. You are good at smiling. Do *not* whistle the Gale song.\n\n1. Find the creature that hates the light. Be its friend. Lend it the tapping-hammer.\n2. Bury the root-pipes and test the Gloom Engine each night, quietly. Once the lantern is out, keep the Hollow DARK. The darker it gets, the bigger the flare when some do-gooder relights that lantern.\n3. While you are “polishing”, fit Siphon No. 2 inside the lantern’s crown.\n\nThe Captain needs every drop of that moonlight for the Stormcrown. Do not fail her. She never shouts when she is disappointed. That is worse.\n\nTick. Tock.\n— T.' };
-SAGA.moss_file2 = { n: 5, island: 'moss', style: 'book', title: 'A Page from an Old Flight Diary',
-  text: 'Harbor Festival night. Age twelve.\n\nRode my Kitefish round the lighthouse THREE times. A record! Pim (the new dockhand, all elbows and freckles) stayed up past midnight polishing my harness buckles until they shone like little moons.\n\n“So the harbor can always see you, Corvina,” he said. “Even in the dark.”\n\nI told him lights are for people who get lost, and a Kestrel never gets lost.\n\nHe polished them anyway.\n\n— C. K.\n\n(Pinned to it, in Buffo’s round handwriting: “Found in the Captain’s old sea-chest. She keeps this page. She says she doesn’t.”)' };
-// a Gale File page you can pick up: a fluttering, glowing letter
+// ---------- pages from two very different field books ----------
+SAGA.moss_file1 = { n: 4, island: 'moss', style: 'letter', title: 'A blank space on the map',
+  text: 'Census of Glowmoss Hollow. Year 62. One adult Moonmoth. Three young.\n\nRoost: ___________________\n\nNo, I didn’t forget. I have sixty-two maps in this drawer. The only one I’m certain about is the one where I left a blank.\n\nOld Wick\n\n(There’s a tiny black pawprint alongside his name.)' };
+SAGA.moss_file2 = { n: 5, island: 'moss', style: 'book', title: 'A collector’s price list',
+  text: 'A jewel beetle, one copper.\nA singing beetle, two.\nThe ONLY singing beetle, fifty.\n\nA Moonmoth? Enough for a velvet travelling case with a little bed for me and a much bigger one for my moustache.\n\nNo charge for children under three. No tapping on the glass. — B.' };
 function mossFilePick(key, x, y, file, o = {}) {
   return { key, x, y, secret: !!o.secret, hidden: !!o.hidden, cond: o.cond, onGet() { sagaFile(file); sfx('page'); if (o.onGet) o.onGet(); },
-    draw(c, t) { c.save(); c.rotate(Math.sin(t * 2 + x) * 0.15); rr(c, -14, -18, 28, 36, 3); fs(c, '#efe6cc', 2.5); c.strokeStyle = 'rgba(34,28,53,.4)'; c.lineWidth = 1.5; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-9, -8 + i * 7); c.lineTo(9, -8 + i * 7); c.stroke(); } mossGaleEmblem(c, 0, -14, 6); c.restore(); },
-    model3d(K) { const g = K.group({ dynamic: true }); K.into(g, () => { K.picture({ x: 0, y: 0, z: 0, w: 34, h: 44, key: 'galefile', glow: 0.5, draw(c, w, h) { c.fillStyle = '#efe6cc'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(34,28,53,.45)'; c.lineWidth = 2; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(6, 18 + i * 5); c.lineTo(w - 6, 18 + i * 5); c.stroke(); } mossGaleEmblem(c, w / 2, 9, 6); } }); K.glow({ x: 0, y: 0, z: -4, r: 46, col: '#ffd25a', opacity: 0.5 }); }); K.anim((t) => { g.rotation.y = Math.sin(t * 1.6 + x) * 0.6; }); } };
+    draw(c, t) { c.save(); c.rotate(Math.sin(t * 2 + x) * 0.15); rr(c, -14, -18, 28, 36, 3); fs(c, '#efe6cc', 2.5); c.strokeStyle = 'rgba(34,28,53,.4)'; c.lineWidth = 1.5; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-9, -8 + i * 7); c.lineTo(9, -8 + i * 7); c.stroke(); } mossMark(c, 0, -14, 6); c.restore(); },
+    model3d(K) { const g = K.group({ dynamic: true }); K.into(g, () => { K.picture({ x: 0, y: 0, z: 0, w: 34, h: 44, key: 'buffonote', glow: 0.5, draw(c, w, h) { c.fillStyle = '#efe6cc'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(34,28,53,.45)'; c.lineWidth = 2; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(6, 18 + i * 5); c.lineTo(w - 6, 18 + i * 5); c.stroke(); } mossMark(c, w / 2, 9, 6); } }); K.glow({ x: 0, y: 0, z: -4, r: 46, col: '#ffd25a', opacity: 0.5 }); }); K.anim((t) => { g.rotation.y = Math.sin(t * 1.6 + x) * 0.6; }); } };
 }
-// the Gale emblem: a gust swirl inside a brass ring
-function mossGaleEmblem(c, x, y, r, col = '#c9a24a') {
-  c.save(); c.translate(x, y); c.lineWidth = Math.max(1.5, r * 0.22); c.strokeStyle = col;
-  c.beginPath(); c.arc(0, 0, r, 0, TAU); c.stroke();
-  c.beginPath(); for (let a = 0; a < 4.6; a += 0.2) { const rr2 = r * 0.72 * (1 - a / 6.5); c.lineTo(Math.cos(a + 1) * rr2, Math.sin(a + 1) * rr2); } c.stroke();
-  c.beginPath(); c.moveTo(-r * 0.6, r * 0.35); c.quadraticCurveTo(0, r * 0.05, r * 0.55, r * 0.4); c.stroke();
-  c.restore();
+// Buffo’s mark. His gilded capital B has two very conspicuous antennae.
+function mossMark(c, x, y, r, col = '#c9a24a') {
+  c.save(); c.translate(x, y); c.lineWidth = Math.max(1.5, r * .18); c.strokeStyle = col;
+  c.beginPath(); c.moveTo(-r * .55, r * .76); c.lineTo(-r * .55, -r * .65);
+  for (const k of [-.65, .05]) { c.moveTo(-r * .55, k * r); c.bezierCurveTo(r, (k - .4) * r, r, (k + 1) * r, -r * .55, (k + .7) * r); }
+  c.moveTo(-r * .55, -r * .6); c.lineTo(-r, -r); c.moveTo(-r * .55, -r * .6); c.lineTo(0, -r); c.stroke(); c.restore();
 }
-function moss3GaleEmblem(K, x, y, z, r, o = {}) { K.picture({ x, y, z, w: r * 2.4, h: r * 2.4, key: 'galeemb' + (o.col || ''), alpha: true, glow: o.glow ?? 0.3, draw(c, w, h) { mossGaleEmblem(c, w / 2, h / 2, w * 0.38, o.col || '#d8b860'); } }); }
+function moss3Mark(K, x, y, z, r, o = {}) { K.picture({ x, y, z, w: r * 2.4, h: r * 2.4, key: 'buffomark' + (o.col || ''), alpha: true, glow: o.glow ?? 0.3, draw(c, w, h) { mossMark(c, w / 2, h / 2, w * 0.38, o.col || '#d8b860'); } }); }
 
 // ---------- save upgrade: old progress here gets a clean replay of the new story ----------
 const MOSS_ITEMS = () => Object.keys(ITEMS).filter((k) => k.startsWith('moss_'));
@@ -5253,10 +5252,11 @@ function mossNextFirefly3() {
 }
 function mossObjective() {
   if (!F('moss_v3') || F('moss_epilogue')) return mossGoal3();
-  if (mossLit()) return 'What fell from the Gale kite?';
+  if (mossLit()) return S.collected.moss_filep1 ? 'Talk to Old Wick on Moonwatch Summit.' : 'Sign Wick’s census at the summit.';
   if (!F('moss_hook')) return 'Keep the thorns away from Zip!';
   if (!F('moss_met_wick')) return 'Who keeps the Moon Lantern?';
   if (mossFF() < 4) return `Bring the Moon-fireflies together • ${mossFF()}/5`;
+  if (!F('moss_rite') && !F('moss_census')) return mossStudyHint();
   if (!F('moss_rite')) return 'Find Old Wick beneath the village.';
   if (mossFF() < 5) return 'Find the last firefly beyond the thorns.';
   if (!F('moss_boss_done')) return 'Find the shadow on Moonwatch Summit.';
@@ -5264,20 +5264,22 @@ function mossObjective() {
   if (!F('moss_reveal')) return 'Find out who gave Gloomble that hammer.';
   if (!F('moss_rapids_done')) return 'Catch the cart before the falls!';
   if (!F('moss_mboss_done')) return mossMBActive() ? 'Shut down the Gloom Engine!' : 'Help Gloomble guide the Moonmoth.';
+  if (mossBroodReady()) return 'Guide the little moons with Gloomble.';
   return 'Bring the Moon Lantern back to life.';
 }
 function mossGoal3() {
   if (!F('moss_v3')) { if (mossLit()) return 'Glowmoss Hollow shines! Ask Tansy about the new story.'; return 'Land on the Hollow to begin the new story.'; }
   if (F('moss_epilogue') && mossLit()) return S.stamps.includes('moss') ? 'Glowmoss Hollow shines! Try the bonus quests (Journal).' : 'Glowmoss Hollow shines again!';
-  if (mossLit()) {   // the lantern is lit, but the story isn't over until the Gale's page is read and Wick has spoken
+  if (mossLit()) {   // the lantern is lit, but the story isn't over until Wick’s page is read and Wick has spoken
     if (!scene || scene.id !== 'moss_summit') return 'Go back up to the Moon Lantern on Moonwatch Summit.';
-    if (!F('moss_epi_page')) return 'The lantern is lit! But what is that inside it?';
-    return S.collected.moss_filep1 ? 'Talk to Old Wick by the Moon Lantern.' : 'Pick up the page the Gale kite dropped by the lantern.';
+    if (!F('moss_epi_page')) return 'The lantern is lit! Who else is here?';
+    return S.collected.moss_filep1 ? 'Talk to Old Wick by the Moon Lantern.' : 'Sign the page just right of the Moon Lantern.';
   }
   if (!F('moss_hook')) return 'Catch that Moon-firefly before the thorns do!';
   if (!F('moss_met_wick')) return 'Climb Hollowbough Village to Old Wick’s workshop.';
   const n = mossFF();
   if (n < 4) return `Moon-fireflies ${n}/5. Try ${mossNextFirefly3()}.`;
+  if (!F('moss_rite') && !F('moss_census')) return mossStudyHint();
   if (!F('moss_rite')) return 'Meet Old Wick in Foxfire Hollow, by Gnarl.';
   if (n < 5) {
     if (!F('moss_river_clear')) return 'Flash Moonglow (Q) at the thorns on Lilypad Run.';
@@ -5299,6 +5301,7 @@ function mossGoal3() {
   if (!F('moss_reveal')) return mossEvid() >= 3 ? 'Tell Gloomble who the “nice man” is.' : mossEvid() ? `Search the hidden workshop for clues (${mossEvid()}/3).` : 'Follow Gloomble down the root tunnel in his burrow.';
   if (!F('moss_rapids_done')) return 'Ride the raft! Get the firefly jar back!';
   if (!F('moss_mboss_done')) return mossMBActive() ? 'Flash Moonglow at the engine’s weak points. Ask Gloomble for a clue.' : 'Talk to Gloomble beside the Moon Lantern on Moonwatch Summit.';
+  if (mossBroodReady()) return 'Talk to Gloomble by the Moon Lantern.';
   if (!F('moss_glass_in')) {
     if (has('moss_mended')) return 'Fit the mended Moonglass into the Moon Lantern.';
     if (has('moss_sap')) return 'Combine the Cracked Moonglass with the Amber Sap.';
@@ -5307,10 +5310,10 @@ function mossGoal3() {
   return 'Use the firefly jar on the Moon Lantern!';
 }
 // odd things the player has noticed for themselves about the thorns and the visitor with the cart (clues, never conclusions)
-const MOSS_ODD = [['moss_odd_sap', 'thorn sap that smells like engine oil'], ['moss_odd_swirl', 'a swirl in a ring on a polisher’s cart'], ['moss_odd_smell', 'polish that smells of engines'], ['moss_nettle_clue', 'a basket that smells like a ferry engine'], ['moss_odd_summit', 'a stranger who keeps asking the way to the summit']];
+const MOSS_ODD = [['moss_odd_sap', 'thorn sap that smells like engine oil'], ['moss_odd_swirl', 'a B with antennae on a polisher’s cart'], ['moss_odd_smell', 'polish that smells of engines'], ['moss_nettle_clue', 'a basket that smells like a ferry engine'], ['moss_odd_summit', 'a stranger who keeps asking the way to the summit']];
 function mossThornHint() {
   if (F('moss_gloom_happy')) return 'Gloomble’s “nice man” keeps crates down a tunnel behind the burrow. Look at everything in there.';
-  if (F('moss_gloom_talk')) return 'Gloomble cracked the lantern, but he didn’t grow the thorns. A “nice man” gave him a hammer with a swirl on it…';
+  if (F('moss_gloom_talk')) return 'Gloomble cracked the lantern, but he didn’t grow the thorns. A “nice man” gave him a hammer with a B with antennae…';
   const odd = MOSS_ODD.filter(([k]) => F(k)).map(([, t]) => t);
   if (odd.length) return `Odd things so far: ${odd.join('; ')}. What links them?`;
   return 'Shadow-thorns don’t grow by themselves. Take a close look at some, and ask around the village.';
@@ -5322,23 +5325,28 @@ function mossQuests3() {
   if (F('moss_met_wick')) q.push(
     { name: `Catch the five Moon-fireflies (${mossFF()}/5)`, done: mossFF() >= 5, hint: 'Somewhere bouncy, somewhere dark, somewhere musical… and somewhere very, very old.' },
     { name: 'Mend the cracked Moonglass', done: has('moss_mended') || F('moss_glass_in'), hint: has('moss_sap') ? 'Combine the glass and the sap in your Backpack.' : 'Grandmother Gnarl only weeps sap when she laughs. Tree jokes!' });
+  if (F('moss_met_wick') && (!F('moss_rite') || F('moss_census'))) {
+    for (const [id, place, name] of MOSS_STUDIES) q.push({ name, done: F(id), hint: 'Inspect the green field stand near the entrance to ' + place + '.' });
+    q.push({ name: 'Revise the census', done: F('moss_census'), hint: 'Bring three rubbings and four Moon-fireflies to Old Wick in Foxfire Hollow.' });
+  }
   if (mossFF() >= 4 || F('moss_rite')) q.push({ name: 'Learn the Lanternkeeper’s secret', done: F('moss_rite'), hint: 'Old Wick waits in Foxfire Hollow, the root tunnel by Grandmother Gnarl.' });
   if (F('moss_met_wick')) q.push({ name: 'Mystery: where did the shadow-thorns come from?', done: F('moss_reveal'), hint: mossThornHint() });
   if (F('moss_thorns')) q.push({ name: 'Face the shadow on Moonwatch Summit', done: F('moss_boss_done'), hint: 'Light the three old moss lamps.' });
   if (F('moss_boss_done')) q.push({ name: 'Help Gloomble', done: F('moss_gloom_happy'), hint: 'Something dark to look through, and something strong to tie it on.' });
   if (F('moss_gloom_happy')) q.push({ name: 'Search the hidden workshop for clues', done: F('moss_reveal'), hint: mossEvid() >= 3 ? 'Three clues! Tell Gloomble who they point to.' : `Gloomble’s tunnel is behind his bed. Three things down there look wrong. (${mossEvid()} of 3 found.)` });
   if (F('moss_reveal')) q.push({ name: 'Guide the Moonmoth past the Gloom Engine', done: F('moss_mboss_done'), hint: mossMBActive() ? 'Ask Gloomble what he sees in the shadow.' : 'Gloomble knows two ways to help her on Moonwatch Summit. You can also use the lantern to pick a plan.' });
+  if (F('moss_mboss_done') && F('moss_census')) q.push({ name: 'Choose a nursery', done: F('moss_habitat'), hint: 'Talk to Gloomble beside the lantern and guide the young moths as you did at the pond.' });
   if (F('moss_mboss_done')) q.push({ name: 'Relight the Moon Lantern', done: mossLit(), hint: 'Glass first, then fireflies.' });
-  if (mossLit()) q.push({ name: 'What did the kite leave behind?', done: F('moss_epilogue'), hint: S.collected.moss_filep1 ? 'Talk to Old Wick by the Moon Lantern.' : 'A page fluttered down by the Moon Lantern, up on Moonwatch Summit.' });
+  if (mossLit()) q.push({ name: 'Sign the census', done: F('moss_epilogue'), hint: S.collected.moss_filep1 ? 'Talk to Old Wick by the Moon Lantern.' : 'Look for a loose page to the right of the Moon Lantern.' });
   if (F('moss_met_tansy')) q.push({ name: 'Side quest: Sparkbert the runaway', done: F('moss_sparkbert_home'), hint: 'Tansy’s pet firefly flew toward the spider caves.' });
   if (F('moss_met_shellby')) q.push({ name: 'Side quest: Captain Shellby’s spectacles', done: F('moss_specs_back'), hint: 'A little frog was admiring them.' });
   if (F('moss_met_chef')) q.push({ name: `Side quest: Sparkberries for the soup (${mossBerries()}/3)`, done: F('moss_soup'), hint: 'Bouncy place, wet place, old place. Look high.' });
   return q;
 }
 Object.assign(ISLANDS.moss, {
-  goal: mossGoal3, objective: mossObjective, encore: () => mossBeaconPuzzle(), quests: mossQuests3, map: { x: 270, y: 165 }, length: 'About 40 minutes',
+  goal: mossGoal3, objective: mossObjective, encore: () => mossBeaconPuzzle(), quests: mossQuests3, map: { x: 270, y: 165 },
   tag: 'Five lost fireflies. A silver moth. Who lit a second moon?',
-  intro: 'Once a year a silver moth flies upriver to wake the Hollow. Tonight the Moon Lantern that guides her goes dark. Down by the reeds a dozen little moons blink on, one after another. Which one will she follow?',
+  intro: 'Every night a silver moth flies upriver to wake the Hollow. Tonight the Moon Lantern that guides her goes dark. Down by the reeds a dozen little moons blink on, one after another. Which one will she follow?',
   bonus: () => [
     { name: 'Sparkbert’s flash code', done: F('moss_pet_got'), hint: F('moss_sparkbert_home') ? 'Real fireflies talk in flashes. Tansy says Sparkbert wants a word with you.' : 'First bring Sparkbert home to Tansy. He flew toward the spider caves.' },
     { name: 'Thornwater perfect run: no splash, no bump', done: F('moss_bonus_raft'), hint: 'Gloomble’s raft waits at the dock in Buffo’s Hideaway.' },
@@ -5532,7 +5540,7 @@ function mossBuffoTalk() {
       [null, 'A row of tiny lamps on the cart blinks in time with Zip. One has a little door lined with teeth.'],
       ['Buffo Brassbuckle', 'Moth collection! I mean, moth PROTECTION. A lamp with a lid keeps all sorts of trouble out.', { mood: 'wow' }],
       { choices: [
-        ['What’s the symbol on your cart?', [['Buffo Brassbuckle', 'That? My signature! A “B”, for Buffo.'], ['me', 'It looks more like a swirl of wind in a ring.'], ['Buffo Brassbuckle', 'It’s a very… CURLY B. Artistic! Next question!', { mood: 'wow' }], () => setF('moss_odd_swirl')]],
+        ['What’s the symbol on your cart?', [['Buffo Brassbuckle', 'That? My signature! A “B”, for Buffo.'], ['me', 'Your B has antennae.'], ['Buffo Brassbuckle', 'It’s a very… FRIENDLY B. Artistic! Next question!', { mood: 'wow' }], () => setF('moss_odd_swirl')]],
         ['What’s that smell?', [['Buffo Brassbuckle', 'My Secret-Recipe Polish! It smells like… flowers. Sea flowers. Engine… flowers.'], ['Buffo Brassbuckle', 'Don’t drink it. Or sniff it too much. Or think about it.'], () => setF('moss_odd_smell')]],
         ['Why come all the way here?', [['Buffo Brassbuckle', 'For the summit, of course! Best view in the islands for… polishing. Up high. Right next to the lantern. Purely for polishing reasons.'], () => setF('moss_odd_summit')]],
       ] },
@@ -5543,7 +5551,7 @@ function mossBuffoTalk() {
   }
   const n = mossFF();
   say([['Buffo Brassbuckle', rnd([
-    'My boss— er, my BUSINESS partner always says: never be late, Buffo! Tick, tock! Ha ha. Just a saying. Everybody says it.',
+    'Spot any silver wings? I’m compiling a list of very rare things. The shorter the better.',
     'Seen any big-eyed shadow creatures? No? Good! I mean, oh no. I mean… carry on!',
     'Is the rope bridge clear yet? Just asking! No reason! Shine on!',
     'Want your shoes polished? Your teeth? I once polished a lighthouse so bright the seagulls wore sunglasses.',
@@ -5560,7 +5568,7 @@ function mossBuffoTalk() {
         return false;
       } },
     { name: 'Buffo’s Cart', x: 1350, y: 1320, w: 130, h: 120, hint: 'Look at: Buffo’s cart', cond: () => !F('moss_reveal'),
-      talk() { setF('moss_odd_swirl'); say([[null, 'A gleaming push-cart with gold letters: “BUFFO’S BRILLIANT BUFFING. No Lantern Too Lofty!” Rags, brushes, tins of polish… and a brass badge on the side: a swirl of wind inside a ring.'], ['me', galeSeen() > 0 ? 'That’s no “B”. I KNOW that swirl. What is it doing on a polisher’s cart?' : 'That doesn’t look like a “B” to me. I’m sure I’ve seen that swirl somewhere before…']]); },
+      talk() { setF('moss_odd_swirl'); say([[null, 'BUFFO’S BRILLIANT BUFFING. The brass B has antennae. From inside the cart comes a tiny, muffled song.'], ['me', 'Either the polish can sing, or there’s something alive in there.']]); },
       draw(c, t) { mossCartDraw(c, t); }, model3d: (K) => moss3BuffoCart(K) },
   );
   const th = mossActor('moss_village', 'Shadow-Thorns'), th0 = th.talk;
@@ -5572,7 +5580,7 @@ function mossCartDraw(c, t) {
   for (const k of [-1, 1]) { circ(c, k * 46, -18, 18); fs(c, '#6a4028', 3); circ(c, k * 46, -18, 6); fs(c, '#c9a24a', 2); }
   rr(c, -66, -96, 132, 70, 8); fs(c, '#4a7ac0', 3); rr(c, -60, -90, 120, 18, 6); fs(c, '#e8a04a', 2);
   c.fillStyle = INK; c.font = '800 11px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText('BUFFO’S BUFFING', 0, -77);
-  mossGaleEmblem(c, 0, -50, 14, '#e8c860');
+  mossMark(c, 0, -50, 14, '#e8c860');
   c.beginPath(); c.moveTo(66, -60); c.lineTo(100, -86); c.lineWidth = 5; c.strokeStyle = INK; c.stroke();
   for (let i = 0; i < 3; i++) { rr(c, -50 + i * 26, -120 + Math.sin(t * 2 + i) * 2, 18, 24, 4); fs(c, ['#ff8fb8', '#ffd25a', '#62c6c9'][i], 2); }
 }
@@ -5586,7 +5594,7 @@ function moss3BuffoCart(K, o = {}) {
     for (const k of [-1, 1]) for (const zz of [-36, 36]) { moss3M(K, MOSS3G.ring(), moss3Mat({ col: '#5a3a24' }), k * 48, 18, zz, { s: [20, 20, 30] }); moss3M(K, MOSS3G.cyl(), brass, k * 48, 18, zz - 3, { s: [5, 6, 5], rx: Math.PI / 2 }); }
     K.picture({ x: 0, y: -74, z: 36, w: 130, h: 20, key: 'buffoSign', draw(c, w, h) { c.fillStyle = '#2a4a80'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffe29a'; c.font = '800 13px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 11px Nunito, sans-serif'; c.fillText('BUFFO’S BUFFING', w / 2, h / 2 + 1); } });
     moss3M(K, MOSS3G.cyl(), brass, 0, -40, 36, { s: [20, 3, 20], rx: Math.PI / 2 });
-    moss3GaleEmblem(K, 0, -40, 39.5, 15, { glow: 0.4 });
+    moss3Mark(K, 0, -40, 39.5, 15, { glow: 0.4 });
     K.cyl({ x: 84, y: -40, z: 0, r: 3, h: 70, col: '#5a3a24', rz: -0.9 });
     for (let i = 0; i < 5; i++) K.cyl({ x: -50 + i * 24, y: -96, z: -14 + (i % 2) * 22, r: 9, h: 22, col: ['#ff8fb8', '#ffd25a', '#62c6c9', '#9b7bff', '#e8524a'][i], metal: 0.3, rough: 0.35 });
     for (let i = 0; i < 3; i++) K.box({ x: -40 + i * 40, y: -100, z: 26, w: 26, h: 6, d: 14, col: ['#fff3d6', '#e8d8b8', '#fff'][i], r: 2 });
@@ -5618,7 +5626,8 @@ function mossWickTalk3(a) {
       ['Old Wick', 'It needs mending. Only amber sap is strong enough to hold moonlight.'],
       ['Old Wick', 'Grandmother Gnarl at the crossroads weeps the finest amber in the jungle. Getting it out of her is the trick.'],
       ['Old Wick', 'Four more fireflies are lost out there. Fireflies go where they feel safe: somewhere bouncy, somewhere dark, somewhere musical… and somewhere very, very old.'],
-      ['Old Wick', 'When you have FOUR in that jar, meet me in Foxfire Hollow, the root tunnel beside Grandmother Gnarl. I’ll teach you the Lanternkeeper’s secret.'],
+      ['Old Wick', 'Odd thing. The garden, the grotto and the pond have all reported silver specks. I’ve set out green field stands. Make a rubbing at each one.'],
+      ['Old Wick', 'When you have FOUR in that jar, meet me in Foxfire Hollow, the root tunnel beside Grandmother Gnarl. Bring the three rubbings and I’ll teach you the Lanternkeeper’s secret.'],
       { choices: [
         ['Anyone else I should know about?', [['Old Wick', 'A jolly fellow with a cart rolled in a week ago. Buffo something. Polished my kettle so bright I could see my nose hairs.'], ['Old Wick', 'Nice chap. Kept asking me the quickest way up to the summit, though. Every day for a week.'], ['Old Wick', 'And tonight the lantern cracks. Funny, that.'], () => setF('moss_odd_summit')]],
         ['I’m on it!', [['Old Wick', 'That’s the spirit! I’ll put the kettle on. I always put the kettle on.', { mood: 'happy' }]]],
@@ -5630,11 +5639,12 @@ function mossWickTalk3(a) {
   const n = mossFF();
   if (mossLit()) { say([['Old Wick', rnd(['Sixty-two years and I’ve never seen her shine brighter. Thank you, {name}.', 'Gloomble reads my star charts upside down. He says the stars look friendlier that way.', 'Kettle’s on! It’s always on. I think it’s been on since Tuesday.'])]]); return; }
   if (n < 4) { say([['Old Wick', `${n} of 5 Moon-fireflies! ${n > 1 ? 'I can feel the Hollow perking up.' : 'Off you go, then.'}`], ['Old Wick', `If I were a firefly… I might try ${mossNextFirefly3()}.`], ...(has('moss_glass') && !has('moss_sap') && !has('moss_mended') ? [['Old Wick', 'And don’t forget the glass. Grandmother Gnarl’s amber. She’s a tough audience.']] : [])]); return; }
+  if (!F('moss_rite') && mossMissingStudy()) { say([['Old Wick', mossStudyHint()]]); return; }
   if (!F('moss_rite')) { say([['Old Wick', 'Four! Then it’s time. Meet me in Foxfire Hollow, the root tunnel beside Grandmother Gnarl. I’ll be there before you. I know a shortcut. (It’s the laundry chute.)', { mood: 'happy' }]]); return; }
   if (n < 5) { say([['Old Wick', 'Moonglow suits you! Old Ember is the last. She’ll be somewhere VERY old: past the river, past the temple. Flash your light at anything that looks too dark.']]); return; }
   if (!F('moss_thorns')) { say([['Old Wick', 'All five! I can see them glowing through your backpack! Now, the shadow-thorns on the bridge. Use the jar on them.', { mood: 'happy' }]]); return; }
   if (!F('moss_reveal')) { say([['Old Wick', 'Up to the summit with you. And {name}… whatever’s up there is frightened. Frightened things bite. Be kind, and be careful.']]); return; }
-  say([['Old Wick', 'Buffo?! A Gale agent? And I let him polish my KETTLE. Go, {name}! Stop that machine!', { mood: 'angry' }]]);
+  say([['Old Wick', 'Buffo?! A collector? And I let him polish my KETTLE. Go, {name}! Stop that machine!', { mood: 'angry' }]]);
 }
 mossActor('moss_workshop', 'Old Wick').talk = mossWickTalk3;
 mossActor('moss_workshop', 'Star Chart').read = { title: 'Wick’s notes on the Moon-fireflies', style: 'book', text: '*Zip* — fastest of the five. Never sits still. Never.\n*Boing* — loves anything springy. Lives for heights.\n*Glimmer* — shy. Likes dark corners and spiders (!).\n*Hum* — sings along to frogs. Badly.\n*Old Ember* — oldest and wisest. Remembers the Moonwell, where the lantern was first lit, long ago.\n\nFireflies make COLD light: no fire, no heat. Must ask the fungi how they do it too.' };
@@ -5758,6 +5768,7 @@ function mossRite() {
   ]);
 }
 function mossFoxWickTalk() {
+  if (mossFF() >= 4 && !F('moss_rite') && !F('moss_census')) return mossStudyRoom();
   if (F('moss_rite')) { say([['Old Wick', rnd(['Flash with Q! The glyph stones by the far wall will show you.', 'Bioluminescence: light from life! Say it three times fast. I can’t.', 'The river next, {name}. Burn those thorns with a flash.', 'Did you know some fish in the deep, dark sea make their own light too? Little lanterns on their noses! Show-offs.'])]]); return; }
   if (mossFF() < 4) { say([['Old Wick', 'Ah! Exploring, are we? This is Foxfire Hollow. Those mushrooms glow all on their own: nobody lights them.'], ['Old Wick', `Come back with four Moon-fireflies (you have ${mossFF()}) and I’ll show you the Lanternkeeper’s secret.`]]); return; }
   say([
@@ -5800,6 +5811,7 @@ SCENES.moss_foxfire = {
         if (F('moss_rite')) { say([[null, 'The bowl still glows with cold, living light.']]); return; }
         if (F('moss_lumen')) { mossRite(); return; }
         if (mossFF() < 4) { say([[null, 'A stone bowl full of clear spring water, with six jars on a shelf beside it.'], ['Old Wick', 'Not yet, not yet! Four Moon-fireflies first.']]); return; }
+        if (!F('moss_census')) return mossStudyRoom();
         if (!F('moss_fox_talk')) { mossFoxWickTalk(); return; }
         openPuzzle(mossLumenPuzzle());
       } },
@@ -6040,7 +6052,7 @@ function mossWho() {
   const G = 'Gloomble'; let right = false;
   const wrong = (who, why) => [who, [[G, why, { mood: 'sad' }], () => setF('moss_who_wrong')]];
   say([
-    [G, F('moss_who_wrong') ? 'Think! A cart. A swirl. Oil that isn’t polish. And “shine on”. WHO is the nice man?' : 'Oil that isn’t polish. A machine that grows thorns. Crates with a swirl. So WHO is the nice man?'],
+    [G, F('moss_who_wrong') ? 'Think! A cart. A B with antennae. Oil that isn’t polish. And “shine on”. WHO is the nice man?' : 'Oil that isn’t polish. A machine that grows thorns. Cages with a B. So WHO is the nice man?'],
     { choices: [
       wrong('Old Wick, the Lanternkeeper', 'The kettle man? He smells of pickles and paint, not boats. And he hasn’t got a cart!'),
       ['Buffo, the lantern-polisher', [() => { right = true; }]],
@@ -6057,13 +6069,13 @@ function mossReveal() {
     { face: 'me', dir: -1 },
     { say: [
       ['Buffo Brassbuckle', 'Well, well, WELL. Shine on, sunshine. Snooping, are we?', { mood: 'smug' }],
-      ['me', galeSeen() > 0 ? 'You’re with the Gale! The hammer, the thorns, that engine… it was YOU all along!' : 'The hammer, the thorns, that engine… it was YOU all along!'],
-      ['Buffo Brassbuckle', 'Guilty as charged! Buffo Brassbuckle, Gale Agent, Second Class. The polishing is just a hobby. I am VERY good at it, though.', { mood: 'happy' }],
+      ['me', 'Why turn the lights off if you’re selling lamps?'],
+      ['Buffo Brassbuckle', 'Lamp sales? Pennies. But a ticket to see the last Moonmoth in the world? I can charge whatever I want.', { mood: 'happy' }],
       ['Gloomble', 'You said you were my FRIEND! You said if I tapped the lantern, the hurting would stop!', { mood: 'sad' }],
       ['Buffo Brassbuckle', 'And it did stop! For almost an hour! You’re welcome.'],
     ] },
-    { do: () => { b.look = MOSS_BUFFO_GALE; sfx('whoosh'); burst(b.x, b.y - 60, ['#e8a04a', '#fff3d6', '#5a6274'], 18); } },
-    { say: [[null, 'Buffo whips off his apron. Underneath: a slate-grey Gale coat with a brass swirl on the chest.'], ['Buffo Brassbuckle', 'The Captain wants this Hollow DARK. And I always deliver. Starting with… THOSE.', { mood: 'smug' }]] },
+    { do: () => { b.look = MOSS_BUFFO_COLLECTOR; sfx('whoosh'); burst(b.x, b.y - 60, ['#e8a04a', '#fff3d6', '#5a6274'], 18); } },
+    { say: [[null, 'Buffo whips off his apron. A row of tiny glass cases clinks together.'], ['Buffo Brassbuckle', 'I’ll use a little live bait. Ooh, five pieces in one jar. How handy!', { mood: 'smug' }]] },
     { do: () => { take('moss_jar'); sfx('whoosh'); flash('#ffffff', 0.5); burst(P.x, P.y - 60, ['#f4ff9e', '#fff'], 16); } },
     { say: [[null, 'Buffo flicks his polishing rag. A gust of wind snatches the firefly jar right out of your hands and into his!'], ['me', 'HEY! Give those back!'], ['Buffo Brassbuckle', 'Toodle-oo, sunshine! Mind the thorns!', { mood: 'happy' }]] },
     { walk: 'Buffo Brassbuckle', to: 1290, speed: 320 },
@@ -6086,7 +6098,7 @@ SCENES.moss_hideout = {
     c.fillStyle = '#241a34'; c.fillRect(0, 60, 1600, 410);
     for (const x of [280, 360]) { rr(c, x - 26, 400, 52, 60, 10); fs(c, '#6a4a30', 3); }
     rr(c, 520, 380, 200, 16, 4); fs(c, '#6a4a30', 3); rr(c, 540, 300, 160, 80, 4); fs(c, '#3a6ab0', 3);
-    for (const x of [820, 900]) { rr(c, x - 34, 392, 68, 68, 4); fs(c, '#7a5a3a', 3); mossGaleEmblem(c, x, 426, 18); }
+    for (const x of [820, 900]) { rr(c, x - 34, 392, 68, 68, 4); fs(c, '#7a5a3a', 3); mossMark(c, x, 426, 18); }
     c.fillStyle = '#0e2a3a'; c.fillRect(1180, 470, 420, 80);
     if (!MOSS_HIDE.boatGo && !F('moss_reveal')) { c.save(); c.translate(MOSS_HIDE.boat, 470); mossCartDraw(c, T); c.restore(); }
   },
@@ -6104,12 +6116,12 @@ SCENES.moss_hideout = {
     { name: 'Polish Barrels', x: 320, y: 460, w: 120, h: 90, hint: 'Look at: polish barrels',
       talk() { mossClue('oil', [[null, 'Two big barrels stencilled “BUFFO’S SECRET-RECIPE POLISH”. You pry a lid open. Black, thick, slippery…'], ['me', F('moss_odd_sap') ? 'This isn’t polish. It’s ENGINE OIL! The same stuff that oozes out of the shadow-thorns!' : 'This isn’t polish. It’s ENGINE OIL! What does a lantern-polisher want with barrels of engine oil?']]); } },
     { name: 'Blueprint', x: 620, y: 460, w: 200, h: 170, hint: 'Look at: papers on the bench',
-      talk() { openNote({ title: 'A blueprint, pinned to the bench', style: 'paper', text: '*THE GLOOM ENGINE* (Mk. II), designed by T.\nDrinks light. Puffs out shadow. Grows shadow-thorns along its root-pipes.\n*Step 1.* Bury root-pipes under the jungle. Test engine nightly. QUIETLY.\n*Step 2.* Keep the Hollow DARK until the hero relights the lantern.\n*Step 3.* ??? (Ask T. about step 3.)\nNOTE: the big glass eye is VERY delicate. Do not flash bright lights at it. Seriously. — T.' }); mossClue('print', [['me', 'A machine that makes the dark… and the thorns! And it has a weak spot: its big glass eye hates bright light.']]); } },
-    { name: 'Gale Crates', x: 860, y: 460, w: 160, h: 90, hint: 'Look at: crates',
-      talk() { mossClue('crate', [[null, F('moss_odd_swirl') ? 'Wooden crates, each stamped with a swirl of wind inside a brass ring. You have seen that swirl before, on the side of a very shiny cart.' : 'Wooden crates, each stamped with a swirl of wind inside a brass ring.'], ['me', galeSeen() > 0 ? 'I know that mark. It’s the emblem of the Gale, the sky-pirate crew!' : 'The same swirl as on Gloomble’s hammer. Whose mark IS that?']]); } },
+      talk() { openNote({ title: 'A blueprint, pinned to the bench', style: 'paper', text: '*THE GLOOM ENGINE* (Mk. II), patent pending.\nBurns oil. Puffs out shadow. Grows shadow-thorns along its root-pipes.\n*Step 1.* Bury root-pipes under the jungle. Test engine nightly. QUIETLY.\n*Step 2.* Smother the old lamps with smoke. Set out new ones.\n*Step 3.* Copy every firefly flash. Shut lid on first flutter.\nNOTE: the big glass eye is VERY delicate. Do not flash bright lights at it. Seriously.' }); mossClue('print', [['me', 'A machine that makes the dark… and the thorns! And it has a weak spot: its big glass eye hates bright light.']]); } },
+    { name: 'Velvet Cages', x: 860, y: 460, w: 160, h: 90, hint: 'Look at: crates',
+      talk() { mossClue('crate', [[null, 'Twenty-seven little cages. A velvet cushion and a water dish in each. The locks are stamped with a brass B that has antennae.'], ['me', F('moss_odd_swirl') ? 'The same stamp as on the polisher’s cart!' : 'There’s a B on Gloomble’s hammer too.']]); } },
     { name: 'Speaking Tube', x: 1060, y: 460, w: 60, h: 140, hint: 'Listen: speaking tube',
-      talk() { setF('moss_tube'); say([[null, 'A brass tube coming out of the rock. You put your ear to it…'], [null, '“…tick… tock… Agent B. Report. Is the Hollow dark? …tick… Is the Siphon in place? …tock…”'], ['me', galeSeen() > 0 ? 'A Siphon! So THAT’S what all this is for. But where have they hidden it?' : 'Siphon? What’s a Siphon?']]); } },
-    { name: 'Buffo’s Cot', x: 470, y: 460, w: 120, h: 60, read: { title: 'Buffo’s cot', style: 'paper', text: 'A tidy little cot with a frilly pillow. Embroidered on it: *SHINE ON, BUFFO.*\nOn the side table: a teapot, a polishing rag, and a postcard of a huge flying fortress made of clouds and brass, with “WISH YOU WERE HERE” written on the back. It isn’t signed.' } },
+      talk() { setF('moss_tube'); say([[null, 'You put your ear to the tube. A tiny voice is singing in a language you don’t know.'], ['Gloomble', 'A singing beetle. He said he was letting it go last week.']]); } },
+    { name: 'Buffo’s Cot', x: 470, y: 460, w: 120, h: 60, read: { title: 'Buffo’s cot', style: 'paper', text: 'A tidy little cot with a frilly pillow. Embroidered on it: *SHINE ON, BUFFO.*\nOn the side table: a teapot, a polishing rag, and a circus poster. “See the world’s LAST singing beetle!” The date has been crossed out and changed six times.' } },
     { name: 'Buffo Brassbuckle', x: 40, y: 460, look: MOSS_BUFFO, voice: 0.95, passive: true, cond: () => MOSS_HIDE.buffo },
     { name: 'Thornwater Dock', x: 1300, y: 452, w: 140, h: 120, hint: 'Take Gloomble’s raft', cond: () => F('moss_reveal'),
       talk() {
@@ -6150,8 +6162,8 @@ moss3Scene('moss_hideout', {
     // the cot and tea set
     K.box({ x: 470, y: 450, z: -110, w: 120, h: 20, d: 60, col: '#8a6a9a', tex: 'fabric', r: 6 }); K.box({ x: 420, y: 436, z: -110, w: 34, h: 14, d: 40, col: '#fff3d6', r: 6 });
     K.lathe({ x: 520, y: 440, z: -80, pts: [[0, 0], [9, 0], [11, -8], [6, -14], [0, -14]], col: '#e8524a', rough: 0.3 });
-    // Gale crates, stacked
-    for (const [x, y, z, s] of [[830, 460, -80, 64], [900, 460, -70, 60], [860, 396, -80, 56], [960, 460, -150, 70]]) { K.box({ x, y, z, w: s, h: s, d: s, col: '#7a5a3a', tex: 'planks', tile: 40, r: 3, cast: true }); moss3GaleEmblem(K, x, y - s / 2, z + s / 2 + 1, s * 0.3, { glow: 0.18 }); }
+    // Travelling cages, stacked
+    for (const [x, y, z, s] of [[830, 460, -80, 64], [900, 460, -70, 60], [860, 396, -80, 56], [960, 460, -150, 70]]) { K.box({ x, y, z, w: s, h: s, d: s, col: '#7a5a3a', tex: 'planks', tile: 40, r: 3, cast: true }); moss3Mark(K, x, y - s / 2, z + s / 2 + 1, s * 0.3, { glow: 0.18 }); }
     // the speaking tube
     K.cyl({ x: 1060, y: 460, z: -40, r: 6, h: 120, col: '#c9a24a', metal: 0.85, rough: 0.25 }); K.cone({ x: 1060, y: 340, z: -40, r: 16, h: 24, col: '#c9a24a', metal: 0.85, rough: 0.25, rx: Math.PI });
     // the underground stream and the dock
@@ -6160,7 +6172,7 @@ moss3Scene('moss_hideout', {
     moss3Halo(1300, 400, -100, 160, '#9ff0ff', 0.25);
     if (!rev) { const bt = K.group({ x: MOSS_HIDE.boat, y: 470, z: -40 }); K.into(bt, () => moss3BuffoCart(K, { z: 0 })); }
     // a map of the Hollow on the wall, with the summit circled
-    K.picture({ x: 940, y: 290, z: Z + 12, w: 140, h: 100, key: 'buffomap2', glow: 0.2, draw(c, w, h) { c.fillStyle = '#e8dcb8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#6a5a3a'; c.lineWidth = 2; c.beginPath(); c.moveTo(10, 80); c.quadraticCurveTo(50, 30, 70, 20); c.quadraticCurveTo(90, 30, 130, 80); c.stroke(); c.strokeStyle = '#e8524a'; c.lineWidth = 3; c.beginPath(); c.arc(70, 22, 12, 0, TAU); c.stroke(); c.fillStyle = '#e8524a'; c.font = '800 11px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText('SIPHON HERE!', w / 2, 94); } });   // the words sit along the bottom, clear of the glyph stone that floats in front of this wall
+    K.picture({ x: 940, y: 290, z: Z + 12, w: 140, h: 100, key: 'buffomap2', glow: 0.2, draw(c, w, h) { c.fillStyle = '#e8dcb8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#6a5a3a'; c.lineWidth = 2; c.beginPath(); c.moveTo(10, 80); c.quadraticCurveTo(50, 30, 70, 20); c.quadraticCurveTo(90, 30, 130, 80); c.stroke(); c.strokeStyle = '#e8524a'; c.lineWidth = 3; c.beginPath(); c.arc(70, 22, 12, 0, TAU); c.stroke(); c.fillStyle = '#e8524a'; c.font = '800 11px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText('MOTH TRAP!', w / 2, 94); } });   // the words sit along the bottom, clear of the glyph stone that floats in front of this wall
     moss3GlyphHints(K, this);
     moss3Shrooms(K, 228, 460, -150, 0.7, MOSS_VIO); moss3Shrooms(K, 1120, 460, -60, 0.6, MOSS_TEAL);   // was at x 160, right behind the player where they arrive
     moss3Flies(0, 1600, 120, 440, 14, { z1: -280, z2: 60, cols: ['#9ff0ff', '#c8b8ff'] });
@@ -6273,7 +6285,7 @@ SCENES.moss_rapids = {
     { name: 'Gloomble', x: 400, y: 448, w: 90, h: 100, voice: 0.9, passive: true, bubbleY: 330,
       update(dt, a) { const p = MOSS_RAFT_P; if (MOSS_RAFT.done) { a.x += (4470 - a.x) * Math.min(1, dt * 3); a.y = 460; return; } a.x = p.x + 46; a.y = p.y; },
       model3d: (K) => { const g = K.group({ z: -26, dynamic: true }); let u; K.into(g, () => { u = moss3Gloomble(K, () => ({ goggles: true, happy: false, scared: STORY.danger > 0.5, s: 0.85 }), { s: 0.85 }); }); return u; } },   // towards the back of the raft, so the player beside him is not standing inside him
-    { name: 'Buffo Brassbuckle', x: 1200, y: 440, look: MOSS_BUFFO_GALE, voice: 0.95, passive: true, cond: () => !MOSS_RAFT.trial,
+    { name: 'Buffo Brassbuckle', x: 1200, y: 440, look: MOSS_BUFFO_COLLECTOR, voice: 0.95, passive: true, cond: () => !MOSS_RAFT.trial,
       update(dt, a) { a.x = MOSS_RAFT.boat; a.y = 440 - MOSS_RAFT.balloon * 0; if (MOSS_RAFT.balloon) { MOSS_RAFT.balloon += dt * 0.6; a.y = 400 - (MOSS_RAFT.balloon - 1) * 260; } } },
     { name: 'Buffo’s Boat', x: 1200, y: 470, w: 140, h: 100, passive: true, cond: () => !MOSS_RAFT.trial, update(dt, a) { a.x = MOSS_RAFT.boat; }, model3d: (K) => { moss3BuffoCart(K, { z: 0 }); } },
     { name: 'Teapot Balloon', x: 4300, y: 380, w: 80, h: 80, passive: true, cond: () => MOSS_RAFT.balloon > 0 && !MOSS_RAFT.trial, update(dt, a) { a.x = MOSS_RAFT.boat; a.y = 330 - (MOSS_RAFT.balloon - 1) * 260; },
@@ -6347,7 +6359,7 @@ moss3Scene('moss_rapids', {
 // ============================================================
 // v3: Gloomble's burrow — the sympathetic twist (a "friend" with a cart talked him into it)
 // ============================================================
-ITEMS.moss_hammer = { name: 'Tapping-Hammer', desc: 'A little brass hammer. Stamped on the handle: a swirl of wind inside a ring. It smells of engine oil.', icon(c) { rr(c, 28, 24, 8, 34, 3); fs(c, '#6a4a30', 2.5); rr(c, 14, 10, 36, 16, 5); fs(c, '#d8b04a', 2.5); mossGaleEmblem(c, 32, 46, 5, '#e8c860'); } };
+ITEMS.moss_hammer = { name: 'Tapping-Hammer', desc: 'A little brass hammer. Stamped on the handle: a B with antennae. It smells of engine oil.', icon(c) { rr(c, 28, 24, 8, 34, 3); fs(c, '#6a4a30', 2.5); rr(c, 14, 10, 36, 16, 5); fs(c, '#d8b04a', 2.5); mossMark(c, 32, 46, 5, '#e8c860'); } };
 {
   const B = SCENES.moss_burrow, g = mossActor('moss_burrow', 'Gloomble'), u0 = g.use;
   B.pickups.push({ key: 'moss_hammerp', item: 'moss_hammer', x: 410, y: 296, cond: () => F('moss_gloom_talk') });
@@ -6382,7 +6394,7 @@ ITEMS.moss_hammer = { name: 'Tapping-Hammer', desc: 'A little brass hammer. Stam
     say([['Gloomble', !sh ? 'The dusk-beetle wings are up on my shelf, next to the hammer. You’ll have to jump. I’d get them, but I’m busy being sad.' : !si ? (F('moss_silk_given') ? 'Tie the wings together with something strong!' : 'Something strong to tie them… the spider lady in Webhollow Grotto spins the strongest thread in the Hollow. She’s scared of the dark, though.') : 'Wings and thread! Tie them together in your Backpack!']]);
   };
   g.use = function (id, a) {
-    if (id === 'moss_hammer') { say([['Gloomble', 'That’s the hammer the nice man gave me. Look, there’s a swirly mark on the handle. Same as on his cart.', { mood: 'sad' }]]); return true; }
+    if (id === 'moss_hammer') { say([['Gloomble', 'That’s the hammer the nice man gave me. Look, there’s a B with antennae on the handle. Same as on his cart.', { mood: 'sad' }]]); return true; }
     if (id !== 'moss_goggles') return u0.call(this, id, a);
     take('moss_goggles');
     say([[null, 'You slip the Dusk Goggles over Gloomble’s enormous eyes and tie the moonsilk strap behind his floppy ears.'],
@@ -6390,7 +6402,7 @@ ITEMS.moss_hammer = { name: 'Tapping-Hammer', desc: 'A little brass hammer. Stam
       ['Gloomble', 'Oh! OH! It doesn’t sting! I can see you! You have a FACE! It’s a nice face!', { mood: 'happy' }],
       ['Gloomble', 'And those little blue dots on the walls… is that glowmoss? I thought glowmoss was just pain shaped like dots!'],
       () => { setF('moss_gloom_happy'); sfx('magic'); badge('moss_friend'); },
-      ['Gloomble', 'Now I can see properly… wait. That swirl on the hammer. The nice man has crates and crates with that swirl, down the secret tunnel behind my bed.'],
+      ['Gloomble', 'Now I can see properly… wait. That B on the hammer. The nice man has crates and crates with that B, down the secret tunnel behind my bed.'],
       ['Gloomble', 'He goes down there every night. He said never, EVER follow him.'],
       ['me', 'Then that’s exactly where we’re going.'],
       ['Gloomble', 'Ooh. Sneaky. I like sneaky. Follow me!', { mood: 'happy' }]]);
@@ -6404,7 +6416,7 @@ ITEMS.moss_hammer = { name: 'Tapping-Hammer', desc: 'A little brass hammer. Stam
 const MOSS_MB = { t: 0, over: false, smog: [1, 1, 1], spot: 0, spotT: 0, eye: 0, eyeT: 0, spikes: [], sweep: -1, sweepT: 3, blobT: 2.5, ouch: 0, hurtWas: 0, beam: null, phase: 1, boom: -9, call: 0 };
 const MOSS_MB_SPOTS = [[1060, 390, 'Down LOW, by the roots!'], [1340, 290, 'On the ROCK ledge!'], [1520, 165, 'Way up HIGH!']];
 const MOSS_MB_EYE = [1300, 250];
-const MOSS_EPI = { flare: 0, siphon: 0, kite: 0, kx: -600, ky: 60, sx: 850, sy: 150 };
+const MOSS_EPI = { ending: false };
 const mossMBActive = () => F('moss_mboss_on') && !F('moss_mboss_done') && !MOSS_MB.over && !!STORY.boss;
 function mossMBReset() { Object.assign(MOSS_MB, { t: 0, over: false, smog: [1, 1, 1], spot: 0, spotT: 0, eye: 0, eyeT: 0, spikes: [], sweep: -1, sweepT: 3, blobT: 2.5, ouch: 0, hurtWas: 0, beam: null, phase: 1, call: 0 }); }
 function mossLampOn(i) { if (!F('moss_lamp' + i)) return false; if (F('moss_mboss_on') && !F('moss_mboss_done') && MOSS_MB.smog[i]) return false; return true; }
@@ -6556,7 +6568,7 @@ function mossEngineIntro() {
     { do: () => { setF('moss_mboss_on'); setMusic('moss_boss'); shake(10, 1.2); sfx('chug'); } },
     { cam: 1240, t: 1.0 },
     { say: [
-      ['Buffo Brassbuckle ', 'Behold! The GLOOM ENGINE! She drinks light and burps out shadow!', { mood: 'smug' }],
+      ['Buffo Brassbuckle ', 'Behold! The GLOOM ENGINE! She eats oil and burps out shadow!', { mood: 'smug' }],
       [null, 'Black smoke rolls over the lamps. Far below, a string of bright little mouths opens along the river.'],
       ['Buffo Brassbuckle ', 'When the moth comes, she’ll fly straight into my jar. A silver moth under glass! Name your price, sunshine!'],
       ['Gloomble ', 'Take your hand off the light, {name}. I want to show you something I can ONLY see in the dark.'],
@@ -6634,7 +6646,7 @@ function mossEngineDown() {
     { do: () => { bossBar(null); shake(14, 1.6); sfx('crack'); flash('#ffffff', 1); MOSS_MB.boom = T; } },
     { wait: 1.3 },
     { say: [
-      [null, F('moss_quiet') ? 'Two silver wings fill the sky. One beat. Buffo’s glass eye pops like a bubble, and a hundred little brass jaws snap shut on empty air.' : 'The Gloom Engine’s eye swells with moonlight… wobbles… and goes off like a giant sneeze. FWOOMPH! Every scrap of shadow it ever swallowed bursts out as harmless black glitter.'],
+      [null, F('moss_quiet') ? 'Two silver wings fill the sky. One beat. Buffo’s glass eye pops like a bubble, and a hundred little brass jaws snap shut on empty air.' : 'The Gloom Engine’s eye swells with moonlight… wobbles… and goes off like a giant sneeze. FWOOMPH! The smoke rains down as harmless black glitter.'],
       ['Buffo Brassbuckle ', 'My ENGINE! My beautiful— ACHOO! I’m covered in my own polish!', { mood: 'angry' }],
       [null, 'Gloomble pounces and ties Buffo up with Auntie Eightknit’s leftover moonsilk. Neatly. With a bow.'],
       ['Gloomble ', 'That’s for the hammer. And for the cocoa. Which was NOT very good.', { mood: 'angry' }],
@@ -6642,7 +6654,7 @@ function mossEngineDown() {
     { do: () => { setF('moss_mboss_done'); setMusic('moss'); badge('moss_engine'); if (!MOSS_MB.ouch) badge('moss_flawless'); snapPhoto('Lights out for the Gloom Engine!', 'moss_photo_engine'); } },
   ]);
 }
-// the finale and the epilogue: the lantern relit… and the Siphon drinks the flare
+// the finale and the epilogue: the last Moonmoth has company
 function mossFinale3() {
   say([
     [null, 'You unscrew the lid of the firefly jar. Zip, Boing, Glimmer, Hum and Old Ember spiral out in a ribbon of light… and into the Moon Lantern.'],
@@ -6664,43 +6676,31 @@ function mossFinale3() {
   ], mossEpilogue);
 }
 function mossEpilogue() {
-  const again = galeSeen() > 0;   // the player has already found a Siphon on another island
   cutscene([
-    { do: () => { MOSS_EPI.flare = 1; flash('#ffffff', 1); shake(9, 1.2); sfx('zap'); } },
-    { say: [[null, 'Then the lantern FLARES. A blinding burst of silver, brighter than anything you have ever seen…']] },
-    { do: () => { MOSS_EPI.siphon = 1; MOSS_EPI.sx = 850; MOSS_EPI.sy = 150; sfx('steam'); } },
-    { cam: 850, t: 0.9 },
+    { cam: 1120, t: .6 },
     { say: [
-      [null, '…and the light BENDS. It pours into something tucked up inside the lantern’s crown: a brass gadget with a glass belly. It gulps the flare down, and its belly glows moon-silver.'],
-      ['me', again ? 'A Siphon. ANOTHER one!' : F('moss_tube') ? 'The Siphon from the speaking tube!' : 'What IS that thing?'],
-      ['me', 'Buffo never polished anything. That’s what he put inside the crown!'],
-      ['Buffo Brassbuckle  ', 'The moth was for my collection. The flare, though? That belongs to the Captain. Every drop.', { mood: 'smug' }],
-      ['Gloomble ', 'Then how come I can see your face?'],
-      [null, 'A little firefly has landed on Buffo’s nose. Short, long, short. Something in the trees answers.'],
+      ['Buffo Brassbuckle  ', 'Do you know what people will pay to see the last silver Moonmoth?'],
+      ['Gloomble ', 'Which one?'],
+      [null, 'Three little faces peek around a leaf. Buffo opens his mouth. For once, nothing comes out.'],
+      ['Tansy Glimmer', 'We’re keeping your cart. Twenty-seven more cages to open. You can start with the one that’s singing.'],
+      [null, 'A beetle steps onto Buffo’s moustache, clears its throat, and begins a very long song.'],
     ] },
-    { do: () => { MOSS_EPI.kite = 1; MOSS_EPI.kx = -500; sfx('whoosh'); } },
-    { until: () => MOSS_EPI.kx > 640 },
-    { say: [['Brine', 'OI! Brassbuckle! Get in, you shiny-headed noodle!', { mood: 'angry' }], ['Bramble', 'Hello! Sorry! Lovely lantern! Sorry!', { mood: 'happy' }]] },
-    { do: () => { MOSS_EPI.siphon = 2; MOSS_EPI.kite = 2; sfx('whoosh'); burst(1120, 380, ['#ffffff', '#e8f0ff'], 16); } },
-    { wait: 1.2 },
-    { say: [[null, 'The Siphon wriggles free of the lantern and zips into Bramble’s enormous hands. A gust snaps the moonsilk, and Buffo scrambles up the kite’s rope ladder.'], ['Buffo Brassbuckle  ', 'Toodle-oo, sunshine! SHINE ON!', { mood: 'happy' }]] },
-    { do: () => { MOSS_EPI.kite = 3; sfx('whoosh'); } },
-    { wait: 1.6 },
+    { cam: 850, t: .6 },
     { do: () => { setF('moss_epi_page'); sfx('page'); } },
-    { say: [[null, 'The kite whooshes off into the night, toward Driftwind Harbor. Something flutters down behind it: a page, stamped with a swirl of wind inside a brass ring.']] },
+    { say: [['Old Wick', 'There’s one more signature I need in my field book. The page is beside the lamp.']] },
     { cam: null },
   ]);
 }
 function mossEpilogueEnd() {
-  if (F('moss_epilogue') || MOSS_EPI.ending) return;   // it can be started by the page, by Wick, or by a reload: only ever once
+  if (F('moss_epilogue') || MOSS_EPI.ending) return;
   MOSS_EPI.ending = true;
-  const again = galeSeen() > 0;
   say([
-    ['Old Wick', 'The Gale… I thought they were just an old sailor’s story.', { mood: 'sad' }],
-    ...(again ? [['me', 'Another work order. Another stolen flare. And the same brass ring on every page.']]
-      : [['me', 'They wanted the lantern lit. They wanted me to MEND it!'], ['me', 'What does the Gale want with bottled moonlight?']]),
-    ['Old Wick', 'Look at the clouds over Driftwind Harbor. They’re moving AGAINST the wind. And in the middle of them… is that a shape? Like a crown, made of storm?'],
-    ['Old Wick', again ? 'Then somebody had better get there before they fill the last one. Keep your eyes open.' : 'Whatever the Gale is building, it runs on stolen light. Keep your eyes open.', { mood: 'sad' }],
+    ['Old Wick', 'Have a look. Did I leave enough room for your name?'],
+    ['me', 'You left half the page blank.'],
+    ['Old Wick', 'I thought we could keep a place for all the things we haven’t seen yet.'],
+    ...(S.voyages?.moss?.ending === 0 ? [[null, 'A chorus starts up in the branches. The three smallest moths fold their wings.']]
+      : S.voyages?.moss?.ending === 1 ? [[null, 'One tug on a bell rope below. Beetles arrive with tiny folded blankets.']] : []),
+    [null, getF('moss_habitat') === 'garden' ? 'Down in the garden three hungry mouths get to work on the apple trees.' : 'Three tiny reflections wobble across the pond. A long low note ripples the water.'],
     [null, 'One by one, the shutters at Fern Bend close. There are hundreds of stars in the water.'],
     ['Gloomble ', 'Oh. There you are.', { mood: 'happy' }],
     ['Old Wick', 'Our first Keeper of the Dark. And for you, {name}… kneel down, would you? Mind the paint.'],
@@ -6720,12 +6720,12 @@ function mossEpilogueEnd() {
   wk.talk = function () {
     if (mossLit() && F('moss_epi_page') && !F('moss_epilogue')) {
       if (S.collected.moss_filep1) { mossEpilogueEnd(); return; }
-      say([['Old Wick', 'Something fell from that kite, over by the lantern. Pick it up, would you? My knees have retired for the night.']]); return;
+      say([['Old Wick', 'My census page is over by the lantern. Pick it up, would you? My knees have retired for the night.']]); return;
     }
     return wkt.call(this);
   };
   const gl = act('Gloomble '), glt = gl.talk;
-  gl.talk = function () { if (mossNeedsPlan()) return mossEngineChoice(); if (mossMBActive()) { say([['Gloomble ', MOSS_MB.phase === 2 ? `The crack is ${MOSS_MB_SPOTS[MOSS_MB.spot][2].toLowerCase()} Flash it!` : MOSS_MB.phase === 3 ? 'Wait for the big eye to open, then flash it from the rock ledge!' : 'Flash the smothered lamps! Stand right next to them!']]); return; } return glt.call(this); };
+  gl.talk = function () { if (mossBroodReady()) return mossLaunchBrood(); if (mossNeedsPlan()) return mossEngineChoice(); if (mossMBActive()) { say([['Gloomble ', MOSS_MB.phase === 2 ? `The crack is ${MOSS_MB_SPOTS[MOSS_MB.spot][2].toLowerCase()} Flash it!` : MOSS_MB.phase === 3 ? 'Wait for the big eye to open, then flash it from the rock ledge!' : 'Flash the smothered lamps! Stand right next to them!']]); return; } return glt.call(this); };
   const ml = act('Moon Lantern');
   ml.use = function (id) {
     if (id === 'moss_mended') {
@@ -6739,12 +6739,14 @@ function mossEpilogueEnd() {
       if (!F('moss_mboss_done')) { say([['me', 'Not yet. It isn’t safe up here.']]); return true; }
       if (!F('moss_glass_in')) { say([['me', 'The lantern has no glass in it. The fireflies would fly right out. I need to fit the Moonglass first.']]); return true; }
       if (mossLit()) { say([['me', 'It’s already shining.']]); return true; }
+      if (mossBroodReady()) { mossLaunchBrood(); return true; }
+      if (typeof atlasGate === 'function' && atlasGate('moss')) return true;
       mossFinale3(); return true;
     }
     return false;
   };
   const mlt = ml.talk;
-  ml.talk = function () { if (mossNeedsPlan()) return mossEngineChoice(); if (!mossLit() && F('moss_mboss_done')) { say([[null, F('moss_glass_in') ? 'The mended Moonglass sits snug in the lantern frame, waiting for its fireflies.' : 'The Moon Lantern hangs empty in its stone arch.'], ['me', F('moss_glass_in') ? 'Now the fireflies. (Use the Firefly Jar on the lantern.)' : has('moss_mended') ? 'Time to fit the mended Moonglass. (Use it on the lantern.)' : has('moss_sap') ? 'I should combine the glass with the amber sap first.' : 'I still need to mend the Moonglass. Grandmother Gnarl’s amber sap!']]); return; } return mlt.call(this); };
+  ml.talk = function () { if (mossBroodReady()) return mossLaunchBrood(); if (mossNeedsPlan()) return mossEngineChoice(); if (!mossLit() && F('moss_mboss_done')) { say([[null, F('moss_glass_in') ? 'The mended Moonglass sits snug in the lantern frame, waiting for its fireflies.' : 'The Moon Lantern hangs empty in its stone arch.'], ['me', F('moss_glass_in') ? 'Now the fireflies. (Use the Firefly Jar on the lantern.)' : has('moss_mended') ? 'Time to fit the mended Moonglass. (Use it on the lantern.)' : has('moss_sap') ? 'I should combine the glass with the amber sap first.' : 'I still need to mend the Moonglass. Grandmother Gnarl’s amber sap!']]); return; } return mlt.call(this); };
   // the moss lamps: smothered by the engine's shadow during the fight
   MOSS_LAMPS.forEach((l, i) => {
     const a = act(l.name), t0 = a.talk;
@@ -6762,31 +6764,25 @@ function mossEpilogueEnd() {
   SM.actors.push(
     // before the reveal: the jolly polisher "polishing" the lantern
     { name: 'Buffo Brassbuckle', x: 760, y: 460, look: MOSS_BUFFO, voice: 0.95, cond: () => F('moss_boss_done') && !F('moss_reveal'),
-      talk() { say([['Buffo Brassbuckle', rnd(['Don’t mind me, sunshine! Just giving the lantern’s crown a little buff. Up inside. Where nobody looks. For… shininess.', 'Off you go after that beastie! Down the hole! Shoo, shoo! I’ll keep an eye on things up here.', 'Lovely view from up here. Perfect for, ah, polishing. Tick, tock! Ha. Just a saying.'])]]); },
-      use(id) { if (id === 'moss_hammer') { say([['Buffo Brassbuckle', 'A hammer? Never seen it before in my LIFE. Lots of hammers have swirls on. Very fashionable. Shine on!', { mood: 'wow' }], ['me', 'He’s sweating. Polishers don’t sweat.']]); return true; } return false; } },
+      talk() { say([['Buffo Brassbuckle', rnd(['Don’t mind me, sunshine! Just giving the lantern’s crown a little buff. Up inside. Where nobody looks. For… shininess.', 'Off you go after that beastie! Down the hole! Shoo, shoo! I’ll keep an eye on things up here.', 'Lovely view from up here. Perfect for, ah, polishing. Love watching the moths fly by.'])]]); },
+      use(id) { if (id === 'moss_hammer') { say([['Buffo Brassbuckle', 'A hammer? Never seen it before in my LIFE. Lots of hammers have my initial. Very fashionable. Shine on!', { mood: 'wow' }], ['me', 'He’s sweating. Polishers don’t sweat.']]); return true; } return false; } },
     // during the fight: the driver of the Gloom Engine
-    { name: 'Buffo Brassbuckle ', x: 1100, y: 316, look: MOSS_BUFFO_GALE, voice: 0.95, passive: true, behind: true, cond: () => F('moss_mboss_on') && !F('moss_mboss_done') },
+    { name: 'Buffo Brassbuckle ', x: 1100, y: 316, look: MOSS_BUFFO_COLLECTOR, voice: 0.95, passive: true, behind: true, cond: () => F('moss_mboss_on') && !F('moss_mboss_done') },
     // afterwards: tied up with moonsilk, laughing
-    { name: 'Buffo Brassbuckle  ', x: 1120, y: 460, look: MOSS_BUFFO_GALE, voice: 0.95, cond: () => F('moss_mboss_done') && MOSS_EPI.kite < 2 && !F('moss_epi_page'),
-      update(dt, a) { if (MOSS_EPI.kite >= 2) a.y = 460; },
-      talk() { say([['Buffo Brassbuckle  ', rnd(['You’ll see, sunshine. You’ll ALL see.', 'These knots are excellent. My compliments to the Gloomble.', 'Go on, light your lantern. I DARE you. Ha!'])]]); } },
+    { name: 'Buffo Brassbuckle  ', x: 1120, y: 460, look: MOSS_BUFFO_COLLECTOR, voice: 0.95, cond: () => F('moss_mboss_done') && !F('moss_epi_page'),
+      talk() { say([['Buffo Brassbuckle  ', rnd(['You’ll see, sunshine. You’ll ALL see.', 'These knots are excellent. My compliments to the Gloomble.', 'Nobody else sells tickets to see a Moonmoth. I checked.'])]]); } },
     { name: 'The Gloom Engine', x: 1180, y: 460, w: 280, h: 300, passive: true, cond: () => F('moss_mboss_on'), model3d: (K) => moss3GloomEngine(K) },
-    { name: 'Siphon', x: 850, y: 160, w: 40, h: 50, passive: true, cond: () => MOSS_EPI.siphon > 0 && MOSS_EPI.kite < 3,
-      update(dt, a) { if (MOSS_EPI.siphon === 2) { MOSS_EPI.sx += (MOSS_EPI.kx + 40 - MOSS_EPI.sx) * Math.min(1, dt * 3); MOSS_EPI.sy += (MOSS_EPI.ky + 40 - MOSS_EPI.sy) * Math.min(1, dt * 3); } a.x = MOSS_EPI.sx; a.y = MOSS_EPI.sy; },
-      draw(c, t) { rr(c, -14, -36, 28, 36, 6); fs(c, '#c9a24a', 2.5); circ(c, 0, -18, 10); fs(c, `rgba(220,235,255,${0.6 + 0.4 * Math.sin(t * 6)})`, 2); }, model3d: (K) => moss3Siphon(K) },
-    { name: 'Gale Kite', x: -500, y: 60, w: 300, h: 120, passive: true, cond: () => MOSS_EPI.kite > 0 && MOSS_EPI.kite < 4,
-      update(dt, a) { if (MOSS_EPI.kite === 1) MOSS_EPI.kx += (700 - MOSS_EPI.kx) * Math.min(1, dt * 1.4) + dt * 40; else if (MOSS_EPI.kite === 3) { MOSS_EPI.kx += dt * 520; MOSS_EPI.ky -= dt * 200; if (MOSS_EPI.kx > 2600) MOSS_EPI.kite = 4; } MOSS_EPI.ky += Math.sin(T * 2) * dt * 10; a.x = MOSS_EPI.kx; a.y = MOSS_EPI.ky + 120; },
-      model3d: (K) => moss3GaleKite(K) },
-    { name: 'Bramble', x: -500, y: 170, look: { ...MOSS_GRUNT, body: 'round', skin: '#c98d62', mustache: '#3a2a1a' }, scale: 1.25, voice: 0.6, passive: true, cond: () => MOSS_EPI.kite > 0 && MOSS_EPI.kite < 4, update(dt, a) { a.x = MOSS_EPI.kx - 50; a.y = MOSS_EPI.ky + 112; } },
-    { name: 'Brine', x: -500, y: 170, look: { ...MOSS_GRUNT, body: 'small', skin: '#f2c9a0', hair: 'spiky', hairColor: '#e8524a', hat: 'bandana', hatColor: '#3a4256' }, scale: 0.85, voice: 1.6, passive: true, cond: () => MOSS_EPI.kite > 0 && MOSS_EPI.kite < 4, update(dt, a) { a.x = MOSS_EPI.kx + 50; a.y = MOSS_EPI.ky + 112; } },
   );
-  (SM.pickups = SM.pickups || []).push(mossFilePick('moss_filep1', 980, 420, 'moss_file1', { cond: () => F('moss_epi_page'), onGet: () => setTimeout(mossEpilogueEnd, 300) }));
+  (SM.pickups = SM.pickups || []).push(mossFilePick('moss_filep1', 980, 420, 'moss_file1', {
+    cond: () => F('moss_epi_page'),
+    onGet: () => storyLater(.3, () => { if (scene === SM && !dlg && !cutActive() && !modalOpen()) mossEpilogueEnd(); }),
+  }));
   SM.lights = function () { const L = l0.call(this); if (mossMBActive()) { L.push([1300, 250, MOSS_MB.eye > 0.5 ? 200 : 90, '#b89bff']); MOSS_LAMPS.forEach((l, i) => { if (MOSS_MB.smog[i]) { const e = L.find((s) => s[0] === l.x); if (e) e[2] = 60; } }); } return L; };
   SM.update = function (dt) { u0.call(this, dt); mossEngineUpdate(dt); };
   SM.onPower = mossEngineOnPower;
   SM.onEnter = function () {
     e0.call(this);
-    MOSS_EPI.flare = 0; MOSS_EPI.kite = 0; MOSS_EPI.siphon = 0; MOSS_EPI.kx = -600; MOSS_EPI.ending = false;
+    MOSS_EPI.ending = false;
     if (F('moss_rapids_done') && !F('moss_mboss_done')) { bossBar(null); mossEngineIntro(); return; }
     if (mossLit() && !F('moss_epi_page')) { cutscene([{ wait: 0.5 }], mossEpilogue); return; }
     if (F('moss_epi_page') && S.collected.moss_filep1 && !F('moss_epilogue')) cutscene([{ wait: 0.5 }], mossEpilogueEnd);
@@ -6813,7 +6809,7 @@ function mossEpilogueEnd() {
     ]) },
   );
 }
-// ---------- 3D: the Gloom Engine, the Siphon, the Gale kite ----------
+// ---------- 3D: the Gloom Engine ----------
 function moss3GloomEngine(K) {
   const root = m3Dyn(K, { z: -150 }), eyeLid = [], vents = [], shield = [], wreck = m3Dyn(K, {}), alive = m3Dyn(K, {});
   const brass = moss3Mat({ col: '#c9a24a', metal: 0.35, rough: 0.4, emissive: '#5a3a10', glow: 0.35, pulse: false }), iron = moss3Mat({ col: '#4a4266', metal: 0.3, rough: 0.5 }), dark = moss3Mat({ col: '#1a1030', rough: 0.6 });
@@ -6832,7 +6828,7 @@ function moss3GloomEngine(K) {
         for (let i = 0; i < 3; i++) { const v = m3Dyn(K, { x: -80 + i * 80, y: -150, z: -80 }); vents.push(v); K.into(v, () => { moss3M(K, MOSS3G.box(), moss3Mat({ col: '#6a4a8a', tex: 'fabric', rough: 0.9 }), 0, 0, 0, { s: [60, 40, 30] }); for (let k = 0; k < 4; k++) moss3M(K, MOSS3G.box(), iron, 0, -18 + k * 12, 16, { s: [64, 3, 4] }); }); }
         // the cockpit perch where Buffo sits, with levers
         K.box({ x: -80, y: -146, z: 50, w: 90, h: 10, d: 50, col: '#3a3350', metal: 0.5 }); for (let k = 0; k < 3; k++) K.cyl({ x: -110 + k * 22, y: -156, z: 60, r: 2.5, h: 30, col: '#c9a24a', metal: 0.8, rz: (k - 1) * 0.4 });
-        moss3GaleEmblem(K, 0, -110, 92, 26, { glow: 0.8 });
+        moss3Mark(K, 0, -110, 92, 26, { glow: 0.8 });
         // the great glass eye with a brass shutter
         moss3M(K, MOSS3G.ring(), brass, 120, -230, 40, { s: [52, 52, 40] });
         eye = moss3M(K, MOSS3G.sph(), moss3Mat({ col: '#cfe0ff', emissive: '#9b7bff', glow: 1.4, pulse: false, rough: 0.05, metal: 0.2 }), 120, -230, 40, { s: [44, 44, 26] }); eye.userData.dynamic = true;
@@ -6866,29 +6862,324 @@ function moss3GloomEngine(K) {
     if (shield[0].visible) { const [sx, sy] = MOSS_MB_SPOTS[MOSS_MB.spot]; crack.position.set(sx - 1180, -(sy - 460) + 0, 150 + 30); crack.material.opacity = 0.7 + Math.sin(t * 10) * 0.2; crack.scale.setScalar(110 + Math.sin(t * 8) * 20); } else crack.material.opacity = 0;
   };
 }
-function moss3Siphon(K) {
-  const g = m3Dyn(K, {}); let belly;
-  K.into(g, () => {
-    const brass = moss3Mat({ col: '#c9a24a', metal: 0.85, rough: 0.25 });
-    moss3M(K, MOSS3G.cyl(), brass, 0, 0, 0, { s: [14, 8, 14] }); moss3M(K, MOSS3G.cyl(), brass, 0, 36, 0, { s: [12, 6, 12] });
-    belly = m3K(moss3M(K, MOSS3G.sph(), new THREE.MeshStandardMaterial({ color: '#dfe8ff', emissive: '#cfe0ff', emissiveIntensity: 1.5, transparent: true, opacity: 0.9, roughness: 0.05 }), 0, 18, 0, { s: [13, 12, 13] }));
-    for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; moss3M(K, MOSS3G.cyl(), brass, Math.cos(a) * 12, 30, Math.sin(a) * 12, { s: [1.6, 24, 1.6] }); }
-    moss3GaleEmblem(K, 0, 4, 15, 6, { glow: 0.8 }); K.glow({ x: 0, y: -18, z: 10, r: 60, col: '#dfe8ff', opacity: 0.6 });
-  });
-  return (t) => { belly.material.emissiveIntensity = 1.4 + Math.sin(t * 6) * 0.6; g.rotation.y = Math.sin(t * 2) * 0.4; };
+// Tansy’s field guide. The player can work the three habitats in any order
+// alongside the original firefly hunt. Finished plates become physical evidence.
+const MOSS_STUDIES = [
+  ['moss_bites', 'Bouncecap Garden', 'Chewed leaves', 'Pillowpuff', 359, 1220, '#96dfa2',
+    'My best leaves! Someone chewed pictures in them. Hold them up to the light. That last one has a face.',
+    'Four sizes of bite, a little bigger each time. Look at the last leaf. Whoever ate it has started growing wings.'],
+  ['moss_threads', 'Webhollow Grotto', 'Humming silk', 'Auntie Eightknit', 234, 460, '#ffcf98',
+    'That’s my thread, but I didn’t spin those little sleeping bags. Follow the strand that moves when I hum.',
+    'Three empty sleeping bags. See the tiny silver scales on the inside? They all woke up together.'],
+  ['moss_twins', 'Croakmire Pond', 'Talking ripples', 'Maestro Croakley', 493, 460, '#98e7ff',
+    'Two specks are answering my baton. One watches me over the water. The other watches my reflection!',
+    'You got them home! They tucked their wings in. Two juveniles with a silver spot on each wing. And a third one asleep under a lily pad.'],
+];
+const mossStudyIds = ['moss_garden', 'moss_grotto', 'moss_pond'];
+function mossMissingStudy() { return MOSS_STUDIES.find(([id]) => !F(id)); }
+function mossStudyHint() {
+  const missing = mossMissingStudy();
+  return missing ? missing[2] + ' near the entrance to ' + missing[1] + '.' : 'Show your field notes to Wick in Foxfire Hollow.';
 }
-function moss3GaleKite(K) {
-  const g = m3Dyn(K, {});
-  K.into(g, () => {
-    K.extrude({ pts: [[-170, -60], [0, -140], [170, -60], [0, -20]], d: 4, col: '#5a6274', z: -30 });
-    K.picture({ x: 0, y: -75, z: -26, w: 90, h: 90, key: 'kiteemb', alpha: true, glow: 0.5, draw(c, w, h) { mossGaleEmblem(c, w / 2, h / 2, w * 0.38, '#e8c860'); } });
-    for (const k of [-1, 1]) K.rope({ pts: [[k * 160, -62, -30], [k * 80, -10, 0], [k * 60, 0, 10]], r: 1.4, col: '#c9a26a' });
-    K.box({ x: 0, y: 0, z: 10, w: 170, h: 10, d: 60, col: '#6a4a30', tex: 'planks', r: 3 });
-    for (let i = 0; i < 6; i++) K.box({ x: 60, y: 20 + i * 22, z: 30, w: 30, h: 3, d: 3, col: '#c9a26a' });
-    K.rope({ pts: [[45, 0, 30], [48, 70, 30], [45, 140, 30]], r: 1.2, col: '#c9a26a' }); K.rope({ pts: [[75, 0, 30], [78, 70, 30], [75, 140, 30]], r: 1.2, col: '#c9a26a' });
-  });
-  return (t) => { g.rotation.z = Math.sin(t * 1.7) * 0.06; };
+function mossReport(i) {
+  const [id, , name, who, , , , , finding] = MOSS_STUDIES[i];
+  give(id);
+  say([[who, finding], [null, 'You add a rubbing to your notebook. ' + name + '.'],
+    ['me', mossMissingStudy() ? mossStudyHint() : 'I’d better show Old Wick. All three rubbings, together.']]);
 }
+
+const MOSS_LEAVES = [
+  ['00100', '01110', '11111', '01010', '00100'],
+  ['011110', '110011', '101101', '111111', '101101', '010010'],
+  ['1100011', '1110111', '1011101', '0111110', '1011101', '1110111', '0101010'],
+  ['10100101', '01011010', '11011011', '11111111', '01011010', '10111101', '11100111', '01100110'],
+];
+function mossRuns(bits) { return bits.split('0').filter(Boolean).map(s => s.length).join(' ') || '0'; }
+function mossLeafPuzzle() {
+  const rounds = MOSS_LEAVES.map((rows, i) => {
+    const n = rows.length, cell = Math.floor(227 / n);
+    return { name: ['The smallest bite', 'Two black eyes', 'A pair of wings', 'A silver face'][i],
+      intro: i ? 'The next leaf is larger. Look for groups that almost fill a line.' : 'Five in a row on a five-square leaf must fill the whole row.',
+      n, cell, x: 435 - n * cell / 2, y: 346 - n * cell, rows: rows.map(mossRuns),
+      cols: rows.map((_, x) => mossRuns(rows.map(row => row[x]).join(''))), mask: rows.join('') };
+  });
+  const matches = (d, i, r) => (d.bits[i] === 1) === (r.mask[i] === '1');
+  return wildPuzzle('moss_bites', {
+    title: 'What ate the leaves?', rounds,
+    hint: 'Numbers count groups of holes in order. Leave at least one gap between groups. Tap to mark a hole, cross it out, or clear it. Arrows and Space also work.',
+    start: r => ({ bits: Array(r.n ** 2).fill(0), cursor: 0 }),
+    move(d, r, i) { d.bits[i] = (d.bits[i] + 1) % 3; d.cursor = i; },
+    win: (d, r) => d.bits.every((_, i) => matches(d, i, r)),
+    winText: 'A moth’s face appears in the last leaf.',
+    finish: () => mossReport(0),
+    hintAt(d, r, n) {
+      if (!n) return 'A row marked 1  3 has a single hole, a gap, then three touching holes.';
+      if (n === 1) return 'Start with the biggest numbers. Count from both ends and fill the overlap.';
+      let k = d.bits.findIndex((v, i) => v && !matches(d, i, r));
+      if (k < 0) k = d.bits.findIndex((_, i) => !matches(d, i, r));
+      return 'Row ' + (1 + Math.floor(k / r.n)) + ', column ' + (1 + k % r.n) + (r.mask[k] === '1' ? ' needs a hole.' : ' must be empty.');
+    },
+    pick(x, y, d, r) {
+      const j = Math.floor((x - r.x) / r.cell), i = Math.floor((y - r.y) / r.cell);
+      if (j >= 0 && j < r.n && i >= 0 && i < r.n) return j + i * r.n;
+    },
+    key(code, d, r) {
+      if (code === 'Space') return d.cursor;
+      const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -r.n, ArrowDown: r.n }[code];
+      if (delta) d.cursor = (d.cursor + delta + d.bits.length) % d.bits.length;
+    },
+    draw(c, d, r) {
+      const X = j => r.x + (j + .5) * r.cell, Y = i => r.y + (i + .5) * r.cell;
+      const ink = (line, clue) => mossRuns(line.map(v => Number(v === 1)).join('')) === clue ? '#adffb9' : '#fff7dc';
+      wildText(c, 'EXAMPLE', 109, 115, 15, '#92e4c5');
+      wildText(c, '1   2', 109, 154, 23);
+      for (let k = 0; k < 4; k++) {
+        rr(c, 50 + k * 31, 181, 29, 29, 6); fs(c, '#377674', 2);
+        if (k !== 1) { circ(c, 64 + k * 31, 196, 9); fs(c, '#fff2a3', 2); }
+      }
+      wildText(c, 'One hole, a gap,', 109, 244, 17);
+      wildText(c, 'then two holes.', 109, 266, 17);
+      for (let i = 0; i < r.n; i++) {
+        const row = d.bits.slice(i * r.n, (i + 1) * r.n), col = r.rows.map((_, j) => d.bits[j * r.n + i]);
+        wildText(c, r.rows[i], r.x - 42, Y(i), 19, ink(row, r.rows[i]));
+        const nums = r.cols[i].split(' ');
+        nums.forEach((v, k) => wildText(c, v, X(i), r.y - 13 - (nums.length - 1 - k) * 17, 17, ink(col, r.cols[i])));
+        row.forEach((v, j) => {
+          const cell = r.cell, k = i * r.n + j;
+          rr(c, X(j) - cell / 2 + 1, Y(i) - cell / 2 + 1, cell - 2, cell - 2, 5);
+          fs(c, (i + j) % 2 ? '#2d7265' : '#348471', 2, k === d.cursor ? '#ffd565' : '#133b47');
+          if (v === 1) { circ(c, X(j), Y(i), cell * .34); fs(c, '#fff3aa', 2); }
+          if (v === 2) wildText(c, '×', X(j), Y(i), 23, '#183e45');
+        });
+      }
+      wildText(c, 'Green clues', 650, 154, 17, '#adffb9');
+      wildText(c, 'match your', 650, 177, 17);
+      wildText(c, 'marks so far.', 650, 200, 17);
+    },
+  });
+}
+
+// Each thread can carry a vibration once. With no directed edges, a remaining
+// trail is possible iff all unused edges still touch the component underfoot.
+const MOSS_WEBS = [
+  ['Silken ladder', '12 25 54 41 15 58 89', 9],
+  ['The empty hammock', '14 47 78 85 54 42 21 15 53 32 25 56 63', 3],
+  ['The broken music box', '12 23 36 65 52 24 41 15 58 87 74 45 59 98', 8],
+  ['Three silver cradles', '12 23 36 69 98 87 74 41 15 52 24 45 56 68 85 53', 3],
+];
+function mossSilkRoute(d, r) {
+  const reachable = new Set([d.pin]);
+  for (let n = 0; n < 9; n++) for (const e of r.edges) {
+    if (!(d.used & (1 << e.i)) && (reachable.has(e.a) || reachable.has(e.b))) { reachable.add(e.a); reachable.add(e.b); }
+  }
+  return r.edges.every(e => d.used & (1 << e.i) || reachable.has(e.a));
+}
+function mossSilkPuzzle() {
+  const x = n => 242 + ((n - 1) % 3) * 126, y = n => 81 + Math.floor((n - 1) / 3) * 119;
+  const rounds = MOSS_WEBS.map(([name, list, end]) => ({ name, end, intro: 'Start at 1. Carry the hum along every strand once. End on ' + end + '.',
+    edges: list.split(' ').map(([a, b], i) => ({ a: +a, b: +b, i })) }));
+  const edge = (d, r, a) => r.edges.find(e => !(d.used >> e.i & 1) && (e.a === d.pin && e.b === a || e.a === a && e.b === d.pin));
+  return wildPuzzle('moss_threads', {
+    title: 'Eightknit’s loom', rounds,
+    hint: 'Tap a connected knot or press its number. Silver threads still hum. Golden ones are spent. You can revisit knots. Crossed threads never join between knots.',
+    start: () => ({ pin: 1, used: 0 }),
+    move(d, r, a) {
+      const e = edge(d, r, a); if (!e) return 'Follow a single silver thread from the bright knot.';
+      d.pin = a; d.used |= 1 << e.i;
+    },
+    win: (d, r) => d.used === (1 << r.edges.length) - 1 && d.pin === r.end,
+    winText: 'Something rustles behind the empty cradles.',
+    finish: () => mossReport(1),
+    status: (d, r) => mossSilkRoute(d, r) ? r.edges.filter(e => !(d.used >> e.i & 1)).length + ' threads left. Finish on ' + r.end + '.' : 'Part of the web is cut off. Undo until the silver threads connect.',
+    hintAt(d, r, n) {
+      if (!mossSilkRoute(d, r)) return 'Undo the last break or restart this web. Those threads are out of reach.';
+      if (!n) return 'If a strand is the only way out of a loop, save that strand for last.';
+      for (let k = 1; k <= 9; k++) {
+        const e = edge(d, r, k);
+        if (e && mossSilkRoute({ pin: k, used: d.used | (1 << e.i) }, r)) return 'Knot ' + k + ' keeps every remaining thread within reach.';
+      }
+    },
+    pick(px, py) { for (let i = 1; i <= 9; i++) if (Math.hypot(x(i) - px, y(i) - py) < 39) return i; },
+    key: code => /^Digit[1-9]$/.test(code) ? +code.slice(-1) : null,
+    draw(c, d, r, t) {
+      c.save(); c.translate(87, 264); mossDrawMoonfly(c, t, 0, 2.8); c.restore();
+      wildText(c, 'YOUR KNOT', 89, 123, 16); wildText(c, d.pin, 89, 163, 32, '#d7ffa1');
+      wildText(c, 'FINISH', 641, 123, 16); wildText(c, r.end, 641, 163, 32, '#fcacdc');
+      for (const e of r.edges) {
+        const used = d.used >> e.i & 1;
+        c.lineWidth = used ? 3 : 6; c.strokeStyle = used ? '#f9b75f' : '#dceafa';
+        c.beginPath(); c.moveTo(x(e.a), y(e.a)); c.lineTo(x(e.b), y(e.b)); c.stroke();
+      }
+      for (let i = 1; i <= 9; i++) {
+        if (!r.edges.some(e => e.a === i || e.b === i)) continue;
+        circ(c, x(i), y(i), 25); fs(c, i === d.pin ? '#e0ff86' : '#251f46', 4, i === r.end ? '#f9aadc' : '#99b8d3');
+        wildText(c, i, x(i), y(i), 22, i === d.pin ? INK : '#fff7e3');
+      }
+    },
+  });
+}
+
+
+const MOSS_TWINS = [
+  ['.##.......#....*', '........#...#..*'],
+  ['...#..#.#..#.#...#......*', '..#.......#.#...........*'],
+  ['.#...#......#.#.#.#....###.....#...*', '..#..##..##..#.......#.............*'],
+  ['..#.#...#......##...##....#.#......*', '...#...#.###.#.....#.....#...#...#.*'],
+  ['....#...#.........#.#..............*', '....#.#......#.#.....#.#.......#...*'],
+  ['....#...#........#...##......###.#.*', '..##.....##..#.....##..............*'],
+  ['...#...#....#...#...............#..*', '..#...#.....##.##..#....#..#.#.....*'],
+];
+function mossTwinStep(pos, r, a) {
+  return pos.map((p, j) => {
+    const dir = j ? (4 - a) % 4 : a, y = Math.floor(p / r.n) + [-1, 0, 1, 0][dir], x = p % r.n + [0, 1, 0, -1][dir], k = y * r.n + x;
+    return x < 0 || x >= r.n || y < 0 || y >= r.n || r.banks[j][k] === '#' ? p : k;
+  });
+}
+function mossTwinWin(d, r) { return d.every((p, j) => r.banks[j][p] === '*'); }
+function mossTwinPuzzle(route) {
+  const banks = !route ? MOSS_TWINS.slice(0, 3) : MOSS_TWINS.slice(route === 'pond' ? 3 : 5, route === 'pond' ? 5 : 7);
+  const rounds = banks.map((pair, i) => ({
+    name: (route ? (route === 'pond' ? 'Reed beds' : 'Apple trees') : ['A soft echo', 'Under the bridge', 'Two moons'][i]) + '   ·   Match both stars',
+    banks: pair, n: Math.sqrt(pair[0].length), intro: 'Both follow up and down. The right one swaps left and right.',
+  }));
+  const dirs = ['up', 'right', 'down', 'left'];
+  return wildPuzzle(route ? 'moss_fledged_' + route : 'moss_twins', {
+    title: route ? 'A first flight' : 'The reflection duet', rounds,
+    hint: 'Tap a direction or use the arrow keys. Both moths move unless a rock or edge stops them. Get them onto their stars at the same time.',
+    start: () => [0, 0],
+    move(d, r, a) {
+      const next = mossTwinStep(d, r, a);
+      if (d.every((p, j) => p === next[j])) return 'Both are against an edge. Try a different direction.';
+      Object.assign(d, next);
+    },
+    win: mossTwinWin, winText: route ? 'Three little moons lift off together.' : 'They settle on the water, wing to wing.',
+    finish() {
+      if (!route) return mossReport(2);
+      delete S.flags.moss_fledged_pond_board;
+      delete S.flags.moss_fledged_garden_board;
+      setF('moss_habitat', route);
+      say([['Gloomble ', route === 'pond' ? 'The frogs are already singing them to sleep.' : 'I hope those apple trees have enough leaves.'],
+        ['Gloomble ', 'The little ones are safe. Finish the lantern now. Their mum’s looking for that light.']]);
+    },
+    hintAt(d, r, n) {
+      if (!n) return 'Pin one against an edge to move its partner alone. They can leave a star.';
+      const path = wildRoute(d, [0, 1, 2, 3], (p, a) => mossTwinStep(p, r, a), p => mossTwinWin(p, r));
+      return path ? 'From here try ' + path.slice(0, n === 1 ? 1 : 4).map(k => dirs[k]).join(', then ') + '.' : 'That pair is stranded. Undo or restart this part of the flight.';
+    },
+    key(code) { const i = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(code); return i < 0 ? null : i; },
+    pick(x, y) { for (let i = 0; i < 4; i++) if (inRect(x, y, 44 + 165 * i, 300, 153, 47)) return i; },
+    draw(c, d, r, t) {
+      const cell = Math.floor(237 / r.n);
+      r.banks.forEach((bank, j) => {
+        for (let k = 0; k < bank.length; k++) {
+          const x = 66 + 363 * j + k % r.n * cell, y = 51 + Math.floor(k / r.n) * cell, edge = bank[k] === '#';
+          rr(c, x, y, cell - 1, cell - 1, 7); fs(c, edge ? '#372f4b' : '#25787a', 2, '#12283f');
+          if (edge) { ell(c, x + cell * .45, y + cell * .36, cell * .32, cell * .18, -.38); c.fillStyle = '#625878'; c.fill(); }
+          if (bank[k] === '*') wildText(c, '★', x + cell / 2, y + cell / 2, cell * .8, '#ffe48a');
+          if (k === d[j]) {
+            c.save(); c.translate(x + cell / 2, y + cell / 2);
+            circ(c, 0, 0, cell * .42); fs(c, j ? '#ffa3cb' : '#d6ff91', 2);
+            mossDrawMoonmoth(c, t, cell / 250); c.restore();
+          }
+        }
+      });
+      wildText(c, '⇄', 367, 162, 42);
+      ['↑  Up', '→  Right', '↓  Down', '←  Left'].forEach((s, j) => pzButton(c, 44 + 165 * j, 300, 153, 47, s, false, '#b1e6ec'));
+    },
+  });
+}
+function mossStudy(i) {
+  const [id, , , who, , , , intro, finding] = MOSS_STUDIES[i];
+  if (F(id)) { say([[who, finding]]); return; }
+  const open = () => openPuzzle([mossLeafPuzzle, mossSilkPuzzle, mossTwinPuzzle][i]());
+  if (F(id + '_board')) open(); else say([[who, intro]], open);
+}
+function mossStudyRoom() {
+  const missing = mossMissingStudy();
+  if (missing) {
+    say([['Old Wick', 'No more light until we know what’s living in that shade. Look for the green field stands.'],
+      ['Old Wick', mossStudyHint()]]); return;
+  }
+  say([
+    [null, 'Old Wick spreads out your rubbings. The dots on the eaten leaves fit the spots on the silk. The silk fits the little wings.'],
+    ['Old Wick', 'For sixty-two years I’ve written “one Moonmoth” in this book. Every night, without fail.'],
+    ['me', 'What part of the forest do you count?'],
+    ['Old Wick', 'The part that’s lit. Oh.'],
+    [null, 'He slides his pen over to you.'],
+    { choices: [
+      ['Write down where you saw the little wings.', [['Old Wick', 'Wait a moment. If someone got into my workshop, they’d know just where to look.']]],
+      ['Leave the location blank.', [['Old Wick', 'Yes. Ink keeps very poorly kept secrets.']]],
+    ] },
+    ['me', 'One adult, three young. Address unknown.'],
+    () => { setF('moss_census'); take('moss_bites'); take('moss_threads'); take('moss_twins'); give('moss_census'); },
+    ['Old Wick', 'Let’s make a light cool enough for their wings. Ask me about the Lumen Bowl.'],
+  ]);
+}
+function mossBroodReady() {
+  return F('moss_census') && F('moss_mboss_done') && !F('moss_habitat') && !mossLit();
+}
+function mossLaunchBrood() {
+  let route;
+  say([
+    ['Gloomble ', 'Under here! Three tiny moon faces. They want to fly with their mum, but the lamps have turned them all around.'],
+    ['Gloomble ', 'Two of them follow you like they did at the pond. The third rides on my ear. Wherever they land is their new home.'],
+    { choices: [
+      ['Nest in the reeds at Croakmire Pond.', [() => { route = 'pond'; }]],
+      ['Nest in the trees at Bouncecap Garden.', [() => { route = 'garden'; }]],
+    ] },
+  ], () => {
+    openPuzzle(mossTwinPuzzle(route));
+  });
+}
+function mossFieldStand(K, i) {
+  const col = MOSS_STUDIES[i][6];
+  const stem = K.group({ z: -22 });
+  K.into(stem, () => {
+    K.cyl({ x: 0, y: 0, r: 7, h: 84, col: '#885338', tex: 'wood' });
+    K.box({ x: 0, y: -62, w: 65, h: 48, d: 18, r: 5, col: '#396055', tex: 'wood' });
+    K.box({ x: 0, y: -65, z: 10, w: 53, h: 39, d: 3, col: '#fff3c7' });
+    K.picture({ x: 0, y: -84, z: 13, w: 45, h: 40, key: 'mossField' + i, alpha: true,
+      draw(c, w, h) { wildText(c, ['☘', '✳', '♫'][i], w / 2, h / 2, 32, '#314452'); } });
+    const gem = K.group({ dynamic: true, when: () => !F(MOSS_STUDIES[i][0]) });
+    K.into(gem, () => {
+      K.sphere({ x: 0, y: -136, r: 11, col, emissive: col, glow: 1.3 });
+      K.glow({ x: 0, y: -136, r: 84, col, opacity: .6 });
+    });
+    K.anim(t => { gem.position.y = 4 * Math.sin(t * 2 + i); });
+  });
+}
+MOSS_STUDIES.forEach(([id, , name, , x, y, col, , desc], i) => {
+  ITEMS[id] = { name, desc, icon(c) {
+    rr(c, 8, 8, 48, 51, 5); fs(c, '#fff3c7', 3);
+    wildText(c, ['☘', '✳', '♫'][i], 32, 32, 34, '#314452');
+  } };
+  SCENES[mossStudyIds[i]].actors.push({
+    name, x, y, w: 80, h: 130, hint: 'Investigate: ' + name, cond: () => F('moss_met_wick') && !F('moss_rite'),
+    talk() { mossStudy(i); }, model3d(K) { mossFieldStand(K, i); },
+    draw(c) { rr(c, -6, -67, 12, 67, 4); fs(c, '#885338', 2); rr(c, -28, -115, 56, 57, 8); fs(c, col, 3); wildText(c, '?', 0, -87, 36, INK); },
+  });
+});
+ITEMS.moss_census = { name: 'Wick’s new census', desc: 'One adult. Three young. Address unknown.',
+  icon(c) { rr(c, 8, 8, 48, 51, 5); fs(c, '#fff3c7', 3); wildText(c, '1 + 3', 32, 32, 17, '#314452'); } };
+for (const [i, route] of [[0, 'garden'], [2, 'pond']]) {
+  SCENES[mossStudyIds[i]].actors.push({
+    name: 'The little moons', x: MOSS_STUDIES[i][4], y: MOSS_STUDIES[i][5], w: 134, h: 180, cond: () => getF('moss_habitat') === route,
+    talk() { say([[null, route === 'pond' ? 'The three nestlings have taught the frogs a new verse. You know the tune.' : 'All the new leaves are full of little holes. The shape of a pair of goggles.']]); },
+    draw(c, t) { for (let j = -1; j <= 1; j++) { c.save(); c.translate(j * 45, -98 + 22 * Math.sin(t + j)); mossDrawMoonmoth(c, t, .2); c.restore(); } },
+    model3d(K) {
+      for (let j = -1; j <= 1; j++) {
+        const baby = K.group({ dynamic: true, x: j * 45, z: -22 });
+        K.into(baby, () => {
+          K.sphere({ x: 0, y: 0, r: 6, col: '#4b335f' });
+          for (const k of [-1, 1]) K.sphere({ x: 10 * k, y: -4, r: 9, sy: 1.5, sz: .24, rz: k * .55, col: '#dacafa', emissive: '#cdefff', glow: .32 });
+          K.glow({ x: 0, y: 0, r: 45, col: '#d8ceff', opacity: .55 });
+        });
+        K.anim(t => { baby.position.y = 98 + 22 * Math.sin(t + j); baby.rotation.y = Math.sin(t * 4 + j) * .65; });
+      }
+    },
+  });
+}
+
 
 // Moonglow's big light radius makes the engine's player lamp very strong in dark scenes: soften its colour so the avatar isn't washed out
 for (const id of Object.keys(SCENES)) if (SCENES[id].island === 'moss') { const sc = SCENES[id], c0 = sc.playerLightCol; Object.defineProperty(sc, 'playerLightCol', { get: () => ((P.mods && P.mods.light > 250) ? '#7a8c84' : (c0 || '#ffe2b0')), configurable: true }); }

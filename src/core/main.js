@@ -448,7 +448,8 @@ function landOn(id) {
   if (!S.flags[id + '_seen'] && !I.hub) {
     S.flags[id + '_seen'] = true; saveGame();
     openModal(`<div class="island-card" style="--ic:${I.stampColor}"><canvas id="icCv" width="1000" height="360"></canvas><div class="ic-body"><p class="eyebrow">Now landing</p><h2>${esc(I.name)}</h2><p class="tag">${esc(I.tag)}</p><p>${esc(I.intro)}</p>
-      <p class="meta">${I.length ? `<span>Estimate · ${esc(I.length)}</span>` : ''}${I.secrets ? `<span>${I.secrets} secrets hidden</span>` : ''}</p>
+      <p class="meta">${voyageBooks[id] ? '<span>4 investigations · 16 leads · 4 hidden paper birds</span>' : ''}${I.secrets ? `<span>${I.secrets} secrets hidden</span>` : ''}</p>
+      ${voyageBooks[id] ? '<p><b>Leads</b> · '+esc(voyageBooks[id].title)+'. Follow the clues as you explore. You’ll need them before the finale.</p>' : ''}
       <button class="btn big primary" id="bLand">Land on the island</button></div></div>`, 'card-modal');
     islandCardCv = { cv: $('icCv'), id };
     $('bLand').onclick = () => { islandCardCv = null; closeModal(); if (I.comicIntro) playComic(I.comicIntro(), go); else go(); };
@@ -914,6 +915,7 @@ window.addEventListener('keydown', (e) => {
       if (['Space', 'Enter', 'KeyE'].includes(e.code)) { e.preventDefault(); advanceDialog(); } return;
     }
     if (STORY.cut) { if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault(); return; }
+    if (e.code === 'KeyL' && !e.repeat) { $('btnLeads').click(); return; }
     if (e.code === 'KeyQ') usePower();
     // up at a door goes through it (Space still jumps)
     if ((e.code === 'ArrowUp' || e.code === 'KeyW') && !e.repeat && P.onGround && !P.climb && !paused) {
@@ -935,10 +937,14 @@ window.addEventListener('blur', () => { clearMovement(); if (mode === 'rally' &&
 
 // ---------------- boot ----------------
 function boot() {
+  postInstall();
   ['hud', 'place', 'placeIsland', 'placeScene', 'toast', 'modal', 'modalBody', 'copyBtn'].forEach((k) => UI[k] = $(k));
   try { soundOn = localStorage.getItem('driftwind-sound') !== '0'; } catch (e) { }
   $('btnRace').onclick = () => { if (mapReady()) startRally('map'); };
   $('pauseFlight').onclick = pauseRally;
+  $('btnLeads').onclick = () => {
+    if (mode === 'play' && scene && voyageBooks[scene.island] && !dlg && !STORY.cut && !fade.dir) openAtlas(scene.island);
+  };
   $('btnBag').onclick = openBag;
   $('btnLog').onclick = () => { if (S) openJournal(); };
   $('btnAccount').onclick = openAccountModal;
