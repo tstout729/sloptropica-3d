@@ -1,6 +1,6 @@
 // ============================================================
 // VOLTAGE BAY — superheroes in a comic-book city.
-// A Gale storm-cannon cracks the Bottle (the floating super-prison) and four
+// A storm cracks the Bottle (the floating super-prison) and four
 // goofy supervillains burst out over the city. Train at Bolt Academy, earn
 // Super Bound, capture the villains in any order, and unmask the inside job.
 // Pier 9 → Sparkline Plaza → Bolt Academy → four captures → the Skyline Run
@@ -12,14 +12,13 @@ ISLANDS.volt = {
   map: { x: 470, y: 470 }, stampColor: '#ffcf2a', secrets: 6, music: 'volt',
   locked: () => !S || S.stamps.filter((s) => ['cove', 'moss', 'frost', 'comet', 'hollow', 'volt', 'colossus', 'tangle'].includes(s)).length < 1,
   lockedHint: 'Earn any island stamp to chart this one.', lockedLabel: 'Uncharted (storm)',
-  length: 'About 35–45 minutes',
   intro: 'Voltage Bay is the brightest city in the isles: neon signs, a hero academy, and a glass super-prison called the Bottle floating over the harbor. The forecast says sunny. The forecast is wrong.',
   goal: () => voltGoal(),
   objective: () => {
     if (F('volt_done') || F('volt_boss_won')) return voltGoal();
     if (F('volt_chased')) return F('volt_bossin') ? 'Disable Gallant’s suit in the Core.' : 'Direct a rescue with Fizz or confront Gallant.';
     if (F('volt_accused')) return voltGoal();
-    if (voltCaps() === 4) return 'Find out who opened the Bottle. Prove it at City Hall.';
+    if (voltCaps() === 4 || (voltCaps() >= 2 && !F('volt_twist'))) return voltGoal();
     if (F('volt_bell')) return 'Catch the escapees (' + voltCaps() + '/4). Hear their side.';
     return voltGoal();
   },
@@ -128,11 +127,11 @@ BADGES.volt_grounded = { name: 'Well Grounded', desc: 'Stopped the Gallant-Tron 
 BADGES.volt_untouchable = { name: 'Untouchable', desc: 'Dodge every zap in the Core or make every rescue call in the right order.', secret: true };
 BADGES.volt_sprint = { name: 'Faster Than a Drone', desc: 'Finished the Skyline Run time trial in under 25 seconds.' };
 
-// ---------- the Gale Files ----------
-SAGA.volt_file1 = { n: 12, island: 'volt', title: 'Orders for Agent Chinstrap', style: 'letter',
-  text: 'GALE FIELD ORDERS — VOLTAGE BAY.\nAgent: CHINSTRAP (Headmaster S. Gallant). Tick.\nStep one: open the Bottle with your staff card one minute BEFORE our storm-cannon fires, so the lightning gets the blame.\nStep two: let four silly villains run wild until the whole city leans on the Voltworks.\nStep three: overload the Voltstone and let some brave little hero restart it. A restart flare is the brightest flare of all.\nSiphon No. 6 is bolted behind the Voltstone pedestal. Do not touch it. Do not polish it.\nPayment on delivery: one large statue of you, chin included.\nTick. Tock. — M.T., for Captain Vex' };
-SAGA.volt_file2 = { n: 13, island: 'volt', title: 'A Clipping in the Warden’s Locker', style: 'paper',
-  text: 'A yellowed newspaper clipping, folded very small. DRIFTWIND HARBOR GAZETTE, thirty years ago: “KITEFISH CHAMPION LOST IN GREAT SQUALL. Young rider Corvina Kestrel vanished when her tow-line snapped in the storm. The harbor will raise a statue in her honour.”\nAcross it, in sharp grey ink: *“A statue. Not a search party. They cut my line, then they carved my face.”*\nUnderneath, in a hurried hand: “Chinstrap — the Stormcrown needs eight flares. Voltage Bay’s will be the brightest. Hide this where nobody ever looks: inside a prison. — V.”' };
+// The local press archive
+SAGA.volt_file1 = { n: 12, island: 'volt', title: 'Correction, page one', style: 'paper',
+  text: 'THE SPARKLINE EXTRA\nA correction to every issue we printed this season. We counted a rescue for whoever stood nearest the camera. We seldom asked who made the catch.\nWe have removed our hero league table. In its place you will find the names of the school crossing guards, the volunteer divers and everyone who keeps this city running when the lights go out.\n— Scoop, editor, photographer and very embarrassed statistician' };
+SAGA.volt_file2 = { n: 13, island: 'volt', title: 'A clipping in the Warden’s locker', style: 'paper',
+  text: 'TWELVE YEARS AGO. A rookie hero called Captain Gallant carried thirteen people down an apartment stairwell before anyone thought of fetching a camera.\nIn the margin: “I was number thirteen. I wish he remembered that day the way I do.” — Brick' };
 
 // ---------- journal ----------
 function voltGoal() {
@@ -141,10 +140,9 @@ function voltGoal() {
   if (!F('volt_speech')) return 'Follow Fizz up to Bolt Academy';
   if (!F('volt_suit')) return 'Pick a hero name in the Great Hall';
   if (!F('volt_bell')) return 'Pass Coach Thunderclap’s training in the Dome';
-  if (voltCaps() < 4) {
-    if (voltCaps() >= 2 && !F('volt_twist')) return 'Answer the Warden’s call at City Hall';
-    return `Capture the escaped villains (${voltCaps()} of 4)`;
-  }
+  if (voltPressActive()) return voltPressGoal();
+  if (voltCaps() >= 2 && !F('volt_twist')) return 'Answer the Warden’s call at City Hall';
+  if (voltCaps() < 4) return `Capture the escaped villains (${voltCaps()} of 4)`;
   if (!F('volt_accused')) return voltAsked() < 4 ? `Ask every suspect the case questions (${voltAsked()} of 4)` : 'Solve the case board in the Warden’s Office';
   if (!F('volt_reveal')) return 'Go to the ceremony in Sparkline Plaza';
   if (!F('volt_chased')) return 'Chase the drone! (Plaza fire escape)';
@@ -162,6 +160,8 @@ function voltQuests() {
     q.push({ name: 'Capture the Pigeon Baron', done: voltCaught('baron'), hint: 'Up the fire escape. Find his whistle and work out the pigeons’ homing call.' });
     q.push({ name: 'Capture Gloopzilla', done: voltCaught('gloop'), hint: 'Bayside Park. He’s hungry. The ice-cream truck’s freezer needs a working circuit.' });
   }
+  if (voltPressActive() || F('volt_press_done')) q.push({ name: 'Investigate the hero league', done: F('volt_press_done'), hint: voltPressGoal() });
+  if (voltCaps() >= 2 && !F('volt_twist')) q.push({ name: 'Answer the Warden’s call', done: false, hint: 'Visit Warden Brick in City Hall. The entrance is in Sparkline Plaza.' });
   if (F('volt_twist')) q.push({ name: 'Solve the inside job', done: F('volt_accused'), hint: 'Each villain gives one clue, and each clue fits more than one suspect. Ask every suspect the case questions, then cross people off on the case board until one is left.' });
   if (F('volt_twist') && !F('volt_accused')) {
     q.push({ name: 'Clue: read the staff board', done: F('volt_fact_board'), hint: 'It hangs in the Great Hall of Bolt Academy.' });
@@ -296,7 +296,7 @@ function voltHookCutscene() {
     { wait: 0.4 }, { cam: 1180, t: 1.3 },
     { say: [[null, 'Voltage Bay! Neon signs, sunshine, and a giant glass prison floating over the harbor. They call it the Bottle. Totally normal.'], ['Bait Bev', 'Twelve years that Bottle’s been up there. Not one villain’s gotten out. It’s so peaceful, the heroes all retired. Even the seagulls are bored.']] },
     { do: () => { H_.stage = 1; H_.t = 0; sfx('thud'); } }, { shake: [4, 1.6] }, { wait: 1.8 },
-    { say: [['Bait Bev', 'Huh. Storm clouds? The forecast said “sunny, with a chance of sunny.”'], ['me', 'Is that… a SHIP? In the clouds? With a big swirly sail?']] },
+    { say: [['Bait Bev', 'Huh. Storm clouds? The forecast said “sunny, with a chance of sunny.”'], ['me', 'Is that a camera balloon? It was here BEFORE the storm!']] },
     { do: () => { H_.stage = 2; H_.t = 0; sfx('steam'); } }, { wait: 1.0 },
     { do: () => { H_.stage = 3; H_.t = 0; sfx('zap'); sfx('crack'); } }, { flash: '#ffffff' }, { shake: [16, 0.8] }, { wait: 0.5 },
     { photo: 'The Bottle goes POP!' }, { wait: 0.7 },
@@ -325,7 +325,7 @@ function voltBevTalk() {
 function voltViewer() {
   const t = !F('volt_hook') ? 'Through the viewer: the Bottle, a huge glass prison hanging in the sky. A thick cable tethers it to the Voltworks power plant across the bay.'
     : F('volt_boss_won') ? 'The Bottle is mended and glowing softly. Four tiny, grumpy faces glare out of the cells. One cell holds a man with a very large chin.'
-      : 'The Bottle is cracked down one side, its cells empty. Clipped to the tether cable you spot a little brass box with a swirly gust emblem. A beacon? For the lightning?';
+      : 'The Bottle is cracked down one side, its cells empty. Clipped to the tether cable you spot a little yellow league camera. Its red light is still on.';
   say([[null, '*Clunk.* You feed a pretend coin into the viewer.'], [null, t]]);
 }
 
@@ -361,6 +361,7 @@ voltScene('volt_plaza', {
   update() { if (!F('volt_boss_won') && Math.random() < 0.02) sparkle(1700 + Math.random() * 30, 330, '#ffe14a', 2); },
 });
 function voltScoopTalk() {
+  if (voltPressActive()) return voltPressBrief();
   const h = F('volt_done') && F('volt_first_responder') ? `“${VOLT_N[getF('volt_first_responder')].toUpperCase()} ANSWERS FIRST!” Same four faces as yesterday, only now I get to print HEROES above them.`
     : F('volt_done') ? `“${voltHN().toUpperCase()} SAVES THE DAY!” Plus a big photo of the Headmaster stuck to a magnet. Bestseller!`
     : F('volt_reveal') ? '“HEADMASTER A HOAX? Hero’s chin-tastic betrayal!” I’m writing it as fast as I can!'
@@ -421,7 +422,7 @@ voltScene('volt_hall', {
     { name: 'Zippy', x: 560, y: 460, look: VOLT_LOOK.kid, voice: 1.5, cond: () => !F('volt_speech'), passive: true },
     { name: 'Lulu', x: 640, y: 460, look: VOLT_LOOK.kid2, voice: 1.45, cond: () => !F('volt_speech'), passive: true },
     { name: 'Trophy Case', x: 1140, y: 460, w: 120, h: 170, read: { title: 'TROPHY CASE', style: 'paper', text: 'Rows of shiny trophies: “Biggest Chin, 1987”, “Biggest Chin, 1988”, “Most Peppermints Given Out”.\nAn empty spot at the end has a little label: “Reserved for my NEXT big rescue. — S.G.”\nThe dust on the shelf says the empty spot has been waiting a long, long time.' }, draw: voltProp2D('#8a5a3a', 110, 150) },
-    { name: 'Office 01', x: 1300, y: 460, w: 80, h: 150, talk: () => say([[null, F('volt_reveal') ? 'Office 01 is sealed with police tape. Through the glass: a peppermint jar, a swirly-sailed ship in a bottle, and a framed photo of a much younger Captain Gallant, smiling at a crowd that loved him.' : 'A heavy door marked *01 — HEADMASTER*. Locked. It smells faintly of peppermint.']]), draw: voltProp2D('#5a3a2a', 70, 140) },
+    { name: 'Office 01', x: 1300, y: 460, w: 80, h: 150, talk: () => say([[null, F('volt_reveal') ? 'Office 01 is sealed with police tape. Through the glass: a peppermint jar, a league balloon in a bottle, and a framed photo of a much younger Captain Gallant, smiling at a crowd that loved him.' : 'A heavy door marked *01 — HEADMASTER*. Locked. It smells faintly of peppermint.']]), draw: voltProp2D('#5a3a2a', 70, 140) },
   ],
   onEnter() { voltCivvies(); if (!F('volt_speech')) setTimeout(() => { if (scene.id === 'volt_hall' && !cutActive() && !F('volt_speech')) voltSpeechCutscene(); }, 500); },
 });
@@ -819,7 +820,7 @@ function voltTwistCutscene() {
   cutscene([
     { say: [['Warden Brick', 'Rookie. Close the door. Look at this.', { mood: 'sad' }], [null, 'He slaps a long paper printout onto the desk. It’s sticky with jam.'], ['Warden Brick', 'The Bottle’s log. 11:59: “STAFF HATCH OPENED. ALL CELL DOORS OPENED.” 12:00: “LIGHTNING STRIKE.”'], ['me', 'The doors opened BEFORE the lightning?'], ['Warden Brick', 'One whole minute before. The lightning didn’t break anybody out. It was a COVER STORY.', { mood: 'angry' }], ['Fizz', 'So someone let them out on purpose? From the INSIDE?', { mood: 'wow' }]] },
     { card: ['Chapter 3', 'An Inside Job'] },
-    { say: [['Warden Brick', 'Besides me, only four people can open that hatch. The Headmaster. The Coach. Director Kilowatt. The Mayor.'], ['Warden Brick', 'And I was asleep, face down in a box of donuts. Fizz took a photo. So one of those four is working with whoever fired that storm-cannon.'], ['Warden Brick', 'I’ve put up a case board. Every villain you jar will know something about who freed them. Get all four clues, then work out WHO.'], ['Fizz', 'And question the suspects! Their key cards, their gloves, what they say, what they snack on. One clue won’t be enough. We’ll have to put them TOGETHER.'], ['me', 'I already have some clues…']] },
+    { say: [['Warden Brick', 'Besides me, only four people can open that hatch. The Headmaster. The Coach. Director Kilowatt. The Mayor.'], ['Warden Brick', 'And I was asleep, face down in a box of donuts. Fizz took a photo. So one of those four timed the escape for the cameras.'], ['Warden Brick', 'I’ve put up a case board. Every villain you jar will know something about who freed them. Get all four clues, then work out WHO.'], ['Fizz', 'And question the suspects! Their key cards, their gloves, what they say, what they snack on. One clue won’t be enough. We’ll have to put them TOGETHER.'], ['me', 'I already have some clues…']] },
     { do: () => setF('volt_twist') },
   ]);
 }
@@ -863,6 +864,8 @@ function voltJudge(j) {
 function voltCaseBoard() {
   if (F('volt_accused')) return say([[null, 'The case board. A red string runs from every clue to one photo: Headmaster Gallant.']]);
   if (voltCaps() < 4) return say([['Warden Brick', `We’ve only got ${voltCaps()} of the 4 villains’ clues. Catch the rest, then come back to the board.`]]);
+  if (voltPressActive()) return say([['Warden Brick', voltPressGoal()]]);
+  if (typeof atlasGate === 'function' && atlasGate('volt')) return;
   const X = (j) => 150 + j * 152, Y = (i) => 150 + i * 56;
   const START = 'Click a box to cross it out when that clue does NOT fit that person. Whoever is left with no crosses is your culprit.';
   let bad = null;   // a wrong accusation: { j: who was accused, i: the row with the mistake }
@@ -935,7 +938,7 @@ function voltRevealCutscene() {
     { say: [{ choices: [['Present the evidence', []], ['Present the evidence (dramatically)', [[null, 'You point. You squint. A seagull gasps.']]]] }] },
     { say: [['me', 'Headmaster. Somebody in a big coat opened the Bottle one minute BEFORE the lightning.'], ['me', 'They smelled of peppermint. That’s you, or the Mayor and her cocoa.'], ['me', 'They whispered the Academy motto. That’s you, or the Coach.'], ['me', 'They wore rubber gloves with a star patch. That’s you, or the Director.'], ['me', 'And they dropped an Academy staff card. Only ONE name fits all four clues. Yours.'], [null, 'The crowd goes silent. A peppermint drops from the Headmaster’s sleeve and rolls across the stage.'],
       ['Headmaster Gallant', '…', { mood: 'sad' }], ['Headmaster Gallant', 'Heh. Heh heh. Well DONE, rookie. I taught you better than I thought.', { mood: 'smug' }], ['Fizz', 'Headmaster…? Why?', { mood: 'sad' }],
-      ['Headmaster Gallant', 'WHY? Do you know what happens to a hero when the villains are all locked up? Nobody needs him anymore!', { mood: 'angry' }], ['Headmaster Gallant', 'Twelve years of peace. No rescues. No parades. Just a dusty trophy case and a statue the pigeons sit on.'], ['Headmaster Gallant', 'Then the Gale came calling. A city that NEEDS heroes again, they promised. And a brand-new statue. Twice as tall. Chin included.']] },
+      ['Headmaster Gallant', 'WHY? Do you know what happens to a hero when the villains are all locked up? Nobody needs him anymore!', { mood: 'angry' }], ['Headmaster Gallant', 'Twelve years of peace. No rescues. No parades. Just a dusty trophy case and a statue the pigeons sit on.'], ['Headmaster Gallant', 'I booked every camera in the league. I would catch them all. One last perfect score. Then YOU came along.']] },
     { do: () => { VOLT.drone = 0.01; sfx('whoosh'); } }, { wait: 1.0 },
     { say: [['Headmaster Gallant', 'And now for my favourite part of any villain speech: the escape! Chins up, capes out… and SO LONG!', { mood: 'smug' }]] },
     { do: () => { VOLT.drone = 1; sfx('steam'); shake(10, 0.5); } }, { wait: 1.3 },
@@ -947,7 +950,7 @@ function voltRevealCutscene() {
 }
 
 // ============================================================
-// 11. THE SKYLINE RUN — chase the escape drone, outrun the Gale’s storm
+// 11. THE SKYLINE RUN — chase the escape drone, outrun the storm
 // ============================================================
 const VOLT_CPS = [0, 860, 1640, 2300, 3150, 3900];
 voltScene('volt_chase', {
@@ -1040,7 +1043,7 @@ function voltPlantArrive() {
     { do: () => { shake(10, 0.4); sfx('thud'); } },
     { say: [[null, 'The drone swings low over the Voltworks and you let go, tumbling onto the yard. The drone dives through a vent into the plant’s Core.'], ['Director Kilowatt', 'YOU! The rookie! What in the name of Ohm is going on?!', { mood: 'angry' }]] },
     { walk: 'Director Kilowatt', to: 665 },   // (Fizz stands at 560: walking to 560 put the Director inside her)
-    { say: [['me', 'Headmaster Gallant is working for the Gale! He freed the villains and now he’s in your Core!'], ['Director Kilowatt', 'Gallant?! That chin-flapping peppermint machine? He’s hooking a battle-suit into the Voltstone! Look at those gauges!', { mood: 'wow' }], ['Director Kilowatt', 'If he overloads it, the whole city goes dark, the Bottle’s force field fails, and that big glass jar drops into the bay. With the villains inside!']] },
+    { say: [['me', 'Gallant staged the whole jailbreak for a perfect score! And now he’s in your Core!'], ['Director Kilowatt', 'Gallant?! That chin-flapping peppermint machine? He’s hooking a battle-suit into the Voltstone! Look at those gauges!', { mood: 'wow' }], ['Director Kilowatt', 'If he overloads it, the whole city goes dark, the Bottle’s force field fails, and that big glass jar drops into the bay. With the villains inside!']] },
     { say: [['Fizz', 'I took the tram! I’m here! What did I miss?!', { mood: 'wow' }], ['Director Kilowatt', 'Listen, hero. The Core is full of wires and lightning. You’ll need these.'], () => give('volt_gloves'), ['Director Kilowatt', 'Rubber gloves. Rubber is an insulator, so electricity can’t get through it to you. Copper and steel are conductors: they’ll carry the zap. Remember that in there.'], ['Director Kilowatt', 'Safety first, sparks last. Now go and stop him.']] },
     { say: [['Warden Brick', '*on the radio* His suit’s magnet just tore the last school tram off its tracks! Coach and the whole first grade are dangling over the bay. Four volunteers here. You know them.'],
       ['Lady Static', 'I can run the winch on the juice from his suit. How about you let us out of these jars?'],
@@ -1082,14 +1085,14 @@ voltScene('volt_core', {
     { name: 'Headmaster Gallant', x: 1080, y: 190, look: VOLT_LOOK.gallant, voice: 0.9, passive: true, cond: () => (F('volt_bossin') && !F('volt_boss_won')) || (F('volt_ceremony') && !F('volt_done')), barkY: -20 },
     { name: 'Warden Brick', x: 900, y: 460, look: VOLT_LOOK.warden, passive: true, cond: () => F('volt_ceremony') && !F('volt_done') },
     { name: 'Director Kilowatt', x: 480, y: 460, look: VOLT_LOOK.kilo, passive: true, cond: () => F('volt_ceremony') && !F('volt_done') },   // (at 420 she stood inside the rubber block, which starts at 400)
-    { name: 'The Siphon', x: 820, y: 460, w: 60, h: 80, passive: true, cond: () => F('volt_ceremony') && !F('volt_done') && !(VOLT.siphonFly && T - VOLT.siphonFly > 1.7), draw: voltProp2D('#c9a24a', 40, 60) },
-    { name: 'Bolt Holes', x: 820, y: 460, w: 70, h: 70, hint: 'Look: Bolt Holes', cond: () => F('volt_done'), talk: () => { if (!S.saga.includes('volt_file1')) { sagaFile('volt_file1'); say([[null, 'Four scorched bolt holes behind the pedestal. A folded letter is still stuck beside them with brass tape. A Gale File!']]); } else say([[null, 'Four scorched bolt holes behind the pedestal, where the Siphon sat. It flew off toward Driftwind Harbor with a bellyful of Voltstone flare.']]); }, draw: () => { } },
+    { name: 'Corrected standings', x: 820, y: 460, w: 70, h: 105, cond: () => F('volt_done'), read: () => SAGA.volt_file1,
+      model3d(K) { K.sign({ x: 0, y: -73, z: -63, w: 108, h: 87, text: 'EXTRA!', col: '#fff2cf', ink: '#b9394a', size: 21 }); } },
   ],
   hazards() { if (!F('volt_bossin') || F('volt_boss_won')) return []; VOLT.sp = voltShots(6, { r: 15, col: '#ffe14a', glow: 1.4, floor: 466, power: 0.9, burst: ['#ffe14a', '#fff'] }); return VOLT.sp.list; },
   key3d() { return (F('volt_boss_won') ? 'won' : 'fight') + getF('volt_boss_p', 0) + (F('volt_ceremony') ? 'siph' : ''); },
   onEnter() {
-    VOLT.siphonFly = 0; VOLT.boss.dark = 0;
-    if (F('volt_boss_won')) { voltCivvies(); bossBar(null); if (F('volt_ceremony') && !F('volt_done')) setTimeout(() => scene.id === 'volt_core' && voltSiphon(), 700); return; }
+    VOLT.boss.dark = 0;
+    if (F('volt_boss_won')) { voltCivvies(); bossBar(null); if (F('volt_ceremony') && !F('volt_done')) setTimeout(() => scene.id === 'volt_core' && voltCorrection(), 700); return; }
     voltSuitUp(); const B = VOLT.boss; B.t = 0; B.fire = 2.5; B.pullT = 4; B.pull = 0; B.strikes = []; B.wasHurt = false; B.dark = 0;
     if (!F('volt_bossin')) setTimeout(() => { if (scene.id === 'volt_core') voltBossIntro(); }, 500);
     else { bossBar({ name: 'The Gallant-Tron', max: 3, hp: 3 - getF('volt_boss_p', 0), col: '#ffd23a' }); setMusic('volt_boss'); }
@@ -1215,7 +1218,7 @@ function voltTramPuzzle() {
         { say: [[null, 'The tram settles on the patch of green slime. The smallest passenger bounces once. “Again!”'], ['Headmaster Gallant', '*on the radio* You saved my class? I put you four in jars.'], ['The Pigeon Baron', 'You did. Your pupils write to us. They send crumbs.']] },
         { say: [['Director Kilowatt', 'The winch drained his suit! Gallant’s stuck in the dark. The Bottle’s sinking. Pull the emergency restart lever!'], ['me', 'On three. ONE…'], ['Fizz', 'THREE!'], { choices: [['Pull the restart lever', []]] }] },
         { sfx: 'lever', flash: '#ffe689', shake: [14, 0.5] }, { wait: 0.6 },
-        { say: [[null, 'The Voltstone flares. The Bottle rights itself. Four muddy deputies line up to return their badges.'], ['Warden Brick', 'Keep them. Your shift starts Monday. Supervised. And bring your own lunch.'], ['Fizz', 'I always wanted to be like Gallant. Turns out I want to be like us.']] },
+        { say: [[null, 'All the streetlights blink on together. The Bottle rights itself. Four muddy deputies line up to return their badges.'], ['Warden Brick', 'Keep them. Your shift starts Monday. Supervised. And bring your own lunch.'], ['Fizz', 'I always wanted to be like Gallant. Turns out I want to be like us.']] },
         { scene: 'volt_plaza', spawn: { x: 1065, y: 460 } },
       ], () => voltCeremony());
     },
@@ -1225,9 +1228,9 @@ function voltTramPuzzle() {
 function voltBossIntro() {
   if (F('volt_bossin') || cutActive() || scene.id !== 'volt_core') return;
   cutscene([
-    { say: [['Fizz', '*on the radio* The four deputies got the tram down safely! You take care of the suit.'], [null, 'The Core hums. In the middle, the Voltstone blazes like a trapped sun. In front of it hovers a giant blue battle-suit with a very familiar chin painted on the front.'], ['Headmaster Gallant', 'Behold! The GALLANT-TRON! Plugged straight into the Voltstone!', { mood: 'smug' }], ['Headmaster Gallant', 'In five minutes it overloads. The city goes dark. And when some brave little hero restarts it… FLASH! The Gale gets what it came for.'],
-      ...(galeSeen() > 0 ? [['me', 'A flare. So there’s a Siphon hidden in here somewhere.'], ['Headmaster Gallant', 'Oh, you’ve met my colleagues! Then you know you’ll restart it anyway. Heroes always do. DETENTION!', { mood: 'angry' }]]
-        : [['me', 'What does the Gale want with a flash?'], ['Headmaster Gallant', 'Ha! I have no idea. They pay in statues. Now: DETENTION!', { mood: 'angry' }]])] },
+    { say: [['Fizz', '*on the radio* The four deputies got the tram down safely! You take care of the suit.'], [null, 'The Core hums. In the middle, the Voltstone blazes like a trapped sun. In front of it hovers a giant blue battle-suit with a very familiar chin painted on the front.'], ['Headmaster Gallant', 'Behold! The GALLANT-TRON! Plugged straight into the Voltstone!', { mood: 'smug' }], ['Headmaster Gallant', 'One perfect shot of me holding up the Bottle. Who’d ever remember a little rookie after that?'],
+      ['me', 'There’s a whole school in that tram. You nearly dropped it!'],
+      ['Headmaster Gallant', 'If I can still lift a city, I can still be its hero. Stay out of the picture!']] },
     { do: () => { setF('volt_bossin'); setF('volt_boss_p', 0); VOLT.boss.hits = 0; bossBar({ name: 'The Gallant-Tron', max: 3, hp: 3, col: '#ffd23a' }); setMusic('volt_boss'); SCENES.volt_core.hazards && (hazards = SCENES.volt_core.hazards()); } },
     { say: [['Fizz', `${voltHN()}! His shield is too strong! But look: the old Tesla coil by the door is aimed right at him. Its circuit has a GAP in the floor!`, { mood: 'wow' }], ['Fizz', 'Fill the gap with something that CONDUCTS, then pull the Big Switch! The blocks there are copper and rubber!'], ['Fizz', 'And dodge his zaps! Coach has a special badge for any hero who wins without a single one. Ask me if you want to start over!']] },
   ]);
@@ -1258,7 +1261,7 @@ function voltBigSwitch() {
 function voltBreaker(k) {
   if (k === 'C') {
     cutscene([{ do: () => { sfx('lever'); } }, { say: [[null, 'You yank breaker C. The suit’s loop is cut! The Gallant-Tron’s lights stutter and die.']] }, { do: () => { bossHit(1); sfx('crack'); } }, { wait: 0.6 },
-      { say: [['Headmaster Gallant', 'No power?! NO MATTER! The Gale’s storm is right above us! I’ll power this suit with LIGHTNING!', { mood: 'angry' }], [null, 'With a grinding screech, the roof of the Core slides open. Storm clouds boil overhead.'], ['Fizz', 'The lightning will hit the Voltstone and overload it! Give the lightning an easier path to the ground! The copper cable spool by the door!']] },
+      { say: [['Headmaster Gallant', 'No power?! NO MATTER! The storm is right above us! I’ll power this suit with LIGHTNING!', { mood: 'angry' }], [null, 'With a grinding screech, the roof of the Core slides open. Storm clouds boil overhead.'], ['Fizz', 'The lightning will hit the Voltstone and overload it! Give the lightning an easier path to the ground! The copper cable spool by the door!']] },
       { do: () => { setF('volt_boss_p', 2); VOLT.boss.fire = 2; VOLT.boss.strikes = []; } }]);
   } else if (k === 'A') { VOLT.boss.dark = 2.5; sfx('lever'); say([[null, 'CLUNK. The ceiling lights go out! Whoops. That was the LIGHTS loop.'], ['Headmaster Gallant', 'Ha! Lights out, rookie!', { mood: 'smug' }]], () => { VOLT.boss.dark = 0.8; }); }
   else { sfx('lever'); say([[null, 'CLUNK. Somewhere, a vending machine sadly winds down. That was the SNACK MACHINE loop.'], ['Fizz', 'Not the snack machine! …Check the diagram!', { mood: 'sad' }]]); }
@@ -1280,11 +1283,10 @@ function voltBossFinale() {
     { say: [[null, 'The suit’s giant magnet switches on at full blast. Every spoon, wrench, paperclip, bin lid and bolt in the Voltworks flies through the air… and sticks to the Gallant-Tron.'], [null, 'CLANG. CLANG-CLANG-CLANG. The suit topples over, buried under a mountain of junk. Only the chin sticks out.'], ['Headmaster Gallant', '…Can somebody get the stapler off my nose?', { mood: 'sad' }]] },
     { do: () => { bossBar(null); B.dark = 99; sfx('steam'); shake(6, 0.6); } },
     { say: [[null, 'Under the junk, the suit sucks one last greedy gulp of power. The Voltstone flickers… and goes out. Every light in Voltage Bay goes out with it.'], ['Fizz', 'The Voltstone’s OUT! The Bottle is sinking! The restart lever, on the pedestal! PULL IT!', { mood: 'wow' }],
-      ...(galeSeen() > 0 ? [['me', 'If I pull it, the Gale gets its flare. If I don’t, the Bottle falls in the bay.'], ['me', 'That was never really a choice.']] : []),
       { choices: [['Pull the restart lever', []]] }] },
     { do: () => { B.dark = 0; sfx('lever'); sfx('zap'); } }, { flash: '#fff6c0' }, { shake: [14, 0.9] }, { wait: 0.6 },
     { do: () => { setF('volt_boss_won'); badge('volt_grounded'); if (VOLT.boss.hits === 0) badge('volt_untouchable'); setMusic('volt_win'); } },
-    { say: [[null, 'You haul the lever down. The Voltstone roars back to life with a flare so bright you can see your own bones.'], [null, 'Then it settles to a steady, happy glow. Across the bay, the Bottle’s force field snaps back on and seals the crack.'], ['Fizz', 'YOU DID IT! Fizz-tastic! SUPER-fizz-tastic!', { mood: 'happy' }], ['Headmaster Gallant', 'Fizz… I’m sorry. I wanted to matter again. I forgot that teaching YOU was mattering.', { mood: 'sad' }], ['Fizz', '…I know. And you’re still going in a jar.', { mood: 'sad' }]] },
+    { say: [[null, 'You haul the lever down. The Voltstone roars back to life and a thousand kettles start whistling at once.'], [null, 'Then it settles to a steady, happy glow. Across the bay, the Bottle’s force field snaps back on and seals the crack.'], ['Fizz', 'YOU DID IT! Fizz-tastic! SUPER-fizz-tastic!', { mood: 'happy' }], ['Headmaster Gallant', 'Fizz… I’m sorry. I wanted to matter again. I forgot that teaching YOU was mattering.', { mood: 'sad' }], ['Fizz', '…I know. And you’re still going in a jar.', { mood: 'sad' }]] },
     { scene: 'volt_plaza', spawn: { x: 1065, y: 460 } },   // between the Coach (980) and Fizz (1150); at 1100 you stood in Fizz
   ], () => voltCeremony());
 }
@@ -1302,7 +1304,7 @@ voltScene('volt_bottle', {
     voltDoor('Tether Lift', 100, 'volt_plant', { x: 1620, y: 460 }, { w: 100, h: 170, hint: 'Ride the lift back down' }),
     { name: VOLT_N.sogg, x: 440, y: 460, look: VOLT_LOOK.sogg, voice: 0.7, talk: () => say([[VOLT_N.sogg, 'They gave me a cell with a SHOWER. Twice a day! I take back everything I said about this place. Blub.', { mood: 'happy' }]]) },
     { name: VOLT_N.stat, x: 700, y: 460, look: VOLT_LOOK.stat, voice: 1.25, talk: () => say([[VOLT_N.stat, 'The Warden lent me a hairdryer, darling. A NON-static one. I’ve never felt so… grounded.', { mood: 'happy' }]]) },
-    { name: 'Headmaster Gallant', x: 960, y: 460, look: VOLT_LOOK.gallant, voice: 0.9, talk: () => say([['Headmaster Gallant', F('volt_first_responder') ? 'My class sent me a card. They drew me rather small and Gloopzilla very, very big. I think they got it right.' : 'I’m teaching the others a class. “Chins Up: Being Good Is Harder, and Better.” Gloopzilla is top of the class.', { mood: 'sad' }], ['Headmaster Gallant', 'Rookie… the Gale won’t stop at one Siphon. Be careful out there.']]) },
+    { name: 'Headmaster Gallant', x: 960, y: 460, look: VOLT_LOOK.gallant, voice: 0.9, talk: () => say([['Headmaster Gallant', F('volt_first_responder') ? 'My class sent me a card. They drew me rather small and Gloopzilla very, very big. I think they got it right.' : 'I’m teaching the others a class. “Chins Up: Being Good Is Harder, and Better.” Gloopzilla is top of the class.', { mood: 'sad' }], ['Headmaster Gallant', 'I’ve started counting the days I get through without checking my score. Today is day two.']]) },
     { name: VOLT_N.baron, x: 560, y: 310, look: VOLT_LOOK.baron, voice: 1.2, talk: () => say([[VOLT_N.baron, 'The pigeons visit me every day. They bring me shinies. The Warden takes them away. It’s a lovely routine. Coo.']]) },
     { name: VOLT_N.gloop, x: 880, y: 310, w: 120, h: 110, voice: 0.5, talk: () => say([[VOLT_N.gloop, F('volt_first_responder') ? 'GLOOP FIX RAFT. GLOOP GET THANK YOU CARD. GLOOP NOT EAT IT.' : 'GLOOP LIKE SCHOOL! GLOOP GET GOLD STAR!', { mood: 'happy' }]]), draw: (c) => { ell(c, 0, -50, 50, 46); fs(c, '#6aee6a'); } },
     { name: 'Locker Sign', x: 1180, y: 460, w: 60, h: 90, read: { title: 'WARDEN’S LOCKER', style: 'sign', text: 'Combination reminder (for forgetful Wardens):\n“Count the cell doors on each tier, from the TOP tier down.”' }, draw: voltProp2D('#fff6e0', 50, 60) },
@@ -1318,11 +1320,11 @@ function voltLocker() {
     draw(c, st) { c.fillStyle = '#4a5a7a'; c.fillRect(0, 0, 520, 320); st.d.forEach((v, i) => { rr(c, 70 + i * 140, 70, 100, 140, 14); fs(c, '#d8dce8'); c.fillStyle = INK; c.font = '800 64px Nunito'; c.textAlign = 'center'; c.fillText(String(v), 120 + i * 140, 165); c.font = '800 14px Nunito'; c.fillText('▲ tap', 120 + i * 140, 235); }); c.fillStyle = '#fff6e0'; c.font = '800 16px Nunito'; c.fillText('TOP · MIDDLE · BOTTOM', 260, 285); },
     click(x, y, st) { for (let i = 0; i < 3; i++) if (inRect(x, y, 70 + i * 140, 70, 100, 170)) { st.d[i] = (st.d[i] + 1) % 10; sfx('tick'); } },
     check: (st) => st.d.join('') === '243',
-    onSolve() { sagaFile('volt_file2'); say([[null, 'CLICK. Inside, under a lunchbox, is a folded newspaper clipping with grey ink scrawled across it. A hidden Gale File!']]); },
+    onSolve() { sagaFile('volt_file2'); say([[null, 'CLICK. Inside, under a lunchbox, is a folded newspaper clipping with grey ink scrawled across it. It’s a clipping about Gallant’s very first rescue.']]); },
   });
 }
 
-// the ceremony and the Siphon reveal (separate so they resume after a reload)
+// The correction runs the morning after the medal ceremony.
 function voltCeremony() {
   if (!F('volt_boss_won') || F('volt_ceremony') || cutActive()) return;
   if (scene.id !== 'volt_plaza') { cutscene([{ scene: 'volt_plaza', spawn: { x: 1065, y: 460 } }], () => voltCeremony()); return; }
@@ -1333,29 +1335,27 @@ function voltCeremony() {
     { say: [['Coach Thunderclap', 'THAT’S MY ROOKIE! THUNDER-CLAAAP!', { mood: 'happy' }], () => shake(10, 0.4), ['Scoop', 'Smile for the front page!'], [null, 'BEEP-BEEP. Your Hero Comm crackles.'], ['Director Kilowatt', 'Hero… it’s Kilowatt. I’m in the Core with the Warden and our prisoner. You need to see something. Now.']] },
     { do: () => setF('volt_ceremony') },
     { scene: 'volt_core', spawn: { x: 600, y: 460 } },
-  ], () => voltSiphon());
+  ], () => voltCorrection());
 }
-function voltSiphon() {
+function voltCorrection() {
   if (!F('volt_ceremony') || F('volt_done') || cutActive()) return;
-  if (scene.id !== 'volt_core') { cutscene([{ scene: 'volt_core', spawn: { x: 600, y: 460 } }], () => voltSiphon()); return; }
-  const rep = galeSeen() > 0;   // not the hero's first island: they have seen a Siphon drink a flare before
+  if (scene.id !== 'volt_core') { cutscene([{ scene: 'volt_core', spawn: { x: 600, y: 460 } }], () => voltCorrection()); return; }
   cutscene([
-    { say: [['Director Kilowatt', 'When you restarted the Voltstone, it flared. The biggest flare I’ve ever seen. And then the gauges dropped, as if something DRANK it.'], ['Director Kilowatt', 'We found this bolted behind the pedestal.']] },
-    { cam: 800, t: 1.0 },
-    { say: [[null, 'A brass device the size of a lantern, with a glass belly. A gust-swirl emblem is stamped on its side. Its belly glows bright electric yellow, full of stolen Voltstone flare.'],
-      ...(rep ? [['me', 'Another Siphon. I knew it. I restarted the Voltstone, and it drank.'], ['me', 'The Gale never wants the stone. They want the FLARE. And they need a hero to make it.']]
-        : [['me', 'It DRANK the flare? So the Gale never wanted to steal the Voltstone.'], ['me', 'They wanted it to FLARE. And I’m the one who pulled the lever.']]),
-      ['Headmaster Gallant', rep ? 'Heh. You knew, and you pulled it anyway. That’s why they pick heroes, rookie. Chins up, capes out!' : 'Heh. Heh-heh. You won, rookie. And by winning, you filled their little jar. Chins up, capes out!', { mood: 'smug' }],
-      ['Warden Brick', 'That’s enough chins out of you. Into the Bottle.'],
-      ['Director Kilowatt', 'Stand back, Warden. I’ll fetch my wrench and have that thing off the wall in two…']] },
-    // the full Siphon gets away: it has to reach the Stormcrown
-    { do: () => { VOLT.siphonFly = T; sfx('whoosh'); shake(6, 0.5); } }, { wait: 1.8 },   // a quiet beat with the camera on it, so the flight is watched and not read past
-    { say: [[null, 'PING! PING! Its bolts shoot out like popcorn. Four brass vanes unfold from its lid, and it rockets straight up through the open roof.'], ['Warden Brick', 'HEY! That’s EVIDENCE!', { mood: 'wow' }]] },
-    { cam: null },
-    { say: [['Director Kilowatt', 'It’s riding the wind out over the bay. Toward Driftwind Harbor.'], ...(rep ? [['me', 'Like all the others. They’re all flying to the same place.']] : [])] },
-    { do: () => { sagaFile('volt_file1'); } },
-    { say: [[null, 'It left one thing behind: a folded letter, stuck to the pedestal with brass tape. A Gale File! (Read it in your Journal.)'], [null, 'Far away, over Driftwind Harbor, a dark shape in the clouds grows a little bigger, and a little brighter.']] },
-  ], () => { setF('volt_done'); VOLT.siphonFly = 0; awardStamp('volt'); });
+    { say: [['Director Kilowatt', 'I went through every roll of film from the league cameras. Look at this one.'],
+      [null, 'A small boy in a cape braces both feet against a tram door. A whole class gets out behind him.'],
+      ['me', 'Zippy?'],
+      ['Director Kilowatt', 'Yes. The scoreboard gave the rescue to the man flying past in the foreground.'],
+      ['Headmaster Gallant', 'That was me. I remember waving. I thought the boy was waving back.'],
+      ['Warden Brick', 'He was asking you for help.'],
+      [null, 'For once the Headmaster has nothing to say.']] },
+    { do: () => sagaFile('volt_file1') },
+    { say: [['Headmaster Gallant', 'May I write a letter to the paper?'],
+      ['me', 'You could start by writing one to Zippy.'],
+      ['Director Kilowatt', F('volt_byline') ? 'Tomorrow every school runner gets their name in print. Scoop had to order a bigger front page.' : 'Tomorrow there’s a map in the paper. Every crossing guard, every shelter, every safe route to school.'],
+      ...(S.voyages?.volt?.ending === 0 ? [['Director Kilowatt', 'That’s Dot testing the new alarm at the market. Three rings means clear the tracks. Four means oranges are half price.']]
+        : S.voyages?.volt?.ending === 1 ? [['Director Kilowatt', 'Dot’s taking applications for the academy. Zippy applied to teach. I’m going to take his class.']] : []),
+      ['Warden Brick', 'Back to the Bottle, Headmaster. Take my pen.']] },
+  ], () => { setF('volt_done'); awardStamp('volt'); });
 }
 
 // ============================================================
@@ -1364,9 +1364,9 @@ function voltSiphon() {
 const VOLT_C3 = { ink: '#1e1a30', glass: '#bfe6ff', brass: '#d9aa4c', steel: '#a8b4c8', dark: '#2a2f44', cream: '#f4e6c8', brick: '#c8604a', teal: '#3aa8b0', navy: '#2a3a6a', yellow: '#ffd23a', red: '#e8423a', pink: '#ff4ad8', cyan: '#3ae8ff', lime: '#5aff8a', orange: '#ff8a2a', purple: '#7a5ab8', copper: '#d9822a', slime: '#6aee6a' };
 const VOLT_B3 = ['#e8a87c', '#7fb6d8', '#f2d38a', '#c47a9a', '#8fc7a0', '#d8c4a8', '#a89ad8', '#e07a5a', '#6aa8c8', '#f0b8c8'];
 const voltA = (sid, name) => SCENES[sid].actors.find((a) => a.name === name);
-function voltGaleEmblem(c, x, y, r, col = '#c9a24a') {
-  c.save(); c.translate(x, y); c.strokeStyle = col; c.lineWidth = r * 0.16; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.stroke();
-  c.lineWidth = r * 0.13; c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU * 1.6, rr_ = r * 0.75 * (1 - i / 48); c.lineTo(Math.cos(a) * rr_, Math.sin(a) * rr_); } c.stroke(); c.restore();
+function voltLeagueMark(c, x, y, r, col = '#ffd23a') {
+  star(c, x, y, r, r * 0.55); fs(c, col, 2);
+  circ(c, x, y, r * 0.34); fs(c, '#384269', 1);
 }
 // window grid on a facade (lit windows glow and bloom)
 function voltWins(K, o) {
@@ -1524,18 +1524,17 @@ SCENES.volt_pier.set3d = function (K) {
   // gulls
   const gulls = [0, 1].map((i) => voltPigeon(K, undefined, 300 + i * 500, 150 + i * 40, -500 - i * 200, 1.4, true));
   K.anim((t) => gulls.forEach((q, i) => { q.g.position.x = -300 + ((t * (60 + i * 15) + i * 700) % 2600); q.g.position.y = -(140 + i * 50 + Math.sin(t + i) * 20); q.flap(t + i, 0.6); }));
-  // the jailbreak: storm, the Gale ship, the bolt, the four streaks
+  // the jailbreak: storm, the TV balloon, the bolt, the four streaks
   const H_ = VOLT.hook, hookOn = () => !F('volt_hook') && H_.stage >= 1;
   const storm = K.group({ x: 0, y: 0, z: 0, dynamic: true }); K.when(storm, hookOn);
   K.into(storm, () => { for (let i = 0; i < 12; i++) K.sphere({ x: 900 + i * 90, y: -600 + Math.sin(i * 1.7) * 60, z: -2800 - (i % 3) * 120, r: 110 + M3.hsh(i) * 60, col: i % 2 ? '#4a4a66' : '#3a3a55', ico: 2, rough: 1, cast: false, recv: false }); }); M3.bake(storm);
   const ship = K.group({ x: 1800, y: -330, z: -2500, s: 1.15, dynamic: true }); K.when(ship, hookOn);
   K.into(ship, () => {
-    K.extrude({ pts: [[-170, 0], [170, 0], [210, -40], [-200, -40]], d: 90, col: '#3a4256', bevel: 4 });
-    K.box({ x: 0, y: -40, w: 360, h: 8, d: 96, col: '#c9a24a' }); K.cyl({ x: 0, y: -40, r: 6, h: 230, col: '#5a4a3a' });
-    K.picture({ x: 10, y: -170, z: 6, w: 150, h: 170, res: 2, key: 'vgalesail', draw(c, w, h) { c.fillStyle = '#c8cedc'; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(w * 1.1, h * 0.5, 0, h); c.closePath(); c.fill(); voltGaleEmblem(c, w * 0.4, h * 0.5, 38, '#b8862a'); } });
-    K.glow({ x: -200, y: -20, z: 20, r: 70, col: '#9fd8ff', opacity: 0.8, pulse: 6 });
-    const can = K.cyl({ x: -150, y: 20, r: 16, rt: 10, h: 90, col: '#2a2838', metal: 0.6 }); can.rotation.z = -2.4; can.position.set(-170, -30, 0);
-    for (let i = 0; i < 3; i++) K.box({ x: 120 - i * 40, y: -40, w: 8, h: 26, d: 90, col: '#2a2838' });
+    K.sphere({ x: 0, y: -145, r: 132, sx: 1.67, sy: 0.78, col: '#fab52a', tex: 'fabric' });
+    K.box({ x: 0, y: -10, w: 150, h: 60, d: 88, r: 15, col: '#214575' });
+    K.picture({ x: 0, y: -148, z: 134, w: 225, h: 95, res: 2, key: 'vleagueair', draw(c,w,h) { caseLabel(c, 'HERO TV', w/2, h/2, 48, '#21396f', w); } });
+    K.sphere({ x: -72, y: -34, z: 16, r: 32, col: '#b6e9ff', glow: 0.8 });
+    K.glow({ x: 0, y: -39, z: 50, r: 56, col: '#f53535', opacity: 0.95, pulse: 7 });
   }); M3.bake(ship);
   const bolt = voltBolt3d(K, { n: 11 });
   const cols = ['#5fc8ff', '#c86aff', '#c8c8d8', '#6aee6a'], streaks = cols.map((c) => { const g = K.group({ x: 0, y: 0, z: 0, dynamic: true }); K.sphere({ parent: g, x: 0, y: 0, r: 16, col: c, glow: 2.2, cast: false }); K.glow({ parent: g, x: 0, y: 0, r: 70, col: c, opacity: 0.8 }); g.visible = false; return g; });
@@ -1544,7 +1543,7 @@ SCENES.volt_pier.set3d = function (K) {
     const st = H_.stage, k = H_.t;
     if (!F('volt_hook')) {
       ship.position.x = 1800 - Math.min(1, k / 1.6) * 330 * (st >= 1 ? 1 : 0) - (st >= 2 ? 330 : 0) + (st >= 4 ? -k * 120 : 0);
-      if (st === 3 && k < 0.35) bolt.aim(ship.position.x - 210, -300, -2500, 1250, -180, -2200, 9, 70); else bolt.hide();
+      if (st === 3 && k < 0.35) bolt.aim(1240, -610, -2600, 1250, -180, -2200, 9, 70); else bolt.hide();
       flare.material.opacity = st === 3 ? Math.max(0, 0.9 - k * 1.2) : 0;
       streaks.forEach((g, i) => { if (st !== 4) { g.visible = false; return; } const u = Math.min(1, k / 1.5); g.visible = u < 1; const dirs = [[voltSoggX(), -340, 0], [2600, 120, -1400], [-400, 0, -1600], [600, 200, -1000]][i]; g.position.set(1250 + (dirs[0] - 1250) * u, -(-150 + (dirs[1] + 150) * u - Math.sin(u * Math.PI) * 300), -2200 + (dirs[2] + 2200) * u); });
     } else { bolt.hide(); streaks.forEach((g) => { g.visible = false; }); }
@@ -1624,7 +1623,7 @@ function voltDrone3d(K) {
   const g = K.group({ x: 0, y: 0, z: 0, dynamic: true }); const props = [];
   K.into(g, () => {
     K.box({ x: 0, y: 0, w: 120, h: 34, d: 70, col: '#3a4256', r: 12, metal: 0.4, rough: 0.4 }); K.box({ x: 0, y: -34, w: 70, h: 16, d: 50, col: '#5a6274', r: 6 });
-    K.picture({ x: 0, y: -17, z: 36, w: 30, h: 30, alpha: true, res: 4, key: 'vgaleemb', draw(c, w, h) { voltGaleEmblem(c, w / 2, h / 2, 12); } });
+    K.picture({ x: 0, y: -17, z: 36, w: 30, h: 30, alpha: true, res: 4, key: 'vleague', draw(c, w, h) { voltLeagueMark(c, w / 2, h / 2, 12); } });
     for (const [x, z] of [[-70, -30], [70, -30], [-70, 30], [70, 30]]) { K.cyl({ x, y: -10, z, r: 4, h: 20, col: '#2a2838' }); const p = K.box({ x, y: -32, z, w: 70, h: 3, d: 8, col: '#cfd6e4', dynamic: true }); props.push(p); K.glow({ x, y: 8, z, r: 26, col: '#9fd8ff', opacity: 0.6 }); }
     K.sphere({ x: 0, y: 10, z: 30, r: 7, col: '#ff3a3a', glow: 2, cast: false });
     K.rope({ pts: [[0, 0, 0], [6, 60, 0], [0, 110, 0]], r: 2, col: '#2a2838' }); K.torus({ x: 0, y: 116, r: 8, t: 2.5, col: VOLT_C3.steel, metal: 0.8 });
@@ -1963,7 +1962,7 @@ SCENES.volt_chase.set3d = function (K) {
 };
 voltA('volt_chase', 'Escape Drone').model3d = (K) => { const d = voltDrone3d(K); d.g.scale.setScalar(1.3); return (t) => d.spin(t); };
 { const hz = SCENES.volt_chase.hazards; SCENES.volt_chase.hazards = function () { const list = hz.call(this);
-  list[0].model3d = (K) => { const g = K.group({ x: 0, y: 0, z: -60, dynamic: true }); for (let i = 0; i < 14; i++) K.sphere({ parent: g, x: (M3.hsh(i) - 0.5) * 300, y: (M3.hsh(i * 3) - 0.5) * 120 - 90, z: (M3.hsh(i * 5) - 0.5) * 120 - 60, r: 60 + M3.hsh(i * 7) * 45, col: i % 2 ? '#5a5a80' : '#46466a', ico: 2, rough: 1, cast: false }); K.glow({ parent: g, x: 0, y: 0, z: 70, r: 180, col: '#9fb8ff', opacity: 0.5, pulse: 9 }); K.picture({ parent: g, x: 0, y: -40, z: 90, w: 90, h: 90, alpha: true, res: 3, key: 'vgaleemb2', draw(c, w, h) { voltGaleEmblem(c, w / 2, h / 2, 36, '#c9a24a'); } }); const bolt = voltBolt3d(K, { n: 8 }); return (t) => { const h = list[0]; if (VOLT.bolt) bolt.aim(VOLT.bolt.x - h.x, 260 - h.y, 70, VOLT.bolt.x - h.x + (Math.random() - 0.5) * 80, 460 - h.y, 60, 5, 40); else bolt.hide(); }; };
+  list[0].model3d = (K) => { const g = K.group({ x: 0, y: 0, z: -60, dynamic: true }); for (let i = 0; i < 14; i++) K.sphere({ parent: g, x: (M3.hsh(i) - 0.5) * 300, y: (M3.hsh(i * 3) - 0.5) * 120 - 90, z: (M3.hsh(i * 5) - 0.5) * 120 - 60, r: 60 + M3.hsh(i * 7) * 45, col: i % 2 ? '#5a5a80' : '#46466a', ico: 2, rough: 1, cast: false }); K.glow({ parent: g, x: 0, y: 0, z: 70, r: 180, col: '#9fb8ff', opacity: 0.5, pulse: 9 }); K.picture({ parent: g, x: 0, y: -40, z: 90, w: 90, h: 90, alpha: true, res: 3, key: 'vleague2', draw(c, w, h) { voltLeagueMark(c, w / 2, h / 2, 36, '#c9a24a'); } }); const bolt = voltBolt3d(K, { n: 8 }); return (t) => { const h = list[0]; if (VOLT.bolt) bolt.aim(VOLT.bolt.x - h.x, 260 - h.y, 70, VOLT.bolt.x - h.x + (Math.random() - 0.5) * 80, 460 - h.y, 60, 5, 40); else bolt.hide(); }; };
   for (const h of list.slice(1)) h.model3d = (K, hh) => { const s = K.cyl({ x: 0, y: 0, r: 20, rt: 34, h: 140, col: '#ffffff', opacity: 0.3, cast: false, recv: false }); const puffs = K.motes({ x1: -20, x2: 20, y1: -150, y2: -10, z1: -12, z2: 12, n: 16, kind: 'rise', size: 34, col: '#ffffff', add: false, opacity: 0.55 }); return () => { s.visible = puffs.visible = hh.on; s.scale.y = hh.on ? 1 + Math.sin(T * 30) * 0.05 : 0.01; }; };
   return list; }; }
 
@@ -2059,16 +2058,12 @@ voltA('volt_core', 'Big Switch').model3d = (K) => { K.box({ x: 0, y: 0, w: 50, h
 for (const k of ['A', 'B', 'C']) voltA('volt_core', 'Breaker ' + k).model3d = (K) => { K.box({ x: 0, y: 0, w: 46, h: 70, d: 24, z: -20, col: '#3a4256', metal: 0.5 }); K.picture({ x: 0, y: -52, z: -7, w: 30, h: 20, res: 4, key: 'vbrk' + k, draw(c, w, h) { c.fillStyle = { A: '#3a8ac8', B: '#5aaa5a', C: '#e8423a' }[k]; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '800 16px Nunito'; c.textAlign = 'center'; c.fillText(k, w / 2, 16); } }); const lv = K.box({ x: 0, y: -18, w: 8, h: 30, d: 8, z: -2, col: VOLT_C3.yellow, dynamic: true }); K.glow({ x: 0, y: -40, z: 0, r: 30, col: '#ffe14a', opacity: 0.5, pulse: 5 }); };
 voltA('volt_core', 'Cable Spool').model3d = (K) => { const s = K.cyl({ x: 0, y: -40, r: 34, h: 40, col: VOLT_C3.copper, metal: 0.7 }); s.rotation.x = Math.PI / 2; s.position.set(0, 40, -50); for (const k of [-1, 1]) { const w = K.cyl({ x: 0, y: 0, r: 40, h: 4, col: '#6a4a32' }); w.rotation.x = Math.PI / 2; w.position.set(0, 40, -50 + k * 22); } K.glow({ x: 0, y: -40, z: -20, r: 40, col: '#ffe14a', opacity: 0.4, pulse: 4 }); };   // behind the walk: you stand in front of it to use it
 voltA('volt_core', 'Lightning Rod').model3d = () => { };
-voltA('volt_core', 'The Siphon').model3d = (K) => { const g = K.group({ x: 0, y: 0, z: -64, s: 1.7, dynamic: true }); K.cyl({ parent: g, x: 0, y: 0, r: 26, h: 12, col: VOLT_C3.brass, metal: 0.8, rough: 0.3 }); K.lathe({ parent: g, pts: [[0, -12], [22, -12], [30, -40], [22, -66], [0, -66]], col: '#ffe14a', glow: 1.8, opacity: 0.85 }); K.cyl({ parent: g, x: 0, y: -66, r: 18, rt: 10, h: 18, col: VOLT_C3.brass, metal: 0.8 }); for (const k of [-1, 1]) K.cyl({ parent: g, x: k * 26, y: -12, r: 3, h: 56, col: VOLT_C3.brass, metal: 0.8 }); K.picture({ parent: g, x: 0, y: -40, z: 31, w: 22, h: 22, alpha: true, res: 4, key: 'vsiphemb', draw(c, w, h) { voltGaleEmblem(c, w / 2, h / 2, 9, '#8a6a2a'); } }); K.glow({ parent: g, x: 0, y: -40, z: 10, r: 90, col: '#ffe14a', opacity: 0.9, pulse: 3 }); K.light({ parent: g, x: 0, y: -60, z: 40, col: '#ffe14a', int: 1.4, dist: 300 }); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; K.box({ parent: g, x: Math.cos(a) * 22, y: -90, z: Math.sin(a) * 22, w: 40, h: 2, d: 11, ry: -a, col: VOLT_C3.brass, metal: 0.8, cast: false, when: () => !!VOLT.siphonFly }); }
-  // when it has drunk its fill it flies: straight up through the open roof
-  return (t) => { const k = VOLT.siphonFly ? Math.min(1, (T - VOLT.siphonFly) / 1.7) : 0; g.position.y = k * k * 1100; g.rotation.y = k ? t * 18 : Math.sin(t) * 0.2; }; };
-voltA('volt_core', 'Bolt Holes').model3d = () => { };
 voltA('volt_core', 'Gallant-Tron').model3d = (K, a) => {
   const g = K.group({ x: 0, y: 0, z: -30, dynamic: true }); const arms = [];
   K.into(g, () => {
     K.box({ x: 0, y: -20, w: 170, h: 120, d: 110, col: '#2f5ac8', r: 26, metal: 0.4, rough: 0.35 }); K.box({ x: 0, y: -130, w: 140, h: 12, d: 100, col: VOLT_C3.yellow, metal: 0.5 });
     K.sphere({ x: 0, y: -40, z: 58, r: 30, sx: 1.3, sy: 0.8, sz: 0.5, col: '#f2c9a0' });
-    K.picture({ x: 0, y: -90, z: 56, w: 44, h: 44, alpha: true, res: 4, key: 'vgaleemb3', draw(c, w, h) { voltGaleEmblem(c, w / 2, h / 2, 18); } });
+    K.picture({ x: 0, y: -90, z: 56, w: 44, h: 44, alpha: true, res: 4, key: 'vleague3', draw(c, w, h) { voltLeagueMark(c, w / 2, h / 2, 18); } });
     for (const k of [-1, 1]) { const arm = K.group({ x: k * 100, y: -80, z: 0 }); K.cyl({ parent: arm, x: 0, y: 70, r: 20, h: 80, col: '#24346e', metal: 0.5 }); K.sphere({ parent: arm, x: 0, y: 84, r: 30, col: '#e8524a' }); K.picture({ parent: arm, x: 0, y: 84, z: 31, w: 26, h: 26, alpha: true, res: 4, key: 'vstarpatch', draw(c, w, h) { c.fillStyle = '#ffd23a'; star(c, w / 2, h / 2, 12, 5); c.fill(); } }); arms.push(arm); }
     for (const k of [-1, 1]) { K.cyl({ x: k * 50, y: 60, r: 22, rt: 14, h: 30, col: '#3a4256', metal: 0.6 }); K.glow({ x: k * 50, y: 76, r: 50, col: '#9fd8ff', opacity: 0.8, pulse: 14 }); }
   });
@@ -2194,6 +2189,214 @@ function voltComicOutro() {
   return [[
     { caption: F('volt_first_responder') ? `First on the scene: ${VOLT_N[getF('volt_first_responder')]}. The Bottle’s new rescue crew starts work on Monday.` : 'The Bottle shines again. Gallant is back in school, this time on the other side of the glass.', draw(c, t, w, h) { voltPanelCity(c, w, h); voltPanelBottle(c, 150, 100 + Math.sin(t) * 3, 1.6, false); c.fillStyle = 'rgba(159,216,255,.25)'; c.beginPath(); c.arc(150, 110, 80, 0, TAU); c.fill(); } },
     { caption: `Voltage Bay has a new hero: ${voltHN()}!`, draw(c, t, w, h) { voltPanelCity(c, w, h, ['#ff9a7a', '#ffd6a0', '#fff3d6']); panelPerson(c, { ...S.look, ...voltSuitLook() }, 150, 216, 1.3, { mood: 'happy' }); for (let i = 0; i < 20; i++) { c.fillStyle = ['#ff4ad8', '#3ae8ff', '#ffe14a', '#5aff8a'][i % 4]; c.fillRect((i * 53 + t * 40) % w, (i * 37 + t * 60) % h, 6, 4); } panelSfx(c, 'HOORAY!', 150, 44, 34, '#ffe14a'); } },
-    { caption: 'But a Siphon drank the Voltstone’s flare. And far away, something in the clouds grows a little bigger…', draw(c, t, w, h) { panelBg(c, w, h, ['#1a1430', '#3a2a5a']); c.fillStyle = '#3a3f55'; c.beginPath(); c.ellipse(150, 90, 120, 34, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,225,74,.6)'; c.beginPath(); c.arc(150, 92, 12 + Math.sin(t * 3) * 3, 0, TAU); c.fill(); voltGaleEmblem(c, 150, 170, 30); } },
+    { caption: F('volt_byline') ? 'Twelve new bylines. No more league table. Zippy gets the first copy.' : 'Every kid in the city gets a map of the way home. Zippy draws the cover.', draw(c,t,w,h) {
+      voltPanelCity(c,w,h); panelPerson(c,VOLT_LOOK.scoop,w * 0.25,h,1.2,{mood:'happy'});
+      panelPerson(c,VOLT_LOOK.kid,w * 0.73,h,1.15,{mood:'happy',facing:-1});
+      casePanel(c,w/2-63,h-62,126,45,'#fff1ce'); caseLabel(c,'EXTRA!',w/2,h-39,20,'#af3542');
+    } },
   ]];
 }
+
+// THE PERFECT SCORE. Before an accusation, audit a journalist’s sources.
+// This does not change the suspect board or reveal which suspect opened the hatch.
+const voltPressActive = () => !F('volt_accused') && !F('volt_press_done') && voltCaps() === 4;
+function voltPressGoal() {
+  if (!F('volt_press')) return 'Ask Scoop in Sparkline Plaza about the league.';
+  if (!F('volt_roster')) return 'Audit the blue league stand in the Training Dome.';
+  if (!F('volt_garage')) return 'Run the blue rescue simulator at the Tram Yard.';
+  if (!F('volt_negative')) return 'Develop the photos at the Pier 9 press stand.';
+  return F('volt_press_done') ? 'Return to the Warden’s case board at City Hall.' : 'Choose a front page with Scoop in the plaza.';
+}
+ITEMS.volt_logbook = { name:'The league scorebook', desc:'Yesterday’s results from tomorrow’s paper.',
+  icon(c) { rr(c,10,4,44,55,4); fs(c,'#85bae4',3); voltLeagueMark(c,32,31,20); },
+  read:()=>({title:'Hero League • Standings', style:'paper', text:[
+    'One rescue per runner, team and place, per event. Any score without a witness must be struck out.',
+    F('volt_roster')?'Three events. The extra points went to an entrant listed only as CAPE ONE.':'',
+    F('volt_garage')?'A child opened every emergency lane. The cameras stayed trained on the man waving in the foreground.':'',
+    F('volt_negative')?'Roll 237. Photographed yesterday. A medal ceremony for a jailbreak that hadn’t happened.':'',
+    F('volt_press_done')? F('volt_byline')?'The front page will give every runner a byline.':'The front page will show every safe route home.':voltPressGoal(),
+  ].filter(Boolean).join('\n')}) };
+function voltPressBrief() {
+  if (!F('volt_press')) return say([
+    ['Scoop','You’re all over the league table! Look at that photo. Your cape. My signature. And… those aren’t your feet.'],
+    ['me','Those are school shoes. How many of my points actually belong to somebody else?'],
+    ['Scoop','Oh crumbs. The camera gave you credit for everyone in the picture. I put your name on the front page.'],
+    () => { give('volt_logbook'); setF('volt_press'); },
+    ['Scoop','Start at the blue stand in the Training Dome. The runners kept their own records. Compare them with mine.']]);
+  if (!F('volt_negative')) return say([['Scoop',voltPressGoal()]]);
+  say([['Scoop','Two. Three. Seven. The courier delivered that roll yesterday. But here’s our medal ceremony for TODAY’S jailbreak. Rehearsed, lit and ready to print.'],
+    ['me','The whole league was set up to give one person the title. Who paid you for that picture?'],
+    ['Scoop','Anonymous order. Peppermint stuck to the envelope. I’m printing a correction. What else goes on page one?'],
+    { choices:[
+      ['Credit every school runner.',[() => { setF('volt_byline'); setF('volt_press_done'); },['Scoop','Twelve names and twelve photos of those amazing shoes.']]],
+      ['Print a safe route for every kid.',[() => setF('volt_press_done'),['Scoop','A fold-out guide to the crossings. It’ll look good on a fridge.']]],
+    ] },
+    ['Scoop','The Warden will want this roll. Finish the case board in City Hall.']]);
+}
+
+// Exact cover: every runner, district and team is credited once. We keep the
+// conflicting reports visible so the player can reason in either direction.
+function voltRosterBoards() {
+  const reports = [
+    [[2,1,0],[0,1,0],[0,2,0],[2,0,0],[1,2,2],[0,2,2],[2,0,1]],
+    [[1,2,2],[3,1,1],[3,1,3],[3,2,0],[2,3,0],[2,0,1],[0,0,0],[0,3,0],[3,0,1]],
+    [[1,2,0],[2,2,1],[3,3,1],[2,4,4],[0,1,3],[4,1,1],[4,0,2],[1,2,2],[1,4,1],[1,2,1],[4,4,0]],
+  ];
+  const columns = [['Zippy','Mo','Fia','Dee','Jin'],['Pier','Gym','Tram','Park','Bank'],['Owl','Cat','Bat','Eel','Fox']];
+  return reports.map((cards,index)=>{
+    const n = 3 + index;
+    const fits = (a,b) => cards[a].every((v,k)=>v!==cards[b][k]);
+    const find = (picked=[],first=0) => {
+      if(picked.length===n)return picked;
+      for(let j=first;j<cards.length;j++)if(picked.every(k=>fits(k,j))){
+        const result=find([...picked,j],j+1);
+        if(result)return result;
+      }
+    };
+    const answer=find();
+    return {
+      name:['The junior relay','Double billing','The final standings'][index],bg:['#253961','#1d2138'],
+      start:()=>[], won:a=>a.length===n,
+      note:a=>a.length+' / '+n+' reports. No repeated runner, place or team.',
+      tips:['A runner, place or team appearing on just one card makes that card essential.', 'Cover those rare names first. Then rule out cards sharing any word.'],
+      guide(a){const bad=a.find(j=>!answer.includes(j));return bad!=null?'Remove report '+(bad+1)+'.':'Select report '+(answer.find(j=>!a.includes(j))+1)+'.';},
+      result:['Two medals for a single rescue.','A mysterious extra point for Cape One.','It happened at all three events.'][index],
+      pick(x,y){for(let i=0;i<cards.length;i++)if(inRect(x,y,11+233*(i%3),79+Math.floor(i/3)*77,228,72))return i;},
+      move(a,k){
+        const here=a.indexOf(k);
+        if(here>=0){a.splice(here,1);return;}
+        const conflict=a.find(j=>!fits(k,j));
+        if(conflict!=null)return 'That overlaps report '+(conflict+1)+'. Tap the selected report to remove it.';
+        a.push(k);
+      },
+      paint(c,a){
+        caseLabel(c,'Each report lists the runner, the place and the team.',360,57,18);
+        cards.forEach((card,i)=>{
+          const x=11+233*(i%3),y=79+Math.floor(i/3)*77,on=a.includes(i);
+          casePanel(c,x,y,228,72,on?'#85e9bf':'#fff0c7');
+          caseLabel(c,(on?'✓  ':'')+'REPORT '+(i+1),x+114,y+19,14,'#805244');
+          caseLabel(c,card.map((v,j)=>columns[j][v]).join('  •  '),x+114,y+46,18,INK,209);
+        });
+      },
+    };
+  });
+}
+
+// On the training model, trailers can only move parallel to their tracks.
+// Vehicle cells use row-major positions. One north/south step is six cells.
+function voltYardBoards() {
+  const layouts = [
+    [[12,1,2],[11,6,3],[8,6,3],[28,6,2],[15,6,2]],
+    [[12,1,2],[28,6,2],[4,1,2],[23,6,3],[21,1,2],[2,6,3],[24,1,3]],
+    [[12,1,2],[16,6,2],[25,1,2],[2,6,3],[3,6,2],[10,1,2],[21,6,2],[33,1,3],[28,1,2]],
+  ];
+  return layouts.map((cars,index)=>{
+    const moves = cars.flatMap((_,i)=>[i+1,-1-i]);
+    const won = a=>a[0]===16;
+    const advance=(a,k)=>{
+      const i=Math.abs(k)-1, [,d,n]=cars[i], to=a[i]+d*(k<0?-1:n);
+      if(to<0||to>=36||d===1&&Math.floor(a[i]/6)!==Math.floor(to/6))return null;
+      if(a.some((v,j)=>{const q=(to-v)/cars[j][1];return Number.isInteger(q)&&q>=0&&q<cars[j][2];}))return null;
+      const next=a.slice(); next[i]+=Math.sign(k)*d;return next;
+    };
+    const rect=(a,i)=>{
+      const [,d,n]=cars[i];
+      return [198+a[i]%6*54,59+Math.floor(a[i]/6)*54,54*(d===1?n:1)-4,54*(d===1?1:n)-4];
+    };
+    return {
+      name:['The emergency lane','Festival traffic','The last school bus'][index],bg:['#132b47','#493752'],
+      start:()=>cars.map(v=>v[0]), won,
+      note:()=> 'Tap either end to slide a vehicle. Drive bus 1 to the right exit.',
+      tips:['Only the yellow bus needs to leave. Make space above or below the third row.', 'A long vehicle needs three clear spaces to get out of the bus lane.'],
+      guide(a){
+        const k=caseFirstMove(a,moves,advance,won,b=>b.join());
+        if(k==null)return 'Undo your last move.';
+        return 'Slide vehicle '+Math.abs(k)+' one space '+(cars[Math.abs(k)-1][1]===1 ? k>0?'right.':'left.' : k>0?'down.':'up.');
+      },
+      result:['Ten children aboard.','The crossing guard kept the lane clear.','A school shoe print on the switch!'][index],
+      pick(x,y,a){
+        for(let i=0;i<a.length;i++){
+          const [u,v,w,h]=rect(a,i);
+          if(inRect(x,y,u,v,w,h))return (i+1)*((w>h?x-u<w/2:y-v<h/2)?-1:1);
+        }
+      },
+      move(a,k){const next=advance(a,k);if(!next)return 'Blocked. Move the vehicle in its way.'; a.splice(0,a.length,...next);},
+      paint(c,a,t){
+        casePanel(c,190,51,340,334,'#273547');
+        for(let j=0;j<36;j++)casePanel(c,198+j%6*54,59+Math.floor(j/6)*54,50,50,'#495777','#29374c',6);
+        caseLabel(c,'EXIT  →',603+Math.sin(t*3)*4,193,23,'#ffdf7a');
+        caseLabel(c,'BUS  1',105,193,22,'#ffdf7a');
+        a.forEach((_,i)=>{
+          const [x,y,w,h]=rect(a,i);
+          casePanel(c,x,y,w,h,i===0?'#ffd551':i%2?'#76cddd':'#ff967e');
+          caseLabel(c,i+1,x+w/2,y+h/2,20,INK);
+          for(const k of [-1,1]){
+            const u=x+w/2+(w>h?k*(w/2-17):0),v=y+h/2+(h>w?k*(h/2-17):0);
+            caseLabel(c,w>h?k>0?'▶':'◀':k>0?'▼':'▲',u,v,15,INK);
+          }
+        });
+      },
+    };
+  });
+}
+
+// Develop the film number from the surviving horizontal and vertical strips.
+// Read clues as runs of adjacent exposed cells, separated by at least one blank.
+function voltFilmBoards() {
+  const negatives = [
+    ['11111','00001','11111','10000','11111'],
+    ['111111','000011','001110','000011','000011','111111'],
+    ['1111111','0000011','0000110','0001100','0011000','0011000','0011000'],
+  ];
+  return negatives.map((rows,i)=>{
+    const n=rows.length,goal=rows.join(''),d=Math.floor(285/n),x0=275,y0=98;
+    const clues=s=>s.split('0').filter(Boolean).map(a=>a.length).join(' ')||'0';
+    const cols=rows.map((_,x)=>rows.map(row=>row[x]).join(''));
+    const wrong=(a,j)=> (a[j]===1) !== (goal[j]==='1');
+    return {
+      name:'Camera roll  •  frame '+(i+1),bg:['#472039','#1b182c'],
+      start:()=>Array(n*n).fill(0), won:a=>!a.some((_,j)=>wrong(a,j)),
+      note:()=> 'Tap a square to ink it. Tap again to mark it empty. Tap again to clear.',
+      result:['The first number is two.','The next one is three.','Roll 237. Dated yesterday.'][i],
+      tips:['An unbroken run as long as the board fills a whole row or column.', 'A long run always covers its middle squares, no matter where it starts.'],
+      guide(a){
+        const j=a.findIndex((_,k)=>wrong(a,k));
+        return 'Row '+(1+Math.floor(j/n))+', column '+(1+j%n)+'. '+(goal[j]==='1'?'Ink this square.':'Leave this square empty.');
+      },
+      pick(x,y){ if(inRect(x,y,x0,y0,d*n-0.01,d*n-0.01))return Math.floor((y-y0)/d)*n+Math.floor((x-x0)/d); },
+      move(a,j){a[j]=(a[j]+1)%3;},
+      paint(c,a){
+        caseLabel(c,'ROLL',88,143,17,'#f8c071');
+        caseLabel(c,['? ? ?','2 ? ?','2 3 ?'][i],88,184,28);
+        caseLabel(c,'INK',630,147,15);casePanel(c,613,165,34,34,'#243556');
+        caseLabel(c,'BLANK',630,239,15);casePanel(c,613,257,34,34,'#faeac8');
+        for(let k=0;k<n;k++){
+          const cx=x0+(k+.5)*d,cy=y0+(k+.5)*d;
+          const column=clues(cols[k]).split(' ');
+          column.forEach((m,j)=>caseLabel(c,m,cx,y0-14-19*(column.length-j-1),17,'#ffe0a3'));
+          caseLabel(c,clues(rows[k]),x0-43,cy,17,'#ffe0a3',74);
+        }
+        a.forEach((v,j)=>{
+          const x=x0+j%n*d,y=y0+Math.floor(j/n)*d;
+          casePanel(c,x,y,d-1,d-1,v===1?'#243556':'#faeac8','#8d6b72',3);
+          if(v===2)caseLabel(c,'×',x+d/2,y+d/2,26,'#974952');
+        });
+      },
+    };
+  });
+}
+const VOLT_PRESS_TASKS=[
+  ['volt_gym',810,'League ledger','volt_roster',voltRosterBoards,'Choose one report for each runner, place and team. No runner, place or team may appear twice.',
+    [['Coach Thunderclap','SOMEONE STOLE MY STUDENTS’ POINTS. I am speaking VERY softly because this is a library.'],['me','It’s a gym.'],['Coach Thunderclap','THEN CHECK THE TRAM YARD! Blue simulator. See who got those kids out.']]],
+  ['volt_tramyard',1020,'Emergency lane','volt_garage',voltYardBoards,'Slide each trailer along its length by tapping its ends. Free the yellow school bus and drive it to the exit.',
+    [[null,'A spare roll of film tumbles out of the model bus. The player marked every successful move in blue crayon.'],['me','A student cleared the road. Why did Cape One get the medal? There’s a blue developing stand at Pier 9.']]],
+  ['volt_pier',1070,'Press darkroom','volt_negative',voltFilmBoards,'Numbers show consecutive groups of ink. Leave at least one blank between groups. Unmarked squares count as blank.',
+    [[null,'The number on the canister reads 237. Yesterday’s date. The photograph shows a medal ceremony for a jailbreak that had yet to happen.'],['me','Scoop needs to see this. Back to Sparkline Plaza.']]],
+];
+VOLT_PRESS_TASKS.forEach(([room,x,name,flag,boards,hint,ending],i)=>{
+  SCENES[room].actors.push({name,x,y:460,w:92,h:145,hint:'Inspect the ' + name.toLowerCase(),
+    cond:()=>F(i?VOLT_PRESS_TASKS[i-1][3]:'volt_press')&&!F(flag),
+    draw: (c,t) => caseProp2D(c,t,'press'), model3d: K => caseProp(K,'press'),
+    talk:()=>openPuzzle(caseBench(flag,name,hint,boards(),()=>{setF(flag);say(ending);})),
+  });
+});

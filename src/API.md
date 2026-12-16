@@ -30,7 +30,6 @@ ISLANDS.myid = {
   start: 'myid_first_scene', spawn: { x: 380, y: 460 },          // landing point
   map: { x: 210, y: 390 },                                        // assigned to you, don't change
   stampColor: '#e8524a', secrets: 6, music: 'myid',
-  length: 'About 30 minutes',                                     // shown on the landing card
   intro: 'Two or three sentences shown on the landing card.',
   goal: () => 'Current main objective, based on flags.',          // Journal
   quests: () => [{ name: 'Side quest', done: F('x'), hint: 'Shown until done' }, ...],  // Journal checklist (main steps + side quests)

@@ -4,7 +4,7 @@ Sloptropica is a browser-based 3D island adventure built around a Three.js diora
 
 ## Build
 
-Use Node.js 24 or newer and Python 3. The build inlines the flight, tide, chart and tow simulations using Node’s built-in TypeScript support. Run the simulation and story tests with `node --test tests/*.test.mts`.
+Use Node.js 24 or newer and Python 3. The build inlines the flight, tide, chart, rescue and investigation modules using Node’s built-in TypeScript support. Run the simulation and story tests with `node --test tests/*.test.mts`.
 
 ```sh
 ./build.sh dist/sloptropica.html
@@ -27,7 +27,11 @@ Choose Courier, Diver, Scout or Stargazer as a starting point. Drag the preview 
 
 Ask Captain Wren to see the ticket, or open **Journal → Stories** on an existing save. The ticket says Pier Six, but the map ends at Five. Wins at the Gull’s Nest add clues to the chart. Find the channel to unlock **Map → Sky Rally → Rescue flight**. Land at the yellow flag to bring passengers home. The pilots can carry one secret message from a stamped island and help with a tow in the finale.
 
-The Journal starts with an objective. Open a single clue or enable step-by-step directions. Each stamp unlocks a replayable puzzle in Stories, including stamps earned on earlier saves. The landing cards give estimates. Time under each stamp counts play and puzzles from this update until the stamp is earned. It excludes replays, menus, hidden tabs and inactivity after a minute.
+The Journal starts with an objective. Open a single clue or enable step-by-step directions. Each stamp unlocks a replayable puzzle in Stories, including stamps earned on earlier saves. Landing cards show how many investigations and leads you can find. Times under the stamps count active play, including puzzles and Leads, until the first stamp. The clock stops during replays, ordinary menus, hidden tabs and after a minute of inactivity.
+
+Press **L** or select **Leads** to investigate four cases on the current island. Follow the four leads in any order, then pick two findings to prove each case. Progress saves after each move. Hint offers a strategy first and can then show a move. Your last decision changes what people say at the end. Previously earned stamps stay valid.
+
+Four folded birds are hiding on each island. **Leads → Paper birds** has location riddles and a separate logic puzzle. Solve it to earn a flying companion. Find it again in **Journal → Powers & pets**.
 
 See the [story guide](src/SAGA.md) for alternate paths and spoilers.
 

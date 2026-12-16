@@ -8,7 +8,7 @@
 //   POWERS          powers you earn and keep (key Q / Power button)
 //   PETS            a companion that follows you everywhere
 //   BADGES          achievements
-//   SAGA            "Gale Files": the villain's secret files, collected across islands
+//   SAGA            "Island Files": letters and evidence, collected across islands
 //   snapPhoto()     saves a story-moment photo to the album
 //   goal tracker    the HUD shows the current island goal; new quests are announced
 // Full API notes: src/STORYKIT.md
@@ -198,9 +198,6 @@ function slowTime(secs, k = 0.35) { STORY.slowT = secs; STORY.slowK = k; sfx('ma
 function worldTimeScale() { return STORY.slowT > 0 ? STORY.slowK : 1; }
 
 // ---------------- the larger story ----------------
-// How many of the eight story islands the player has already finished. An island's ending uses it to tell a first
-// discovery ("A Siphon? What's a Siphon?") from a repeat ("Another one. Of course."): call it before the stamp is given.
-function galeSeen() { return S && S.stamps ? S.stamps.filter((id) => ISLANDS[id] && !ISLANDS[id].hub && id !== 'crown').length : 0; }
 // the island the game suggests to a brand-new player (marked on the map until the first stamp)
 const FIRST_ISLAND = 'cove';
 
@@ -235,9 +232,9 @@ function petClick(wx, wy) {
 // BADGES.id = { name, desc, icon(c)? }
 function badge(id) { storyFixSave(); const B = BADGES[id]; if (!B || S.badges.includes(id)) return; S.badges.push(id); saveGame(); queueToast(`Badge earned: ${B.name}`, B.icon ? B : null); sfx('secret'); }
 
-// ---------------- the Gale Files (cross-island saga pages) ----------------
+// ---------------- the Island Files (cross-island saga pages) ----------------
 // SAGA.id = { n: order, island, title, text }  — sagaFile(id) finds one. Read them in the Journal.
-function sagaFile(id) { storyFixSave(); const F_ = SAGA[id]; if (!F_ || S.saga.includes(id)) return; S.saga.push(id); saveGame(); queueToast(`Gale File found: “${F_.title}” — read it in your Journal`); sfx('page'); }
+function sagaFile(id) { storyFixSave(); const F_ = SAGA[id]; if (!F_ || S.saga.includes(id)) return; S.saga.push(id); saveGame(); queueToast(`Island File found: “${F_.title}” — read it in your Journal`); sfx('page'); }
 
 // ---------------- photo album ----------------
 const ALBUM_KEY = 'driftwind-isles-album-v1';
@@ -281,7 +278,7 @@ for (const event of ['pointerdown', 'keydown']) {
 function trackIslandTime(now, elapsed) {
   if (mode !== 'play' || !S || !scene || scene.island !== S.island || S.stamps.includes(S.island) ||
       ISLANDS[S.island]?.hub || document.hidden || elapsed <= 0 || elapsed > 1 || now - islandInputAt > 60000 ||
-      (modalOpen() && (!activePuzzle || activePuzzle.def.replay))) return;
+      (modalOpen() && !UI.modal.classList?.contains('atlas-modal') && (!activePuzzle || activePuzzle.def.replay))) return;
   S.islandSeconds ??= {};
   S.islandSeconds[S.island] = (S.islandSeconds[S.island] || 0) + elapsed;
 }
@@ -299,6 +296,7 @@ function goalTick(dt) {
   let g = ''; try { g = islandObjective(I); } catch (e) { }
   if (el) { el.textContent = g ? `Goal: ${g}` : ''; el.hidden = !g || mode !== 'play'; }
   if (!I || !I.quests) return;
+  atlasDispatch(scene.island);
   let qs = []; try { qs = I.quests() || []; } catch (e) { return; }
   if (STORY.qisl !== scene.island || !STORY.qsnap) { STORY.qisl = scene.island; STORY.qsnap = new Set(qs.map((q) => q.name)); return; }
   for (const q of qs) if (!STORY.qsnap.has(q.name)) { STORY.qsnap.add(q.name); if (!q.done && F('showDirections')) queueToast(/^(side )?quest:/i.test(q.name) ? `New ${q.name[0].toLowerCase()}${q.name.slice(1)}` : `New quest: ${q.name}`); }

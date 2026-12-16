@@ -2,14 +2,14 @@
 
 You are one of about ten builders working in parallel on **Driftwind Isles**. It is an original browser adventure game in the island-hopping genre: side view, 2D gameplay on a plane, rendered in 3D with three.js. It is a single HTML file built by `./build.sh`. The owner said the stories must be **"100× more interesting"** and that the game should have the stories and features the genre is loved for.
 
-Project root: `/Users/trevorstouttrevorstout/.t3/scratch/2026-12-04-remake-poptropica-from-scratch-it-aa75c842`
+Work from the root of your current checkout.
 
 ## Read first, in this order
 
-1. `src/SAGA.md`: the shared saga, villains, powers, Gale Files and the 100× checklist. **Your island must meet every item on the checklist.**
-2. `src/STORYKIT.md`: cutscenes, chapter cards, chases, boss bars, transformations, powers, pets, badges, Gale Files, the photo album and slow motion. The code is in `src/core/story.js`.
+1. `src/SAGA.md`: local conflicts, investigations, powers, Island Files and the finale.
+2. `src/STORYKIT.md`: cutscenes, chapter cards, chases, boss bars, transformations, powers, pets, badges, Island Files, the photo album and slow motion. The code is in `src/core/story.js`.
 3. `src/ART3D.md`: how 3D scenes are built (`set3d(K)`), the art bar and the performance rules.
-4. `/tmp/research/poptropica-research.md`: research on what made the genre's best islands work. Skim the patterns, the fan top 10 and "Ideas to borrow". **Borrow techniques, never content.** Everything must be original: no names, characters, plots, art or designs from any existing game.
+4. The research sources in the island guide. **Borrow techniques, never content.** Everything must be original: no names, characters, plots, art or designs from any existing game.
 5. A finished island as a model of how islands are written, for example `src/islands/frost.js` or `src/islands/comet.js`: the ISLANDS entry, scenes, actors, items, puzzles, comics, set3d, model3d and tests. Engine: `src/core/engine.js`, `src/core/talk.js`, `src/core/ui.js`, `src/core/main.js`.
 
 ## Rules
@@ -40,12 +40,12 @@ Project root: `/Users/trevorstouttrevorstout/.t3/scratch/2026-12-04-remake-poptr
 - **Logic playthroughs:** local headless Chromium (`/tmp/dwtest/lib.mjs`), which provides `open()`, `go()`, `talk()`, `drain()`, `useOn()`, `grab()`, `sim()` and `newGame()`.
   - Set `R3.off = true` for speed.
   - Real-time frames are slow and noisy here, so step the game yourself: call `T += 1/60; update(1/60)` in a loop. This is how cutscenes, chases and story logic advance.
-- **Required: an automated full playthrough test** (`/tmp/dw-<id>/play.mjs`) that plays your island from landing to stamp, including the chase, the boss, the power and the Gale File, and exits 0. Also run it once with 3D on, either with a longer timeout or by spot-checking each scene in the M5 runner.
+- **Required: an automated full playthrough test** (`/tmp/dw-<id>/play.mjs`) that plays your island from landing to stamp, including the chase, the boss, the power and the Island File, and exits 0. Also run it once with 3D on, either with a longer timeout or by spot-checking each scene in the M5 runner.
 - Look at your screenshots and iterate until every new scene looks great.
 
 ## Report back
 
-1. The story in about 10 lines: acts, twist, villain, set pieces, power and how the island ties into the saga.
+1. The story in about 10 lines: acts, twist, villain, set pieces, power and how the player changes the ending.
 2. A list of scenes (new ones marked).
 3. Test results: the playthrough output, fps per scene and console errors.
 4. Screenshot paths: 6–10 of the best moments, saved to `screenshots/<id>-v3-*.png`.

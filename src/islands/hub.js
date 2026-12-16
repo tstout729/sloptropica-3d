@@ -2834,10 +2834,10 @@ for (const id of ['hub_dock', 'hub_main', 'hub_shop']) { const f = SCENES[id].fx
 // ============================================================
 // THE SAGA COMES HOME (v3): Driftwind Harbor changes as the stamps grow.
 //   - first arrival: a Gale glider swoops over the dock and drops an emblem
-//   - Kestrel Hill (new street): Corvina Kestrel's statue (Gale File hub_statue),
+//   - Kestrel Hill (new street): Corvina Kestrel's statue (Island File hub_statue),
 //     Fennick Quill's chart shop (the Gale's harbor spy), the Whisker & Wing pet shop,
 //     and The Gull's Nest (hangout + 3 head-to-head mini-games)
-//   - Old Pim's logbook (Gale File hub_logbook) in his sea chest in the net-shed loft
+//   - Old Pim's logbook (Island File hub_logbook) in his sea chest in the net-shed loft
 //   - all 8 story stamps: the Stormcrown rises, Fennick is unmasked, flag saga_crown_risen
 // Debug/test: hubDebugStamps(n) fakes the first n of the 8 story stamps.
 // ============================================================
@@ -2847,7 +2847,7 @@ const HUB_ISLE_DETAIL = { cove: 'the tides', moss: 'the glowing moss', frost: 't
 const HUB = { glider: null, drop: null, rise: 0, rising: false, fenFly: null, pigeon: null, bbRun: 0, pending: null, cutBusy: false };
 function hubSagaN() { return S && S.stamps ? HUB_STORY_ISLES.filter((id) => S.stamps.includes(id)).length : 0; }
 function hubRisen() { return F('saga_crown_risen'); }
-// the finale is finished: the winds are home, the storm is gone and the Stormcrown is parked in the bay
+// the finale is finished: the boats are home, the storm is gone and the Stormcrown is parked in the bay
 function hubWon() { return !!(S && S.stamps && S.stamps.includes('crown')); }
 // story stage key: changes the 3D sets (storm size, posters, the Stormcrown). 'R' = the Stormcrown has risen, 'W' = the saga is won
 function hubStage() { const n = hubSagaN(); return hubWon() ? 'W' : hubRisen() ? 'R' : n >= 8 ? '8' : n >= 7 ? '7' : n >= 5 ? '5' : n >= 3 ? '3' : n >= 1 ? '1' : '0'; }
@@ -2888,7 +2888,7 @@ const HUB_TIPS = {
   tangle: 'When the clocks disagree, believe the sundial.',
 };
 
-// ---------- Gale Files ----------
+// ---------- Island Files ----------
 SAGA.hub_statue = { n: 1, island: 'hub', style: 'letter', title: 'Harbor Watch, Report One',
   text: 'To the Captain, from your Quill.\nThe statue on Kestrel Hill still stands. The townsfolk polish her boots on Sundays and leave sea-pinks at her feet. The plaque says she was “lost to the Great Squall.” Lost! Ha.\nYou asked if anyone here still remembers her. Answer: all of them. An old dockhand called Pim climbs the hill every evening and says nothing at all. Odd fellow.\nThe Kitefish has a new rider. Young. Keen. Very useful. I shall sell them things and smile.\nMy disguise is splendid. Nobody suspects a man with good handwriting.\n— Q.' };
 // The finale (crown.js, crownReveal) reads lines of this logbook aloud, word for word: keep the two in step.
@@ -2903,7 +2903,7 @@ Object.assign(BADGES, {
   hub_arcade_champ: { name: 'Nest Champion', desc: 'Hold the top score on all three Gull’s Nest machines.' },
   hub_pet_first: { name: 'Best Friends', desc: 'Get your first pet.' },
   hub_pet_all: { name: 'Whole Menagerie', desc: 'Own all six pets from Whisker & Wing.' },
-  hub_files_all: { name: 'Gale Archivist', desc: 'Collect every Gale File in the islands.' },
+  hub_files_all: { name: 'Island Archivist', desc: 'Collect every Island File in the islands.' },
   hub_crown: { name: 'Storm Watcher', desc: 'See the Stormcrown rise over Driftwind Harbor.' },
   hub_logbook: { name: 'Never Stopped Looking', desc: 'Bring Old Pim his logbook.' },
   hub_boo: { name: 'Boo!', desc: 'Scare off Bramble & Brine.', secret: true },
@@ -3044,7 +3044,7 @@ function hubPosterArt(c, w, h, kind) {
   if (kind === 'gale') {
     c.fillStyle = '#3a4256'; c.fillRect(0, 0, w, h); c.fillStyle = '#c9a24a'; c.fillRect(2, 2, w - 4, 2); c.fillRect(2, h - 4, w - 4, 2);
     hubEmblem2d(c, w / 2, h * 0.36, w * 0.28);
-    c.fillStyle = '#fff3d6'; c.textAlign = 'center'; c.font = `800 ${w * 0.15}px ${HUB_FONT}`; c.fillText('THE WIND', w / 2, h * 0.72); c.fillText('HAS A PRICE', w / 2, h * 0.86);
+    c.fillStyle = '#fff3d6'; c.textAlign = 'center'; c.font = `800 ${w * 0.15}px ${HUB_FONT}`; c.fillText('RED LIGHTS', w / 2, h * 0.72); c.fillText('MEAN SAFETY', w / 2, h * 0.86);
   } else {
     c.fillStyle = '#f2e2b8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#7a5a3a'; c.lineWidth = 1.5; c.strokeRect(2, 2, w - 4, h - 4);
     c.fillStyle = '#a0302a'; c.textAlign = 'center'; c.font = `800 ${w * 0.2}px ${HUB_FONT}`; c.fillText('WANTED', w / 2, h * 0.17);
@@ -3389,7 +3389,7 @@ const HUB_KIDS = {
     hi: ['Crate Stack. Drop the crate. Stack it high. That’s it. That’s the game. I love it.', 'I stacked twelve once. Then I sneezed.', 'The trick is to wait. Wait. Wait… now.'],
     win: ['Whoa. That’s taller than my dad.', 'You stacked it like a pro dockhand! Old Pim would be proud.'],
     lose: ['My tower is the champion tower. It is very tall and very proud.', 'Good try! Drop it right on top of the last one and you get a perfect!'],
-    rumor: ['A really big guy and a really small guy asked me where the “wind treasure” is. I said the bakery.', 'Mister Quill gave me a free map. It had my house on it. With a circle. Weird.'],
+    rumor: ['A really big guy and a really small guy asked me where the “emergency exit” is. I said the bakery.', 'Mister Quill gave me a free map. It had my house on it. With a circle. Weird.'],
     after: ['The big guy and the small guy came back. They gave me a scarf. It’s backwards.'] },
 };
 
@@ -3463,7 +3463,7 @@ function hubCrownCut() {
     { until: () => HUB.rise >= 1 },
     { photo: 'The Stormcrown rises over Driftwind Harbor', },
     { walk: 'Captain Wren', to: 620, speed: 220 },
-    { say: [['Captain Wren', 'Stars and starfish… It’s real. The Stormcrown.', { mood: 'wow' }], ['Captain Wren', 'A whole fortress, floating on stolen wind.']] },
+    { say: [['Captain Wren', 'Stars and starfish… It’s real. The Stormcrown.', { mood: 'wow' }], ['Captain Wren', 'Look under the hull. There’s a spare hook for every boat in our harbor.']] },
     { do: () => { HUB.fenOn = true; }, walk: 'Fennick Quill', to: 920, speed: 180 },
     { say: [
       ['Fennick Quill', 'Right on schedule! Isn’t she lovely? I drew her charts myself.', { mood: 'happy' }],
@@ -3472,7 +3472,7 @@ function hubCrownCut() {
     { do: () => { fen.look = HUBLOOK.fennickGale; sparkle(fen.x, fen.y - 70, '#c9a24a', 20); sfx('magic'); flash('#c9a24a', 0.4); } },
     { say: [
       ['Fennick Quill', 'Quill, of the Gale. Harbor Watch. Spy, mapmaker and excellent speller.', { mood: 'smug' }],
-      ['Fennick Quill', 'Every island you saved made its Windstone flare. Every flare went straight into our Siphons. You did all the heavy lifting, little hero. Thank you SO much.'],
+      ['Fennick Quill', 'I put the rescue lights on all my charts. I left off the only way around them. You’d be amazed what people will sail into if it’s printed in blue.'],
       ...(F('hub_rescue') ? [['me', 'You forgot about the ferry pilots. I flew them home.'], ['Fennick Quill', 'The ones who know the channel?! Oh, INKSTAINS.']] : [['Fennick Quill', 'Oh, and the pigeon? She wasn’t visiting my aunt.']]),
       ['Captain Wren', 'You won’t get away with this, you… you MAP-MAN!', { mood: 'angry' }],
       ['Fennick Quill', 'Already have, Captain. The Gale Queen sends her regards. Toodle-oo!'],
@@ -3482,7 +3482,7 @@ function hubCrownCut() {
     { face: 'Captain Wren', dir: -1 },
     { say: [
       ['Captain Wren', '{name}… I’m too old to ride into a storm like that. But you’re not.', { mood: 'sad' }],
-      ['Captain Wren', 'Everything they stole is up there. The wind of every island. Please. Fly up there and bring our wind home.'],
+      ['Captain Wren', 'Those six lights mean abandon ship. There’s no wreck! Fly up there and shut them off before we lose the fleet.'],
       { choices: [
         ['I’ll go. Leave it to me.', [['Captain Wren', 'That’s the spirit. The Kitefish will make the climb. I just know it.', { mood: 'happy' }]]],
         ['A whole fortress? Just me?', [['Captain Wren', 'You’ve got every power you earned out there. And you’ve got all of us down here, cheering.', { mood: 'happy' }]]],
@@ -3548,15 +3548,15 @@ function hubBBTalk() {
       { choices: [['Why does your boss care about a statue?', [['Brine', 'None of your business! …She just likes statues, okay?!', { mood: 'angry' }], ['Bramble', 'She looks at this one for a long time. Through her telescope. Then she goes quiet.']]], boo] }],
     5: [['me', '…'], ['Bramble', 'We are statues.', { mood: 'happy' }], ['Brine', 'Statues don’t TALK, Bramble!', { mood: 'angry' }], ['Bramble', 'Oh. …Sorry. We are quiet statues.'],
       { choices: [['Nice disguise.', [['Brine', 'Thank you! It took us all morning. I painted my nose grey.', { mood: 'happy' }]]], boo] }],
-    7: [['Bramble', 'Brine, are we the baddies?'], ['Brine', 'We are VERY bad. The worst! Now hold the sack open, I’m going to catch a gust of wind.'], ['Bramble', 'The wind keeps escaping, Brine.', { mood: 'sad' }],
-      { choices: [['Why are you catching wind?', [['Brine', 'Because the Captain says soon every gust in the islands will belong to the Gale! Then we’ll be RICH. And windy.', { mood: 'smug' }], ['Bramble', 'I just want to go home. The fortress is very drafty.', { mood: 'sad' }]]], boo] }],
+    7: [['Bramble', 'Brine, are we the baddies?'], ['Brine', 'We are VERY bad. The worst! Now hold the sack open, I’m taking this exit sign.'], ['Bramble', 'It’s pointing out of the sack, Brine.', { mood: 'sad' }],
+      { choices: [['Why hide the exit?', [['Brine', 'The Captain wants every boat to follow the lights. Even the ones with other plans.', { mood: 'smug' }], ['Bramble', 'I just want to go home. The fortress is very drafty.', { mood: 'sad' }]]], boo] }],
     W: [['Brine', 'We’re gardeners now. REAL ones. Corvina said so.'], ['Bramble', 'I love gardening. I’m still very bad at it.', { mood: 'happy' }],
       { choices: [['How’s the harbor treating you?', [['Brine', 'Nobody has chased us ALL WEEK. It’s unsettling.'], ['Bramble', 'Mabel gave me wool. Pink wool!', { mood: 'happy' }]]], boo] }],
   };
   say(lines[st === 'W' ? 'W' : st === '8' ? 7 : +st] || lines[1]);
 }
 // the plaque put up at the homecoming (the same words as the finale's own, crown.js CROWN_PLAQUE_NEW)
-const HUB_PLAQUE_NEW = '*CORVINA KESTREL*\nSky-rider. Wind-keeper. Rope-twister.\nLost to the Great Squall.\nFound again, by a friend who never stopped looking,\nand a hero who wouldn’t let go.\n*“FLY HIGH, COME HOME.”*\n*WELCOME HOME.*';
+const HUB_PLAQUE_NEW = '*CORVINA KESTREL*\nSky-rider. Sailmaker. Rope-twister.\nLost to the Great Squall.\nFound again, by a friend who never stopped looking,\nand a hero who wouldn’t let go.\n*“FLY HIGH, COME HOME.”*\n*WELCOME HOME.*';
 function hubStatueRead() {
   const won = hubWon();
   openNote({ title: won ? 'The new plaque on the statue' : 'A bronze plaque on the statue', style: 'sign', text: won ? HUB_PLAQUE_NEW : '*CORVINA KESTREL*\nFirst and finest rider of the Kitefish.\nShe flew where no one else dared.\nLost to the Great Squall, thirty summers ago.\n*“FLY HIGH, COME HOME.”*\nRaised by the grateful people of Driftwind Harbor.',
@@ -3660,7 +3660,7 @@ SCENES.hub_charts = {
       model3d(K, a) { const g = K.group({ dynamic: true }); K.into(g, () => hubPigeon3(K, 0, 0, 0, 0)); K.box({ parent: g, x: -2, y: -14, z: 6, w: 10, h: 7, d: 2, col: '#fff8ea' }); return (t) => { g.rotation.z = HUB.pigeon ? -0.6 : 0; g.position.y = HUB.pigeon ? Math.sin(t * 30) * 2 : 0; }; },
       draw(c, t) { hubPigeon(c, 0, 0, t, 0); },
       talk() { say([[null, 'A sleek grey pigeon with a tiny letter tube on its leg. It stares at you. Coo.'], ['Fennick Quill', 'That’s Inky. She carries letters to my aunt. My aunt lives… very high up.']]); } },
-    { name: 'A note on the counter', x: 640, y: 430, w: 60, h: 40, cond: () => hubRisen() && !hubWon(), hint: 'Read: note', talk() { openNote({ title: 'A note, pinned under the ink pot', style: 'letter', text: 'Dear Customers,\nThe shop is CLOSED. I have gone up in the world.\nDo keep the maps. You will need them less than you think, now that every wind belongs to the Gale.\nToodle-oo!\n— F. Quill, Harbor Watch (retired)' }); } },
+    { name: 'A note on the counter', x: 640, y: 430, w: 60, h: 40, cond: () => hubRisen() && !hubWon(), hint: 'Read: note', talk() { openNote({ title: 'A note, pinned under the ink pot', style: 'letter', text: 'Dear Customers,\nThe shop is CLOSED. I have gone up in the world.\nDo keep the maps. By the time you read this there will be eight new moorings, several thousand feet above the old ones.\nToodle-oo!\n— F. Quill, Harbor Watch (retired)' }); } },
   ],
 };
 
@@ -3673,7 +3673,7 @@ function hubFernTalk() {
   if (!F('hub_pet_starter')) ch.push(['Can I choose my free starter pet?', [() => hubStarterOffer()]]);
   ch.push(['Show me all the pets.', [() => hubOpenPetShop()]]);
   ch.push(['How do pets work?', [['Auntie Fern', 'Your pet follows you to every island! Click it to hear what it’s thinking. Switch pets in your Journal, under Powers & pets.']]]);
-  if (hubSagaN() >= 3) ch.push(['Heard any news?', [['Auntie Fern', hubWon() ? 'My parrots have a new word: “home”. They shout it at the breeze. Lovely to have a breeze again, dear.' : hubRisen() ? 'My birds won’t stop staring at that fortress in the sky. Neither will I, dear.' : 'My parrots have learned a new word: “Gale”. They whisper it at night. I don’t like it one bit.']]]);
+  if (hubSagaN() >= 3) ch.push(['Heard any news?', [['Auntie Fern', hubWon() ? 'My parrots have a new word: “home”. They shout it at the breeze. Lovely to have the boats back, dear.' : hubRisen() ? 'My birds won’t stop staring at that fortress in the sky. Neither will I, dear.' : 'My parrots have learned a new word: “Gale”. They whisper it at night. I don’t like it one bit.']]]);
   ch.push(['Just looking!', [['Auntie Fern', 'Look all you like, sweet pea. Gently with the moth. He’s shy.']]]);
   say([['Auntie Fern', rnd(['Hello, sweet pea! Every pet in here is house-trained. Mostly.', 'Welcome to Whisker & Wing! Wipe your feet, the crab just mopped.', 'Ah, my favourite customer! Don’t tell the others.']), { mood: 'happy' }], { choices: ch }]);
 }
@@ -4058,7 +4058,7 @@ Object.assign(ISLANDS.hub, {
   goal: () => {
     const n = hubSagaN();
     if (!F('hub_met_wren')) return 'Say hello to Captain Wren on the dock.';
-    if (hubWon()) return Object.keys(SAGA).every((id) => S.saga.includes(id)) ? 'The winds are home. Go and say hello to your friends.' : 'The winds are home. Some Gale Files are still out there.';
+    if (hubWon()) return Object.keys(SAGA).every((id) => S.saga.includes(id)) ? 'The boats are home. Go and say hello to your friends.' : 'The boats are home. Some Island Files are still out there.';
     if (hubRisen()) return 'The Stormcrown is up! Fly the Kitefish to it.';
     if (n >= 8) return 'Something is happening at the dock!';
     if (has('hub_logbook') && !F('hub_logbook_shown')) return 'Show Old Pim his logbook.';
@@ -4096,18 +4096,18 @@ Object.assign(ISLANDS.hub, {
   wren.talk = function () {
     if (!F('hub_met_wren')) return oldWren.call(this);
     const n = hubSagaN(), st = hubStage();
-    // after the finale she knows the winds are home
+    // after the finale she knows the boats are home
     if (st === 'W') {
-      say([['Captain Wren', rnd(['See those sails moving again? That’s your doing.', 'Keeper of the Eight Winds, in MY harbor. I’m telling everyone.', 'Pim’s by the well if you want company. He’s smiling. It’s unsettling.']), { mood: 'happy' }], { choices: [
+      say([['Captain Wren', rnd(['See those sails moving again? That’s your doing.', 'Captain of the Night Watch, in MY harbor. I’m telling everyone.', 'Pim’s by the well if you want company. He’s smiling. It’s unsettling.']), { mood: 'happy' }], { choices: [
         ['How’s the harbor?', [['Captain Wren', 'Every sail in the bay is full. The gulls are showing off. And that fortress is parked where I can keep an eye on it.']]],
         ['Where is everybody?', [['Captain Wren', 'Still celebrating! Pick the Stormcrown on your map and the Kitefish will take you to the party.']]],
-        ['Anything left to do?', [['Captain Wren', 'Your Journal keeps count of the Gale Files and secrets you’ve found.'], ['Captain Wren', 'Every island is still out there, and they’ll all be glad to see you.']]],
-        ['Bye!', [['Captain Wren', 'Fair winds, Keeper. They’re all yours now.']]],
+        ['Anything left to do?', [['Captain Wren', 'Your Journal keeps count of the Island Files and secrets you’ve found.'], ['Captain Wren', 'Every island is still out there, and they’ll all be glad to see you.']]],
+        ['Bye!', [['Captain Wren', 'Fair winds, Captain. I’ll take the next watch.']]],
       ] }]);
       return;
     }
     if (st === 'R') {
-      say([['Captain Wren', rnd(['It’s still up there. Watching us. Go get our wind back, {name}.', 'The Kitefish has never flown that high. But it’s never had YOU before.', 'Fennick sold me a map last month. I should have known. It had spelling mistakes on purpose.'])],
+      say([['Captain Wren', rnd(['It’s still up there. Watching us. Go save our fleet, {name}.', 'The Kitefish has never flown that high. But it’s never had YOU before.', 'Fennick sold me a map last month. I should have known. It had spelling mistakes on purpose.'])],
         ...(hubPimNext() ? [['Captain Wren', 'And go and see Old Pim before you fly. He’s been wanting a word with you.']] : [])]);
       return;
     }
@@ -4184,7 +4184,7 @@ function hubChestPuzzle() {
     if (has('pimkey')) return pimTalk.call(this);
     if (has('hub_logbook') && !F('hub_logbook_shown')) { say([['Old Pim', 'Is that… my old logbook? Give it here, child. Use it on me from your Backpack.', { mood: 'wow' }]]); return; }
     if (hubWon()) {
-      // the logbook is a Gale File and a badge: a player who finished the saga without it can still fetch it
+      // the logbook is a Island File and a badge: a player who finished the saga without it can still fetch it
       if (!S.saga.includes('hub_logbook')) {
         if (F('hub_pim_log_told')) say([['Old Pim', 'The chest is in the net-shed loft on the dock. Four letters: the last word on her statue, up on Kestrel Hill.']]);
         else say([['Old Pim', 'One thing left, child. My old logbook, from the year I looked for her. It’s still locked in my sea chest.'], ['Old Pim', 'Net-shed loft, on the dock. The lock is four letters: the last word she shouted before every flight. The last word on her statue.'], ['Old Pim', 'Fetch it for me? I’d like to read it to her.', { mood: 'happy' }], () => setF('hub_pim_log_told')]);
@@ -4213,7 +4213,7 @@ function hubChestPuzzle() {
     say([['Old Pim', hubSagaN() >= 1 ? rnd(['Lucky key, lucky day. Mind the well, it’s hungry.', 'That storm on the horizon has the same shape as the Squall. Same colour too.', 'Every evening I climb Kestrel Hill and say hello to her. She never answers.']) : 'Lucky key, lucky day. Mind the well, it’s hungry.']]);
   };
   const gully = hubActor('hub_main', 'Postmaster Gully'), gTalk = gully.talk;
-  gully.talk = function () { const st = hubStage(); if (st !== '0' && !has('letter') && Math.random() < 0.6) { say([['Postmaster Gully', { 1: 'Odd post lately. Letters with no stamp, just a little swirl drawn where the stamp should go. Very rude.', 3: 'The WANTED poster on the board is mine! Two scallywags tried to post a stolen breeze. You can’t post a breeze! It just blows away.', 5: 'Nobody’s sending letters to that storm. Nobody sane, anyway. Fennick sends a lot of letters. By pigeon.', 7: 'I’ve stamped “RETURN TO SENDER” on the whole sky. Didn’t help.', 8: 'Hold onto your hat! Something big is happening!', R: 'Mail can’t reach a flying fortress. I tried. The pigeon came back with a note: “No.”', W: 'First letter to the Stormcrown delivered this morning. Addressed to “C. Kestrel”. I may have cried on the stamp.' }[st]]]); return; } return gTalk.call(this); };
+  gully.talk = function () { const st = hubStage(); if (st !== '0' && !has('letter') && Math.random() < 0.6) { say([['Postmaster Gully', { 1: 'Odd post lately. Letters with no stamp, just a little swirl drawn where the stamp should go. Very rude.', 3: 'The WANTED poster on the board is mine! Two scallywags tried to post a lighthouse. The stamp alone would sink a ship.', 5: 'Nobody’s sending letters to that storm. Nobody sane, anyway. Fennick sends a lot of letters. By pigeon.', 7: 'I’ve stamped “RETURN TO SENDER” on the whole sky. Didn’t help.', 8: 'Hold onto your hat! Something big is happening!', R: 'Mail can’t reach a flying fortress. I tried. The pigeon came back with a note: “No.”', W: 'First letter to the Stormcrown delivered this morning. Addressed to “C. Kestrel”. I may have cried on the stamp.' }[st]]]); return; } return gTalk.call(this); };
   const dot = hubActor('hub_main', 'Dot'), dTalk = dot.talk;
   dot.talk = function () { const st = hubStage(); if (st !== '0' && Math.random() < 0.6) { say([['Dot', { 1: 'I saw two grumpy pirates on Kestrel Hill! One huge, one tiny. The tiny one shouted at a bush.', 3: 'There’s a WANTED poster on the notice board! The reward is one pie. I would catch ANYONE for pie.', 5: 'The kids at The Gull’s Nest say the storm cloud looks like a castle. I think it looks like a grumpy cat.', 7: 'My mum says don’t look at the storm. So now I can’t stop looking at it.', 8: 'The ground is SHAKING! Is it an earthquake? Is it a sky-quake?', R: 'There’s a CASTLE in the SKY. This is the best and worst day of my life.', W: 'The sky castle came DOWN and parked in the bay! Best day of my life. No worst part.' }[st]]]); return; } return dTalk.call(this); };
   const juno = hubActor('hub_main', 'Juno'), jTalk = juno.talk;
@@ -4223,16 +4223,16 @@ function hubChestPuzzle() {
     const n = hubSagaN(); if (n < 1) return bTalk.call(this);
     const ch = [['Read the Harbor Gazette', [() => openNote({ title: 'The Driftwind Harbor Gazette', style: 'poster', text: hubGazette() })]],
       ['Read the postcard', [() => openNote({ title: 'A postcard pinned to the board', style: 'letter', text: 'Gully — I locked the spare coin box on the board. The code is easy if you just look around:\nFirst, the windows on the Post Office.\nSecond, the lamp posts on Main Street.\nThird, the boats moored in the harbor.\n— Wren' })]],
-      ...(hubWon() ? [] : [['Read the grey poster', [() => openNote({ title: 'A grey poster with a brass swirl', style: 'poster', text: '*THE WIND HAS A PRICE.*\nWhy should wind blow for FREE?\nSoon, every gust in the islands will be looked after by people who know best.\nPay your breeze-tax gladly!\n— The Gale' })]]])];
-    if (n >= 3 && !hubWon()) ch.push(['Read the WANTED poster', [() => openNote({ title: 'WANTED', style: 'poster', text: '*WANTED: BRAMBLE & BRINE*\nTwo Gale grunts, seen on Kestrel Hill.\nOne VERY big. One VERY small. Both VERY rude.\nCrimes: hiding badly, stealing a breeze, being mean to a bush.\n*Reward: one pie.* (Blueberry.)\nReport to Postmaster Gully.' })]]);
+      ...(hubWon() ? [] : [['Read the grey poster', [() => openNote({ title: 'A grey poster with a brass swirl', style: 'poster', text: '*SIX RED LIGHTS MEAN SAFETY.*\nSteer straight toward the lights. Keep all hands clear of the hooks.\nThe captain knows best.\n— The Gale' })]]])];
+    if (n >= 3 && !hubWon()) ch.push(['Read the WANTED poster', [() => openNote({ title: 'WANTED', style: 'poster', text: '*WANTED: BRAMBLE & BRINE*\nTwo Gale grunts, seen on Kestrel Hill.\nOne VERY big. One VERY small. Both VERY rude.\nCrimes: hiding badly, stealing an exit sign, being mean to a bush.\n*Reward: one pie.* (Blueberry.)\nReport to Postmaster Gully.' })]]);
     ch.push(['Try the little lockbox', [() => openPuzzle(lockboxPuzzle())]], ['Never mind', []]);
     say([{ choices: ch }]);
   };
 }
 function hubGazette() {
   const n = hubSagaN(), st = hubStage();
-  const head = { 1: '*STRANGE GLIDER SEEN OVER HARBOR!* Gulls “deeply offended”.', 3: '*GREY POSTERS APPEAR OVERNIGHT.* Town council furious. Glue “very strong”.', 5: '*STORM ON HORIZON GROWS AGAIN.* Fishermen say it sails against the wind.', 7: '*IS THERE SOMETHING IN THE STORM?* Telescope queue on Kestrel Hill reaches the bakery.', 8: '*EXTRA! EXTRA!* The harbor is shaking!', R: '*FORTRESS IN THE SKY!* Mapmaker missing! Hero expected to “sort it out”.', W: '*THE WINDS ARE HOME!* Fortress “parked very politely” in the bay. Kite sales triple overnight.' }[st];
-  return `${head}\n${st === 'W' ? '*CORVINA KESTREL COMES HOME* after thirty years. Statue “a good likeness”, says Corvina Kestrel.\n*LOCAL HERO NAMED KEEPER OF THE EIGHT WINDS.*' : `*LOCAL HERO HAS ${n} STAMP${n === 1 ? '' : 'S'}!*`} Captain Wren “not surprised at all”.\n*NEW ON KESTREL HILL:* Quill & Compass charts, Whisker & Wing pets, and The Gull’s Nest, where the harbor kids play games for coins.`;
+  const head = { 1: '*STRANGE GLIDER SEEN OVER HARBOR!* Gulls “deeply offended”.', 3: '*GREY POSTERS APPEAR OVERNIGHT.* Town council furious. Glue “very strong”.', 5: '*STORM ON HORIZON GROWS AGAIN.* Fishermen say it sails against the wind.', 7: '*IS THERE SOMETHING IN THE STORM?* Telescope queue on Kestrel Hill reaches the bakery.', 8: '*EXTRA! EXTRA!* The harbor is shaking!', R: '*FORTRESS IN THE SKY!* Mapmaker missing! Hero expected to “sort it out”.', W: '*THE BOATS ARE HOME!* Fortress “parked very politely” in the bay. Kite sales triple overnight.' }[st];
+  return `${head}\n${st === 'W' ? '*CORVINA KESTREL COMES HOME* after thirty years. Statue “a good likeness”, says Corvina Kestrel.\n*LOCAL HERO NAMED CAPTAIN OF THE NIGHT WATCH.*' : `*LOCAL HERO HAS ${n} STAMP${n === 1 ? '' : 'S'}!*`} Captain Wren “not surprised at all”.\n*NEW ON KESTREL HILL:* Quill & Compass charts, Whisker & Wing pets, and The Gull’s Nest, where the harbor kids play games for coins.`;
 }
 function hubPimLogbook() {
   const done = () => { setF('hub_logbook_shown'); badge('hub_logbook'); addCoins(25, P.x, P.y - 120); snapPhoto('Old Pim’s promise', 'hub_pim_promise'); };
