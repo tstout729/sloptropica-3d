@@ -11,15 +11,25 @@
 //    exactly that Today: the box is due Today, the hero lifts the key out Today and carries it to the vault in the Future.
 // ============================================================
 ISLANDS.tangle = {
-  name: 'Tanglewatch', tag: 'One town. Three times. One very cracked bell.', order: 8,
+  name: 'Tanglewatch', tag: 'A market vanishes at 11:59. Where did the minute go?', order: 8,
   get start() { return F('tangle_done') ? 'tangle_square' : 'tangle_square'; },
   get spawn() { return { x: 420, y: 460 }; },
   map: { x: 480, y: 105 }, stampColor: '#d9a440', secrets: 6, music: 'tangle',
   locked: () => !S || S.stamps.filter((s) => ['cove', 'moss', 'frost', 'comet', 'hollow', 'volt', 'colossus', 'tangle'].includes(s)).length < 3,
   lockedHint: 'Earn any 3 island stamps to find this island.', lockedLabel: 'Uncharted (3 stamps)',
   length: 'About 40 minutes',
-  intro: 'Tanglewatch keeps perfect time. Its great Time-Bell has rung every hour for three hundred years, and the old clockmaker says it holds the past, present and future in their proper places. Probably nothing will go wrong the moment you land.',
+  intro: 'You fly in for the famous pear market, held in the last minute before noon. At 11:58 the stalls are full. At twelve, the street is empty. The clockmaker knows your name. You haven’t met her yet.',
   goal: () => tgGoal(),
+  encore: tgMinutePuzzle,
+  objective() {
+    if (F('tangle_boss_won') || !F('tangle_hook')) return tgGoal();
+    if (!F('tangle_bell')) return 'Find out where the pear market went.';
+    if (!F('tangle_hopped')) return 'Visit another Tanglewatch with the Pocket Bell.';
+    if (has('tangle_charm') && !F('tangle_twist')) return 'Who else hums the apprentice’s tune?';
+    if (tgFrags() < 4) return 'Recover the bell in three eras · ' + tgFrags() + '/4 pieces';
+    if (!F('tangle_mendready')) return 'The clockmaker needs her missing pieces.';
+    return TG_BOSS.phase && scene?.id === 'tangle_heart' ? 'Stop the clockwork to free the market.' : 'Take back the stolen minute in the tower.';
+  },
   quests: () => tgQuests(),
   bonus: () => tgBonus(),
   rewardCoins: 175, rewardOutfit: 'tangle_keeper',
@@ -238,7 +248,7 @@ PETS.tangle_minute = { name: 'Minute', desc: 'A wind-up brass mouse Ottilie repa
 BADGES.tangle_gardener = { name: '300-Year Gardener', desc: 'Planted an acorn on Founding Day and climbed the tree Today.' };
 BADGES.tangle_paradox = { name: 'Paradox Pal', desc: 'Discovered who Tilly really is.' };
 BADGES.tangle_hound = { name: 'Faster Than a Hound', desc: 'Escaped Ratchet in the Gearworks without being caught once.' };
-BADGES.tangle_perfect = { name: 'Perfect Timing', desc: 'Beat Mister Tock in the clockworks without getting hurt.' };
+BADGES.tangle_perfect = { name: 'Perfect Timing', desc: 'Outwitted Tock’s clockwork without getting hurt.' };
 BADGES.tangle_keeper = { name: 'Keeper of the Hour', desc: 'Mended and rang the Time-Bell of Tanglewatch.' };
 BADGES.tangle_sixty = { name: 'Sixty Hops', desc: 'Rang the Pocket Bell sixty times. The Babylonians would be proud.', secret: true };
 
@@ -262,7 +272,9 @@ function tgGoal() {
   }
   if (!F('tangle_twist')) return 'Help the apprentice on Founding Day';
   if (!F('tangle_mendready')) return 'Bring all 4 fragments to Ottilie (shop, Today)';
-  if (!F('tangle_boss_won')) return 'Stop Mister Tock inside the clock tower';
+  if (!F('tangle_boss_won')) return scene?.id === 'tangle_heart'
+    ? (TG_BOSS.phase ? 'Use Slow Tick and reach the glowing levers.' : 'Use the echo dial near the tower entrance.')
+    : 'Go inside the clock tower in Clocksquare, Today.';
   if (!F('tangle_mended')) return 'Climb to the belfry and mend the Time-Bell';
   if (!F('tangle_done')) return 'Celebrate in Clocksquare';
   return 'Tanglewatch is saved! Try the bonus quests';
@@ -280,7 +292,7 @@ function tgQuests() {
   q.push({ name: 'Fragment IX: the Founders’ Strongroom', done: F('tangle_fd'), hint: vault });
   const til = F('tangle_twist') ? '' : has('tangle_charm') ? 'Show Tilly’s pendulum bob to Ottilie in her shop, Today.' : F('tangle_tilly_met') ? 'Help Tilly finish her first clock. Master Hollis’s chalkboard has the pendulum rule.' : 'Ottilie says: visit the clock workshop on Founding Day and meet the apprentice.';
   q.push({ name: 'Meet the apprentice on Founding Day', done: F('tangle_twist'), hint: til });
-  if (tgFrags() >= 4 || F('tangle_mendready')) q.push({ name: 'Mend the Time-Bell', done: F('tangle_mended'), hint: !F('tangle_twist') ? 'First, help the apprentice on Founding Day: you’ll need Slow Tick.' : !F('tangle_mendready') ? 'Bring all four fragments to Ottilie.' : !F('tangle_boss_won') ? 'Tock is hiding in the clock mechanism. Use Slow Tick (Q) on the gears and pendulum!' : 'Climb to the belfry and ring the bell.' });
+  if (tgFrags() >= 4 || F('tangle_mendready')) q.push({ name: 'Mend the Time-Bell', done: F('tangle_mended'), hint: !F('tangle_twist') ? 'First, help the apprentice on Founding Day: you’ll need Slow Tick.' : !F('tangle_mendready') ? 'Bring all four fragments to Ottilie.' : !F('tangle_boss_won') ? 'In the tower, use the echo dial to keep a copy of yourself on each switch, or race Tock with Slow Tick (Q).' : 'Climb to the belfry and ring the bell.' });
   if (F('tangle_bridge') || F('tangle_lunch_got')) q.push({ name: 'Side quest: Ned’s lunch', done: F('tangle_lunch_done'), hint: has('tangle_lunch') ? 'Give Ned his lunchbox (Gearbridge, Today).' : 'Ned’s lunchbox has sat on the far bank all week. Find it (Today).' });
   if (F('tangle_juni_met')) q.push({ name: 'Side quest: Juni’s great idea', done: F('tangle_juni_done'), hint: 'Juni wants proof that time travel is real. Tell her something only a time traveler could know (try Nova, in the future).' });
   return q;
@@ -1011,7 +1023,7 @@ function tgClockoak(K, kind) {
 
 // ---------- TICK-TOCK LANE ----------
 tgScene('tangle_market', {
-  name: 'Tick-Tock Lane', w: 2000, grounds3: { past: 'cobble', now: 'cobble', future: 'metal', bright: 'tile' },
+  name: 'Tick-Tock Lane', w: 2000, key: () => Number(F('tangle_boss_won')), grounds3: { past: 'cobble', now: 'cobble', future: 'metal', bright: 'tile' },
   exits: { left: { to: 'tangle_square', spawn: { x: 2450, y: 460 } }, right: { to: 'tangle_river', spawn: { x: 150, y: 460 } } },
   plats: [
     { x: 1120, y: 380, w: 160, s: 'stone', cond: () => !tgPast(), model3d() { } },
@@ -1024,6 +1036,13 @@ tgScene('tangle_market', {
   ],
   hazards() { return tgFut() && !tgBright() ? [tgGuard(900, 1400, 460, 90)] : []; },
   actors: [
+    { name: 'Pear Market', x: 1500, y: 460, w: 135, h: 210, cond: tgNow,
+      model3d() { /* The full stall is part of the street set, behind the hero. */ },
+      talk() {
+        if (F('tangle_boss_won')) return say([['me', 'One pear, please.'], [null, 'The price has gone up a penny. Apparently you were in the queue for three hundred years.']]);
+        say([[null, 'Two brass footprints. Two blue ones. They’re just your size.'], ['Juni', 'I watched two people hold the gates for a third. All three wore your boots.'], ['me', 'Popular boots.'], ['Juni', 'All three had your face, too.']]);
+      },
+      draw(c) { rr(c, -65, -90, 130, 90, 5); fs(c, '#77412f'); for (let i = 0; i < 6; i++) { rr(c, -66 + i * 22, -112, 22, 30, 4); fs(c, i % 2 ? '#fff1bf' : '#e44e43'); } } },
     { name: 'Juni', x: 560, y: 460, look: TG_LOOK.juni, cond: tgNow, talk: () => tgJuniTalk(), voice: 1.5 },
     { name: 'Crier Horatio', x: 880, y: 460, look: TG_LOOK.crier, cond: tgPast, talk: () => tgCrierTalk(), voice: 0.85 },
     { name: 'Nova', x: 700, y: 460, look: TG_LOOK.nova, cond: tgFut, talk: () => tgNovaTalk(), voice: 1.4 },
@@ -1049,6 +1068,21 @@ function tgMarketSet(K, p, kind) {
     K.cyl({ x: 1200, y: 460, z: fz, r: 114, h: 50, col: '#e8dccc', tex: 'stone', tile: 50, seg: 32 }); K.cyl({ x: 1200, y: 418, z: fz, r: 104, h: 4, col: '#7fd6ff', opacity: 0.85, seg: 32 });
     K.cyl({ x: 1200, y: 410, z: bz, r: 18, h: 110, col: '#e8dccc', tex: 'stone' }); K.cyl({ x: 1200, y: 400, z: bz, r: 80, rt: 60, h: 20, col: '#e8dccc', tex: 'stone', seg: 28 });
     K.motes({ x1: 1150, x2: 1250, y1: 280, y2: 400, z1: bz - 30, z2: bz + 30, n: 30, kind: 'fall', col: '#bfefff', size: 6 });
+    // The stall comes back when the missing minute does.
+    const open = F('tangle_boss_won');
+    K.box({ x: 1500, y: 460, z: -106, w: 156, d: 72, h: 70, col: '#975639', tex: 'planks' });
+    for (const x of [1430, 1570]) K.cyl({ x, y: 396, z: -106, r: 4, h: 138, col: p.woodDk });
+    for (let i = 0; i < 8; i++) K.box({ x: 1416 + i * 24, y: 273, z: -106, w: 24, h: 19, d: 108, col: i % 2 ? '#ffe1a4' : '#d95241', r: 5 });
+    tgSign(K, { x: 1500, y: 259, z: -45, w: 170, h: 27, text: open ? 'PEARS · 6d' : 'MISSING · 11:59', bg: '#426450', fg: '#fff7ca' });
+    if (open) for (let i = 0; i < 7; i++) {
+      const x = 1440 + i * 20;
+      K.sphere({ x, y: 380, z: -88, r: 11, col: i % 2 ? '#bdd65d' : '#ffe366' });
+      K.sphere({ x, y: 369, z: -88, r: 7, col: i % 2 ? '#bdd65d' : '#ffe366' });
+      K.cyl({ x, y: 366, z: -88, r: 1.7, h: 9, col: p.woodDk });
+    } else {
+      K.box({ x: 1500, y: 389, z: -106, w: 133, h: 115, d: 6, col: '#503459', tex: 'planks' });
+      tgClock(K, { x: 1500, y: 329, z: -96, r: 44, face: '#fff6e0', rim: '#d9a440', speed: 0 });
+    }
     // Juni's lemonade stand
     K.box({ x: 560, y: 460, w: 130, h: 60, d: 60, z: -110, col: '#ffd25a', tex: 'planks' }); for (const k of [-1, 1]) K.cyl({ x: 560 + k * 58, y: 400, z: -104, r: 2.5, h: 152, col: '#fffaf0' }); tgSign(K, { x: 560, y: 258, z: -100, w: 130, h: 26, text: 'LEMONADE 5¢', bg: '#ff8fb8', fg: '#fff' });   // up on two poles, clear of the seller who stood in front of it and of the "Talk" prompt over her head
     for (let i = 0; i < 3; i++) K.cyl({ x: 530 + i * 30, y: 400, z: -110, r: 8, h: 20, col: '#fff27a', opacity: 0.85 });
@@ -1480,6 +1514,9 @@ tgScene('tangle_heart', {
   },
   actors: [
     TG_TOCK_HT, TG_MASK_HT,
+    { name: 'Echo Dial', x: 225, y: 820, w: 110, h: 115, hint: 'Take back the stolen minute', cond: () => !F('tangle_boss_won') && !TG_BOSS.phase,
+      talk: tgMinuteOffer, model3d(K) { tgTimeLock3d(K); K.glow({ x: 0, y: -70, z: 18, r: 75, col: '#72f1ed', pulse: 2, opacity: 0.54 }); },
+      draw(c) { circ(c, 0, -63, 48); fs(c, '#ffcc66'); circ(c, 0, -63, 40); fs(c, '#72f1ed'); c.fillStyle = INK; c.fillRect(-2, -96, 4, 34); c.fillRect(0, -65, 24, 4); } },
     { name: 'Lever I', x: 1470, y: 820, w: 60, h: 120, cond: () => TG_BOSS.phase === 1, talk: () => tgBossLever(1), hint: 'Pull: Counterweight Lever', model3d(K) { return tgLever3d(K, '#e8524a'); } },
     { name: 'Lever II', x: 120, y: 380, w: 60, h: 120, cond: () => TG_BOSS.phase === 2, talk: () => tgBossLever(2), hint: 'Pull: Steam Valve Lever', model3d(K) { return tgLever3d(K, '#62c6c9'); } },
     { name: 'Anchor Pin', x: 1440, y: 300, w: 70, h: 110, cond: () => TG_BOSS.phase === 3, talk: () => tgBossLever(3), hint: 'Pull out the Anchor Pin!', model3d(K) { K.cyl({ x: 0, y: 0, z: -30, r: 10, h: 70, col: '#d9a440', metal: 0.85 }); K.sphere({ x: 0, y: -78, z: -30, r: 16, col: '#e8524a', glow: 0.8 }); K.glow({ x: 0, y: -78, z: -20, r: 50, col: '#ff8a6a', opacity: 0.6, pulse: 4 }); } },
@@ -1558,10 +1595,10 @@ function tgHookCutscene() {
     { wait: 0.5 },
     { say: [[null, 'BONG… BONG… The great Time-Bell of Tanglewatch rings the hour, the way it has for three hundred years.']] },
     { cam: 1300, y: 260, t: 1.1 },
-    { say: [['Mister Tock', 'Tick. Tock. Tick. Tock.'], ['Mister Tock', 'Good morning, Tanglewatch! Shall we find out what time it is… when THIS happens?', { mood: 'smug' }]] },
+    { say: [['Mister Tock', 'Tick. Tock. Tick. Tock.'], ['Mister Tock', 'Five pennies for a pear? At those prices I’ll steal the whole market. I only need ONE minute.', { mood: 'smug' }]] },
     { do: () => { sfx('whoosh'); }, wait: 0.4 },
     { do: () => { setF('tangle_cracked'); sfx('crack'); sfx('bong'); }, shake: [16, 0.9], flash: '#ffffff', wait: 0.7 },
-    { say: [[null, 'CRRRACK! A crack zigzags down the Time-Bell, and the whole town… flickers.']] },
+    { say: [[null, 'CRRRACK! The clock skips from 11:58 to noon. A pear rolls across the empty cobbles. Every trader is gone.']] },
     { do: () => { TG.flick = 'past'; sfx('bong'); flash('#ffcf7a', 0.85); shake(6, 0.4); }, wait: 0.9 },
     { do: () => { TG.flick = 'future'; sfx('zap'); flash('#ff5a5a', 0.85); shake(6, 0.4); }, wait: 0.9 },
     { do: () => { TG.flick = 'past'; sfx('bong'); flash('#ffcf7a', 0.6); }, wait: 0.45 },
@@ -1571,7 +1608,7 @@ function tgHookCutscene() {
     { say: [['Farmer Hobb', 'WHOA THERE, BUTTERCUP! Since when has the lane been made of TILES?!'], ['Farmer Hobb', 'And who are YOU? Three hundred years too early for market day, that’s who!'], ['me', '…Did a horse cart from the olden days just drive through the square?']] },
     { do: () => { TG.cart = false; } },
     { cam: 1300, y: 260, t: 0.8 },
-    { say: [['Mister Tock', 'Tick. Tock. You’re late, hero.', { mood: 'smug' }], ['Mister Tock', 'Three hundred years late. And three hundred years early. Time’s all in pieces now, and the pieces are mine to play with.'], ['me', 'Hey! Get down here and un-crack that bell!'], ['Mister Tock', 'Un-crack? Tick! There’s no such word. Ta-ta!']] },
+    { say: [['Mister Tock', 'Tick. Tock. You’re late, hero.', { mood: 'smug' }], ['Mister Tock', 'The last minute of every hour belongs to me. And everything in it. I’ll rent your minutes back to you, if you like.'], ['me', 'Hey! Get down here and un-crack that bell!'], ['Mister Tock', 'Un-crack? Tick! There’s no such word. Ta-ta!']] },
     { do: () => { tgTockGone(); }, wait: 0.8 },
     { cam: null, t: 0.2 },
     { do: () => { TG.ottOut = true; ott.x = 560; ott.walkTo = 660; } , wait: 0.6 },
@@ -1668,9 +1705,9 @@ function tgOttMend() {
   cutscene([{ say: [
     ['Ottilie', 'All four! XII, III, VI and IX. A whole clock face of fragments!', { mood: 'happy' }],
     ['Ottilie', 'We mend the bell where it hangs, up in the belfry. But listen…'],
-    ['Ottilie', 'The tower’s clockworks are grinding. Tock is in there, waiting for you to bring him the pieces.'],
+    ['Ottilie', 'There are people inside that missing minute. Tock shut them behind two gates. I made an echo dial for just such an occasion.'],
     () => { setF('tangle_mendready'); sfx('get'); toast('Ottilie unlocked the Time-Bell Tower!'); },
-    ['Ottilie', 'Here: I’ve unlocked the tower door. Use Slow Tick in there. Tock’s machine runs on pendulums and gears, and those are what Slow Tick slows best.'],
+    ['Ottilie', 'The dial remembers your footsteps. Take a walk, wind back, then walk alongside yourself. Be polite if you meet.'],
     ['Ottilie', 'And {name}? Be careful. I didn’t wait sixty-one years to lose you in a gearbox.'],
   ] }]);
 }
@@ -2182,18 +2219,163 @@ function tgRunEscape() {
   ]);
 }
 
-// ---------- the boss ----------
+// Every move advances all three versions of the player by one beat. A recording
+// holds its final tile. The clock waits for the player, including on touch.
+function tgMinutePuzzle() {
+  const tiles = [7, 8, 1, 9, 10, 17, 3, 4, 5, 12, 13];
+  const pads = [1, 17], gates = [9, 4], colors = ['#ffcc66', '#72f1ed'];
+  const X = (n) => 80 + n % 7 * 96, Y = (n) => 99 + Math.floor(n / 7) * 87;
+  const pos = (track, beat) => track[Math.min(track.length - 1, beat)];
+  const held = (st, i, beat) => st.reels.some((track) => pos(track, beat) === pads[i]);
+  const commands = ['Keep echo', 'Wait', 'Undo', 'Erase last echo'];
+  const boxes = [[15, 210], [236, 113], [360, 122], [493, 226]];
+  function act(st, cmd) {
+    const from = st.live.at(-1), n = st.live.length, pad = pads.indexOf(from);
+    function nope(msg) { st.msg = msg; sfx('wrong'); }
+    if (cmd === 'Undo') {
+      if (n === 1) return nope('At the first beat. Erase an echo to change a recorded walk.');
+      st.live.pop(); st.msg = 'One beat back. Your echoes rewind too.'; sfx('tick'); return;
+    }
+    if (cmd === 'Erase last echo') {
+      if (!st.reels.length) return nope('No echo to erase. Tap Undo to retrace one step.');
+      st.reels.pop(); st.live = [7]; st.msg = 'One echo gone. Ready for a new take.'; sfx('whoosh'); return;
+    }
+    if (cmd === 'Keep echo') {
+      if (pad < 0) return nope('Finish your walk on a round switch before keeping an echo.');
+      if (st.reels.some((r) => r.at(-1) === from)) return nope('That switch already has an echo. Try the other one.');
+      st.reels.push(st.live); st.live = [7]; sfx('magic');
+      st.msg = st.reels.length === 1 ? 'Walk again. Watch your first echo open gate A.' : 'One last walk. Let your echoes do the work!'; return;
+    }
+    if (n > 10) return nope('All ten beats used. Undo a move, or keep an echo on a switch.');
+    const to = cmd === 'Wait' ? from : cmd;
+    if (!tiles.includes(to) || Math.abs(to % 7 - from % 7) + Math.abs(Math.floor(to / 7) - Math.floor(from / 7)) > 1)
+      return nope('Tap a neighboring stone, one step across or up and down.');
+    const gate = gates.indexOf(to);
+    if (gate >= 0 && !held(st, gate, n)) return nope(st.reels.length > gate ? 'An echo is on the way. Wait a beat.' : 'Gate ' + 'AB'[gate] + ' needs someone to stay on its switch.');
+    st.live.push(to); sfx('tick');
+    if (to === 13) st.msg = 'The shutters fly up. The market is back in time!';
+    else if (pads.includes(to)) st.msg = 'Keep an echo here. It will repeat your walk and stay put.';
+    else if (to === 10 && st.reels.length === 1) st.msg = 'Two gates. Could you be in three places at once?';
+    else st.msg = st.reels.length === 2 ? 'Reach the pear stall before the last beat ends.' : 'One foot on a switch, one gate up. Who can stay behind?';
+  }
+  return {
+    title: 'The stolen minute', w: 736, h: 436, solveDelay: 1400,
+    hint: 'Tap a neighboring stone or use arrows. Keep echo (E) repeats your walk and holds the last switch. Space waits. Backspace undoes.',
+    init: () => ({ live: [7], reels: [], msg: 'Reach the market. The brass and blue switches lift matching gates.' }),
+    draw(c, st, t) {
+      const beat = st.live.length - 1, here = st.live[beat];
+      const text = (s, x, y, size, col = '#fff4dc') => {
+        c.font = '800 ' + size + 'px Nunito, sans-serif'; c.fillStyle = col;
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y);
+      };
+      panelBg(c, 736, 436, ['#393164', '#b96765', '#f3b65d']);
+      circ(c, 510, 85, 66); fs(c, '#ffda87', 6, '#ffebbc');
+      for (let i = 0; i < 18; i++) {
+        const x = i * 45 - 20, y = 88 + (i * 71 % 95);
+        c.fillStyle = '#5d3b5d'; c.fillRect(x, y, 49, 240);
+        for (let j = 0; j < 3; j++) { c.fillStyle = i % 3 ? '#ba727a' : '#edac6f'; c.fillRect(x + j * 12, y + 9, 6, 12); }
+      }
+      tgDrawTower2D(c, X(5), 309, 0.78, t, true);
+      tgDrawTower2D(c, X(0), 323, 1.04, t, false);
+      c.fillStyle = '#231d3b'; c.fillRect(0, 0, 736, 43);
+      text('BEAT   ' + beat + ' / 10', 82, 22, 18); text('ECHOES   ' + st.reels.length + ' / 2', 640, 22, 18);
+      for (let j = 1; j <= 10; j++) {
+        circ(c, 182 + j * 34, 22, 8); fs(c, j <= beat ? '#ffd967' : '#594c70', 2, '#987791');
+      }
+      for (const n of tiles) {
+        const x = X(n), y = Y(n);
+        rr(c, x - 46, y - 33, 92, 80, 13); fs(c, '#80503d');
+        rr(c, x - 46, y - 40, 92, 78, 13); fs(c, n === here ? '#ffefa8' : '#ecd3a7');
+        rr(c, x - 39, y - 33, 78, 63, 9); c.strokeStyle = '#c89a6a'; c.lineWidth = 2; c.stroke();
+      }
+      st.reels.forEach((r, i) => {
+        c.beginPath(); r.forEach((n, j) => c[j ? 'lineTo' : 'moveTo'](X(n), Y(n) + i * 7));
+        c.strokeStyle = i ? '#197d83' : '#b24639'; c.lineWidth = 4; c.setLineDash([6, 7]); c.stroke(); c.setLineDash([]);
+      });
+      for (let j = 0; j < 2; j++) {
+        const pad = pads[j], gate = gates[j], on = held(st, j, beat) || here === pad;
+        const x = X(gate), y = Y(gate), letter = 'AB'[j];
+        circ(c, X(pad), Y(pad), 30); fs(c, colors[j], 5, on ? '#ffffff' : INK);
+        text(letter, X(pad), Y(pad) + 1, 25, INK);
+        if (!on) for (let k = -1; k < 2; k++) { rr(c, x + k * 22 - 6, y - 24, 12, 56, 4); fs(c, '#43374a'); }
+        rr(c, x - 42, y - 44, 84, 25, 6); fs(c, colors[j]);
+        text(letter + (on ? '  OPEN' : '  GATE'), x, y - 31, 15, INK);
+      }
+      const mx = X(13), my = Y(13);
+      rr(c, mx - 39, my - 43, 78, 62, 5); fs(c, '#763f34');
+      for (let j = 0; j < 6; j++) { rr(c, mx - 45 + j * 15, my - 54, 15, 23, 5); fs(c, j % 2 ? '#fff1bf' : '#e44e43', 1.3); }
+      for (let j = -1; j <= 1; j++) { circ(c, mx + 20 * j, my - 5, 9); fs(c, '#bdd65d'); circ(c, mx + 20 * j, my - 13, 5); fs(c, '#bad856', 1); }
+      text('MARKET', mx, my + 27, 15, INK);
+      st.reels.forEach((r, i) => {
+        const n = pos(r, beat);
+        c.save(); c.globalAlpha = 0.64; c.shadowColor = colors[i]; c.shadowBlur = 12;
+        panelPlayer(c, X(n) + (i ? 19 : -19), Y(n) + 21, 0.49, { t, facing: 1 }); c.restore();
+      });
+      panelPlayer(c, X(here), Y(here) + 28, 0.58, { t, facing: 1, mood: here === 13 ? 'happy' : 'normal' });
+      c.fillStyle = '#231d3b'; c.fillRect(0, 324, 736, 112);
+      text(st.msg, 368, 346, 18);
+      boxes.forEach(([x, w], i) => pzButton(c, x, 370, w, 52, commands[i], i === 0 && pads.includes(here)));
+    },
+    click(x, y, st) {
+      const i = boxes.findIndex(([left, w]) => inRect(x, y, left, 370, w, 52));
+      if (i >= 0) return act(st, commands[i]);
+      const n = tiles.find((k) => Math.abs(X(k) - x) <= 47 && Math.abs(Y(k) - y) <= 43);
+      if (n != null) act(st, n);
+    },
+    key(code, st) {
+      const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+      if (moves[code]) act(st, st.live.at(-1) + moves[code]);
+      else if (code === 'Space') act(st, 'Wait');
+      else if (code === 'KeyE') act(st, 'Keep echo');
+      else if (code === 'Backspace') act(st, 'Undo');
+    },
+    check: (st) => st.live.at(-1) === 13,
+    onSolve() {
+      TG_BOSS.phase = 0; TG_BOSS.stop = true; TG_TOCK_HT.x = 1250; TG_TOCK_HT.y = 470;
+      setF('tangle_echo'); setF('tangle_boss_won'); badge('tangle_perfect'); setMusic('tangle');
+      cutscene([
+        { sfx: 'bong', flash: '#ffd974', cam: 1250, y: 500, t: 0.6 },
+        { say: [[null, 'Three pairs of identical boots stamp at once. Tock’s escape wheel goes beautifully, utterly backwards.'],
+          ['Mister Tock', 'You can’t bring two friends! It says ONE PLAYER on the dial!'],
+          ['me', 'Read the name on each ticket.'],
+          ['Mister Tock', '…Oh, that’s good. I hate it. But that’s good.']] },
+        { photo: 'Me, myself and the other one' }, { cam: null },
+        { say: [['me', 'The market’s free. Now for the bell, upstairs on the right.']] },
+      ]);
+    },
+  };
+}
+function tgMinuteOffer() {
+  if (F('tangle_boss_won') || TG_BOSS.phase || cutActive() || dlg || modalOpen()) return;
+  TG_BOSS.offered = true;
+  let duel = false;
+  say([{ choices: [
+    ['Slip into the stolen minute. (Echo puzzle)', []],
+    ['Race his machine for the minute. (Action)', [() => { duel = true; }]],
+  ] }], () => {
+    if (!duel) return openPuzzle(tgMinutePuzzle());
+    TG_BOSS.stop = false; TG_BOSS.phase = 1; bossBar({ name: 'Mister Tock', max: 3, col: '#e8323a' });
+    toast('Past the pendulum, pull the lever on the right! Q slows time.');
+  });
+}
+
+// ---------- the tower challenge ----------
 function tgBossEnter() {
   lastEntry = { x: 150, y: 820 };
   if (F('tangle_boss_won')) { TG_BOSS.stop = true; TG_BOSS.phase = 0; const t = TG_TOCK_HT; t.x = 1250; t.y = 470; return; }
-  TG_BOSS.phase = 0; TG_BOSS.stop = false; TG_BOSS.hurt = false; TG_BOSS.cogT = 2.5; TG_TOCK_HT.x = 390; TG_TOCK_HT.y = 250;
-  tgLater(() => cutscene([
-    { card: ['Chapter 4', 'The Heart of the Clock'] },
-    { cam: 600, y: 420, t: 1.0 },
-    { say: [['Mister Tock', 'Tick. Tock. You brought me all four pieces! How thoughtful.', { mood: 'smug' }], ['Mister Tock', 'Here’s how this goes: the pendulum swings, I throw, and you get SQUASHED.'], ['me', 'Here’s how it ACTUALLY goes: I slow everything down, and you get STOPPED.'], [null, 'Ottilie’s voice echoes up the stairwell: “Slow Tick, dear! Pendulums and gears are what it slows best!”']] },
-    { cam: null },
-    { do: () => { TG_BOSS.phase = 1; bossBar({ name: 'Mister Tock', max: 3, col: '#e8323a' }); toast('Get past the giant pendulum to the lever on the right! (Q = Slow Tick)'); } },
-  ]), 400);
+  TG_BOSS.phase = 0; TG_BOSS.stop = true; TG_BOSS.offered = false; TG_BOSS.hurt = false; TG_BOSS.cogT = 2.5; TG_TOCK_HT.x = 390; TG_TOCK_HT.y = 250;
+  tgLater(() => {
+    if (scene?.id !== 'tangle_heart' || F('tangle_boss_won') || TG_BOSS.phase || TG_BOSS.offered || modalOpen() || dlg || cutActive()) return;
+    cutscene([
+      { card: ['Chapter 4', 'The Stolen Minute'] },
+      { cam: 600, y: 420, t: 1.0 },
+      { say: [['Mister Tock', 'My market has two gates. Both have to be held open. Count your feet, hero. Take your time.', { mood: 'smug' }],
+        [null, 'From the echo dial comes your own voice. “I’ll hold the first one.”'],
+        ['me', 'I haven’t said that yet.'],
+        ['Mister Tock', 'Or beat my machine to stop the clock. Three levers. One of you. I like those odds.']] },
+      { cam: null },
+    ], tgMinuteOffer);
+  }, 400);
 }
 function tgBossUpdate(dt) {
   if (P.hurtT > 1.1 && TG_BOSS.phase > 0) TG_BOSS.hurt = true;
@@ -2274,6 +2456,8 @@ function tgFinaleSquare() {
   const lunch = F('tangle_lunch_done');
   cutscene([
     { wait: 0.3 },
+    { say: [[null, 'Eleven fifty-nine. The market blinks back into the lane, mid-argument. “SIX pennies? For ONE pear?”'],
+      ...(F('tangle_echo') ? [['me', 'I’ll hold the first one.'], [null, 'Your voice slips down into the echo dial. Somewhere below, you hear yourself gasp.']] : [])] },
     { say: [['Juni', 'HOORAY! The bell! It sounds RIGHT again!', { mood: 'happy' }], ['Ned', lunch ? 'My bridge is down, my lunch is eaten, and the bell is fixed! Best. Day. Ever.' : 'My bridge is down and the bell is fixed! Best. Day. Ever.'], [null, 'Over at the Museum of Time, every clock sets itself at once. Dr. Dial faints with joy.']] },
     { do: () => { TG.flick = 'past'; flash('#ffcf7a', 0.7); sfx('bong'); } , wait: 0.3 },
     { say: [[null, 'Three hundred years ago, on Founding Day, the brand-new Time-Bell rings for the very first time. Somehow, it already sounds mended.']] },
@@ -2425,7 +2609,7 @@ function tgMap3d(K, R) {
 }
 function tgComicIntro() {
   return [[
-    { caption: 'Tanglewatch: a town of clockmakers, built around the great Time-Bell.', draw(c, t, w, h) { panelBg(c, w, h, ['#8fd0f4', '#ffe8ee']); for (let i = 0; i < 7; i++) { c.fillStyle = ['#f6c8d0', '#bfe3f0', '#f8e6a8', '#c8e8c0'][i % 4]; c.fillRect(i * 46 - 10, 150 - (i % 3) * 18, 40, 100); c.fillStyle = ['#e8836a', '#5a8ad0', '#7ab87a'][i % 3]; c.beginPath(); c.moveTo(i * 46 - 14, 150 - (i % 3) * 18); c.lineTo(i * 46 + 10, 130 - (i % 3) * 18); c.lineTo(i * 46 + 34, 150 - (i % 3) * 18); c.fill(); } c.fillStyle = '#c9bfa9'; c.fillRect(0, 200, w, 30); tgDrawTower2D(c, w / 2, 205, 0.85, t, false); } },
+    { caption: 'At 11:59 the pear market opens for one minute. Get there early. Bring exact change.', draw(c, t, w, h) { panelBg(c, w, h, ['#8fd0f4', '#ffe8ee']); for (let i = 0; i < 7; i++) { c.fillStyle = ['#f6c8d0', '#bfe3f0', '#f8e6a8', '#c8e8c0'][i % 4]; c.fillRect(i * 46 - 10, 150 - (i % 3) * 18, 40, 100); c.fillStyle = ['#e8836a', '#5a8ad0', '#7ab87a'][i % 3]; c.beginPath(); c.moveTo(i * 46 - 14, 150 - (i % 3) * 18); c.lineTo(i * 46 + 10, 130 - (i % 3) * 18); c.lineTo(i * 46 + 34, 150 - (i % 3) * 18); c.fill(); } c.fillStyle = '#c9bfa9'; c.fillRect(0, 200, w, 30); tgDrawTower2D(c, w / 2, 205, 0.85, t, false); } },
     { caption: 'For three hundred years the bell has rung every hour. It holds the past, the present and the future in their places.', draw(c, t, w, h) { panelBg(c, w, h, ['#5a8ad0', '#bfe3f0']); c.save(); c.translate(w / 2, 130); c.rotate(Math.sin(t * 3) * 0.15); c.beginPath(); c.moveTo(-60, 40); c.quadraticCurveTo(-60, -60, 0, -66); c.quadraticCurveTo(60, -60, 60, 40); c.lineTo(72, 52); c.lineTo(-72, 52); c.closePath(); fs(c, '#e0b04e'); circ(c, 0, 62, 12); fs(c, '#a0703a'); c.restore(); panelSfx(c, 'BONG!', 70, 50, 30); panelSfx(c, 'BONG!', 240, 200, 26, '#fff6e0', 0.1); } },
     { caption: 'But this morning, someone is waiting in the belfry…', draw(c, t, w, h) { panelBg(c, w, h, ['#2a1a3a', '#7a4a6a']); c.fillStyle = '#1a1018'; c.fillRect(0, 170, w, 60); for (const k of [40, 260]) c.fillRect(k, 40, 18, 140); panelPerson(c, TG_TOCK, 150, 196, 1.5, { facing: -1 }); c.fillStyle = '#f4ecd8'; circ(c, 150, 196 - 1.5 * 82, 18); c.fill(); c.strokeStyle = '#e8323a'; c.lineWidth = 2; c.beginPath(); c.moveTo(150, 73); c.lineTo(150, 62); c.moveTo(150, 73); c.lineTo(158, 78); c.stroke(); panelBubble(c, 90, 40, 'Tick. Tock.', 140, 70); } },
   ]];

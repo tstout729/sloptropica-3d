@@ -70,6 +70,7 @@ body {
 .btn.power { background: var(--pc, #9be7ff); }
 .pw-big { display: flex; justify-content: center; margin: 0.4em 0; }
 .jtabs { display: flex; gap: 0.4em; flex-wrap: wrap; margin: 0 0 0.9em; }
+.encores button[aria-pressed="true"] { background: #bdebd7; }
 .jtabs .btn.on { background: var(--sun); }
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(12em, 1fr)); gap: 0.9em; }
 .album figure { margin: 0; background: #fffdf6; padding: 0.45em 0.45em 0.3em; border-radius: 0.3em; box-shadow: 0 0.2em 0.6em rgba(0,0,0,.25); transform: rotate(var(--r, 0deg)); }
@@ -279,6 +280,9 @@ h2 { font-size: 1.6em; }
 .puzzle { background: var(--paper); color: var(--ink); border: 0.22em solid var(--ink); border-radius: 1.2em; box-shadow: 0 0.4em 0 var(--ink); padding: 0.9em 1.1em; display: flex; flex-direction: column; gap: 0.6em; width: min(44em, 92vw); }
 .puzzle canvas { width: auto; max-width: 100%; max-height: 22em; align-self: center; border-radius: 0.8em; border: 0.16em solid var(--ink); background: #2a2140; touch-action: none; cursor: pointer; }
 .puzzle h2 { font-size: 1.3em; }
+#stage.compact .puzzle-modal { font-size: 1.06em; }
+#stage.compact .puzzle { gap: .35em; padding: .5em .8em; width: 52em; }
+#stage.compact .puzzle .hint { font-size: .91em; line-height: 1.2; }
 
 /* comics */
 .comic { display: flex; flex-direction: column; gap: 0.7em; width: min(58em, 94vw); }
@@ -298,6 +302,16 @@ h2 { font-size: 1.6em; }
 .slot.combining { box-shadow: 0 0 0 0.22em var(--teal); }
 
 /* journal */
+.journal summary, .guide-toggle { cursor: pointer; font-weight: 800; color: #22546b; padding: .22em 0; }
+.guide-toggle { display:flex; align-items:center; gap:.4em; font-size:.87em; }
+.guide-toggle input { width:1.2em; height:1.2em; accent-color:#14776c; }
+.case-notes { border-top: .1em dashed #bba98c; }
+.case-notes ul { margin:.4em 0; }
+.quests summary { padding:0; }
+.encores { display:grid; grid-template-columns:repeat(auto-fit,minmax(14em,1fr)); gap:.7em; }
+.encores .btn { display:grid; justify-items:start; text-align:left; line-height:1.15; border-radius:.85em; white-space:normal; }
+.encores span { font:800 .75em var(--font-body); color:#18466a; }
+
 .journal { max-width: 42em; }
 .j-isl { border-left: 0.4em solid var(--ic); padding-left: 0.8em; display: flex; flex-direction: column; gap: 0.4em; }
 .goal { margin: 0; font-weight: 700; line-height: 1.4; }

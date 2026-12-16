@@ -11,13 +11,15 @@ CORE="$CORE src/core/engine.js src/core/talk.js src/core/audio.js src/core/ui.js
 {
   cat src/shell.html
   printf '<script>\n/* three.js r170 (MIT) + postprocessing addons */\n'; cat vendor/three.bundle.js; printf '\n</script>\n'
-  # Inline the pure flight module in the same classic script scope as the game.
+  # Inline the pure simulation modules in the same classic script scope as the game.
   printf '<script>\n'
   node --input-type=module -e '
     import { stripTypeScriptTypes } from "node:module";
     import { readFileSync } from "node:fs";
-    const source = readFileSync("src/core/flight.mts", "utf8");
-    console.log(stripTypeScriptTypes(source).replace(/^export /gm, ""));
+    for (const name of ["flight", "rescues"]) {
+      const source = readFileSync("src/core/" + name + ".mts", "utf8");
+      console.log(stripTypeScriptTypes(source).replace(/^export /gm, ""));
+    }
   '
   printf '</script>\n'
   for f in $CORE src/islands/hub.js $ISL; do

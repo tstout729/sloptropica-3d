@@ -4,13 +4,23 @@
 // Six suspects, one stolen engine heart, and a deputy: you.
 // ============================================================
 ISLANDS.comet = {
-  name: 'The Comet Line', tag: 'A sky-train, a stolen star, six suspects and a pirate ship.', order: 4,
+  name: 'The Comet Line', tag: 'Six passengers deny stealing a star. One of them just paid to mail it.', order: 4,
   get start() { return !F('comet_departed') ? 'comet_platform' : F('comet_restarted') ? 'comet_lanternfall' : F('comet_claw_done') ? 'comet_cab' : F('comet_caught') ? 'comet_claw' : 'comet_lounge'; },
   get spawn() { return !F('comet_departed') ? { x: 330, y: 460 } : F('comet_restarted') ? { x: 1250, y: 460 } : F('comet_claw_done') ? { x: 690, y: 460 } : F('comet_caught') ? { x: 260, y: 460 } : { x: 1250, y: 460 }; },
   map: { x: 700, y: 140, lx: 44 }, stampColor: '#9b7bff', secrets: 9, music: 'comet',
   length: 'About 40–50 minutes',
   intro: 'The Comet Line sky-train runs on a single glowing stone called the Comet Heart. Tonight it leaves Fogmoor Junction for Lanternfall, right on time, as always. But a dark cloud-ship has been seen drifting in the fog...',
   goal: () => cometGoal(),
+  objective: () => {
+    if (!F('comet_departed')) return 'Catch the evening express at Fogmoor.';
+    if (F('comet_restarted')) return F('comet_done') ? 'Case closed. Explore Lanternfall.' : 'Report back to Bellweather at Lanternfall.';
+    if (F('comet_caught')) return F('comet_claw_done') ? 'Restore power before the viaduct.' : 'Free the engine from the claw.';
+    if (F('comet_accused')) return 'Intercept the thief by mail or on the roof.';
+    if (!F('comet_saw_cradle')) return 'Investigate the blackout in the engine cab.';
+    if (F('comet_board_go') && !F('comet_morse_done')) return F('comet_boarders_done') ? 'Read the pirates’ signal.' : 'Save the dining car.';
+    return cometReady() ? 'Make your case in the lounge.' : 'Prove who took the Heart (' + cometProofCount() + '/3 proofs).';
+  },
+  encore: () => cometDispatchPuzzle(),
   quests: () => cometQuests(),
   bonus: () => cometBonus(),
   rewardCoins: 150, rewardOutfit: 'comet_detective',
@@ -812,7 +822,7 @@ function cometGoal() {
   if (F('comet_restarted')) return 'Talk to Conductor Bellweather on the platform.';
   if (F('comet_claw_done')) return F('comet_heart_placed') ? 'Turn the conduit tiles to reconnect the power coupling.' : 'Climb into the cab and put the Heart in its cradle.';
   if (F('comet_caught')) return 'Beat the claw! When it’s stuck, Comet Dash (Q) into it.';
-  if (F('comet_accused')) return F('seen_comet_roof') ? 'Chase Wickery to the engine! Outrun the claw.' : 'Up the dome ladder and out the roof hatch. Catch Wickery!';
+  if (F('comet_accused')) return scene?.id === 'comet_roof' ? 'Chase Wickery to the engine or return through the dome hatch.' : 'See Bellweather in the lounge to divert the mail, or climb onto the roof.';
   if (!F('comet_saw_cradle')) return 'Inspect the crime scene: the locomotive cab, far right.';
   if (F('comet_board_go') && !F('comet_boarders_done')) return 'Pirates! Stop them at the dining car’s front coupling.';
   const sc = cometProofScene(), al = has('comet_record'), mo = has('comet_decoded');
@@ -837,7 +847,7 @@ function cometQuests() {
   const q = [
     { name: 'Board the Comet Line', done: F('comet_departed'), hint: 'Find a ticket and show it to the conductor.' },
     { name: 'Inspect the empty cradle', done: F('comet_saw_cradle'), hint: 'The locomotive cab is at the very front.' },
-    { name: 'Proof: the thief was at the scene', done: cometProofScene(), hint: 'Glittery bootprints in the tender... a torn, scorched glove... Either will do, once you match it to its owner.' },
+    { name: 'Proof: the thief was at the scene', done: cometProofScene(), hint: F('comet_saw_cradle') ? 'Look for what the thief left in the tender. Match a trace to its owner.' : 'What evidence might the thief have left behind?' },
     { name: 'Proof: a broken alibi', done: has('comet_record'), hint: 'Who was “asleep” during the tunnel? Ask everyone, then check their stories.' },
     { name: 'Proof: the motive', done: has('comet_decoded'), hint: has('comet_telegram') ? 'The telegram is in code. You need a decoder wheel and the key of the day.' : hears ? 'Gus sent a telegram for someone before the theft. Ask him about it.' : F('comet_gus_asked') ? 'Gus sent a telegram for someone tonight, but he can’t hear your questions. Find his ear trumpet first.' : 'Did anybody send a message tonight? Old Gus runs the telegraph in the caboose, at the very back.' },
   ];
@@ -846,8 +856,8 @@ function cometQuests() {
   if (F('comet_board_go')) q.push({ name: 'Stop the boarders', done: F('comet_boarders_done'), hint: 'Free all three grappling hooks at the dining car’s front coupling. Bramble is very polite. Brine is not.' });
   if (F('comet_boarders_done')) q.push({ name: 'Decode the cloud-ship’s signal', done: F('comet_morse_done'), hint: !hears ? 'Gus in the caboose reads Morse, but he can’t hear you ask. Find his ear trumpet first.' : !has('comet_morsetape') ? 'Ask Gus in the caboose about the ship’s blinking lamp.' : 'Gus copied the blinking lamp onto telegraph tape. Each group of dots and dashes is one letter: look it up on his chart.' });
   q.push({ name: 'Name the thief', done: F('comet_accused'), hint: F('comet_board_go') ? 'Tell the conductor when you have all three proofs and know what the cloud-ship’s lamp is saying.' : 'Tell the conductor when you have all three proofs.' });
-  if (F('comet_accused')) q.push({ name: 'Rooftop chase', done: F('comet_caught'), hint: 'Run for the engine. Hold ↓ (or Comet Dash) to get under low signs; drop into a gap when a tunnel comes.' });
-  if (F('comet_caught')) q.push({ name: 'Beat the Grabber Claw', done: F('comet_claw_done'), hint: 'Dodge its grab. When it’s stuck, Comet Dash (Q) into the glowing bolt.' });
+  if (F('comet_accused')) q.push({ name: F('comet_mailed') ? 'Special delivery' : 'Intercept Wickery', done: F('comet_caught'), hint: 'Ask Bellweather to open the mail controls, or take the roof hatch and chase Wickery. Duck under signs and drop into gaps at tunnels.' });
+  if (F('comet_caught') && !F('comet_mailed')) q.push({ name: 'Beat the Grabber Claw', done: F('comet_claw_done'), hint: 'Dodge its grab. When it’s stuck, Comet Dash (Q) into the glowing bolt.' });
   q.push({ name: 'Restart the Comet Line', done: F('comet_restarted'), hint: 'Put the Heart back and reconnect the engine’s power coupling.' });
   if (F('comet_restarted')) q.push({ name: 'What did the Gale really want?', done: F('comet_siphon'), hint: 'Talk to the conductor at Lanternfall. Wickery is laughing about something.' });
   q.push(
@@ -1616,7 +1626,8 @@ function cometTheftCutscene() {
 // ---------- conductor (lounge) ----------
 function cometReady() { return cometProofScene() && has('comet_record') && has('comet_decoded') && F('comet_boarders_done') && F('comet_morse_done'); }
 function cometConductorTalk() {
-  if (F('comet_accused') && !F('comet_caught')) { say([['Conductor Bellweather', 'After him, deputy! Up the ladder to the dome and out through the roof hatch! And mind the tunnels!', { mood: 'wow' }]]); return; }
+  if (F('comet_caught')) return say([['Conductor Bellweather', 'The engine cab, deputy! Mags needs the Heart!']]);
+  if (F('comet_accused')) return cometMailChoice();
   if (F('comet_gather')) { say([['Conductor Bellweather', 'Everyone is here. Ready to name the thief?'], { choices: [['Yes. Show me the evidence board.', [() => openPuzzle(cometAccusePuzzle())]], ['Give me a moment.', [['Conductor Bellweather', 'Take your time. *checks watch* ...Not too much time.']]]] }]); return; }
   if (cometReady()) {
     say([
@@ -1660,6 +1671,16 @@ function cometGather() {
     ], () => openPuzzle(cometAccusePuzzle())), 500);
   });
 }
+function cometMailChoice() {
+  let roof = false;
+  say([
+    ['Conductor Bellweather', 'Wickery is heading for a mail van on the roof. I can open the points board. Or you can chase him through the dome hatch.'],
+    { choices: [['Let me steer his getaway van.', []], ['I’ll go up on the roof!', [() => { roof = true; }, ['Conductor Bellweather', 'Up the ladder! Mind the tunnels. Come back if you need the board.']]]]}
+  ], () => {
+    if (!roof) openPuzzle(cometDispatchPuzzle());
+  });
+}
+
 function cometAccused() {
   const w = cometActor('comet_lounge', 'Mr. Wickery');
   cutscene([
@@ -1670,7 +1691,7 @@ function cometAccused() {
     ] },
     { do: () => { give('comet_stub'); sfx('page'); } },
     { say: [
-      [null, 'A ticket stub. GALE SKY-LINES · ADMIT ONE. It’s punched with a tiny clock face, and signed with one letter: T.'],
+      [null, 'A ticket stub. GALE SKY-LINES · ADMIT ONE. Two tiny clock-face holes. Signed with one letter: T.'],
       ['me', 'A Gale ticket! You’re not just a lantern salesman. You’re MOTH, the pirates’ man on the inside!'],
       ['Mr. Wickery', '...Well, well. The kid reads Morse AND ticket stubs.', { mood: 'smug' }],
       ['Mr. Wickery', 'Lantern sales? That was only my little bonus. Mister Tock pays in something much better than coins.'],
@@ -1691,9 +1712,11 @@ function cometAccused() {
     { do: () => give('comet_net') },
     { say: [
       ['Captain Rook', 'And LOOK! That pirate ship is right above us... lowering a great big brass CLAW!', { mood: 'wow' }],
-      ['Conductor Bellweather', 'The brakes only work with the Heart in the engine. Up the ladder, out the roof hatch. GO, deputy!'],
+      ['me', 'Wait. His ticket has two holes. On the back, in tiny letters… “MOTH. Mail transfer two minutes before the viaduct.”'],
+      ['Conductor Bellweather', 'Our mail vans run on their own rails along the roof. He’s going to POST HIMSELF to the pirates!'],
+      ...(F('comet_ferret_done') ? [['Duchess Marigold', 'Sir Reginald stole his little van key. See the engraving? 9:48! Who’s a very good thief?']]: []),
     ] },
-  ], () => { setF('comet_wick_fled'); badge('comet_b_detective'); });
+  ], () => { setF('comet_wick_fled'); badge('comet_b_detective'); cometMailChoice(); });
 }
 
 // ============================================================
@@ -1885,7 +1908,7 @@ function cometChefTalk() {
   ]);
 }
 function cometRookTalk() {
-  if (F('comet_accused')) { say([['Captain Rook', F('comet_caught') ? 'I climbed onto a ROOF! A moving roof! In the SKY! I’m never doing that again. I’m so proud of myself.' : 'The ROOF? Up there? In the WIND? ...Go on, deputy. I’ll be right behind you. Eventually.', { mood: 'wow' }]]); return; }
+  if (F('comet_accused')) { say([['Captain Rook', F('comet_mailed') ? 'Thank goodness nobody had to climb on the roof. I got dizzy just thinking about it.' : F('comet_caught') ? 'I climbed onto a ROOF! A moving roof! In the SKY! I’m never doing that again. I’m so proud of myself.' : 'The ROOF? Up there? In the WIND? ...Go on, deputy. I’ll be right behind you. Eventually.', { mood: 'wow' }]]); return; }
   say([
     ['Captain Rook', F('comet_q_rook_hi') ? 'Deputy! Sit down, sit down. Not near the window.' : 'Ha HA! Captain Rook Halloway, at your service! Three-time winner of the Great Balloon Race!'],
     [null, 'He is gripping the table so hard his knuckles are white.'],
@@ -3495,6 +3518,101 @@ function cometRebutWick(slot, id) {
   if (id === 'comet_telegram') return 'That’s gibberish! Utter gibberish! Can’t prove a thing with gibberish! *nervous whistle*';
   return 'And why would I want the Heart? I sell LANTERNS! I’ve got all the light I need!';
 }
+// The intercepted ticket is a timetable clue. The points steer one of four express vans.
+// Tracing the rails and choosing the right van are independent. A wrong test only runs a model.
+function cometDispatchPuzzle() {
+  const vans = [[47, 2], [48, 1], [48, 2], [49, 1]];
+  const sidings = ['Pirate ship', 'Coal chute', 'Our cab', 'Laundry'];
+  const tracks = [
+    [[202, 225], [265, 225], [363, 154], [438, 154]],
+    [[202, 225], [265, 225], [363, 296], [438, 296]],
+    ...sidings.map((_, i) => [[438, i < 2 ? 154 : 296], [546, 119 + 71 * i], [576, 119 + 71 * i]]),
+  ];
+  return {
+    title: 'Return to sender', w: 720, h: 456, solveDelay: 1550,
+    hint: 'Pick a mail van, then tap the brass points on the track. Send Wickery to our cab. Test runs are free.',
+    init: () => ({ van: -1, fork: 0, spur: [0, 1], msg: 'Find Wickery’s van. His ticket has two holes.', ok: false, now: 0 }),
+    draw(c, st, t) {
+      st.now = t;
+      const write = (s, x, y, size = 17, col = '#ffefcb', w = 676) => {
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.font = '800 ' + size + 'px Nunito, sans-serif'; c.fillText(s, x, y, w);
+      };
+      const stop = st.fork * 2 + st.spur[st.fork];
+      c.fillStyle = vgrad(c, 0, 456, ['#15294a', '#433566', '#181c37']); c.fillRect(0, 0, 720, 456);
+      for (let i = 0; i < 42; i++) { circ(c, hash(i) * 720, 84 + hash(i + 8) * 272, 1 + hash(i + 4)); c.fillStyle = '#fff2c866'; c.fill(); }
+      // Torn receipt. The holes are drawn as well as described for smaller screens.
+      rr(c, 12, 10, 696, 64, 9); fs(c, '#ffe8b8', 3);
+      write('VIADUCT      9:50', 117, 32, 20, INK);
+      write('Evening timetable', 117, 55, 15, '#7f4135');
+      write('MOTH   /   Two minutes BEFORE the viaduct', 432, 32, 18, INK, 405);
+      write('Ticket punches must match the van.', 432, 55, 16, '#7f4135');
+      for (const x of [661, 685]) { circ(c, x, 42, 8); fs(c, '#293360', 2); }
+      vans.forEach(([minute, holes], i) => {
+        const y = 90 + i * 70;
+        rr(c, 13, y, 160, 59, 9); fs(c, i === st.van ? '#ffe07a' : '#fcf4de', 3);
+        rr(c, 23, y + 9, 47, 35, 5); fs(c, '#ad3945', 2);
+        c.fillStyle = '#fff3cf'; c.fillRect(29, y + 17, 35, 20); c.beginPath(); c.moveTo(29, y + 17); c.lineTo(46, y + 29); c.lineTo(64, y + 17); c.strokeStyle = '#ad3945'; c.lineWidth = 2; c.stroke();
+        for (const x of [33, 60]) { circ(c, x, y + 45, 6); fs(c, '#5b5d87', 2); }
+        write('9:' + minute, 117, y + 21, 21, INK);
+        for (let k = 0; k < holes; k++) { circ(c, 117 + (k - (holes - 1) / 2) * 22, y + 44, 6.5); fs(c, '#293360', 1.5); }
+      });
+      const rail = (points, on) => {
+        c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+        c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 15; c.stroke();
+        c.strokeStyle = on ? '#ffe07a' : '#81759b'; c.lineWidth = 9; c.stroke();
+        c.setLineDash([4, 8]); c.lineDashOffset = on ? -t * 25 : 0; c.strokeStyle = on ? '#ad5c35' : '#555178'; c.lineWidth = 6; c.stroke(); c.setLineDash([]);
+      };
+      if (st.van >= 0) rail([[174, 119 + st.van * 70], [202, 119 + st.van * 70], [202, 225], [235, 225]], true);
+      tracks.forEach(p => rail(p, false)); rail(tracks[st.fork], true); rail(tracks[2 + stop], true);
+      for (const [x, y, down] of [[265, 225, st.fork], [438, 154, st.spur[0]], [438, 296, st.spur[1]]]) {
+        circ(c, x, y, 32); fs(c, '#bb7540', 3); circ(c, x, y, 26); fs(c, '#ffce66', 2);
+        write(down ? '↘' : '↗', x, y, 31, INK);
+      }
+      sidings.forEach((s, i) => { const y = 119 + 71 * i; rr(c, 576, y - 26, 131, 52, 7); fs(c, stop === i ? '#ffe07a' : '#34294b', 3); write(s, 641, y, 18, stop === i ? INK : '#ffefcb', 120); });
+      if (st.ok) {
+        const path = [...tracks[1], ...tracks[4].slice(1)], p = Math.min(4.999, (t - st.start) * 4.6), i = Math.floor(p);
+        const [x, y] = path[i].map((v, j) => v + (path[i + 1][j] - v) * (p - i));
+        rr(c, x - 23, y - 18, 46, 34, 6); fs(c, '#ad3945', 2);
+        star(c, x, y - 1, 12, 6); fs(c, '#ffe07a', 2);
+      }
+      rr(c, 12, 382, 696, 62, 10); fs(c, '#191c37', 2);
+      write(st.msg, 272, 413, 17, '#fff3cf', 490);
+      pzButton(c, 532, 387, 170, 52, st.ok ? 'INCOMING!' : 'Test route', true);
+    },
+    click(x, y, st) {
+      const stop = st.fork * 2 + st.spur[st.fork];
+      if (inRect(x, y, 532, 387, 170, 52)) {
+        const van = vans[st.van];
+        if (!van) st.msg = 'Pick a van on the left first.';
+        else if (van[1] !== 2) st.msg = 'Only one hole. This van belongs to a different ticket.';
+        else if (van[0] !== 50 - 2) st.msg = 'Check the time. How long before the viaduct is that?';
+        else if (stop !== 2) st.msg = ['Straight to the pirates. Try the lower line.', 'Soot in the post! Follow the other branch.', '', 'Freshly ironed mail. Check that last set of points.'][stop];
+        else { st.ok = true; st.start = st.now; st.msg = 'Special delivery for Engineer Mags!'; }
+        if (!st.ok) { st.missed = true; sfx('wrong'); }
+        return;
+      }
+      const i = vans.findIndex((_, k) => inRect(x, y, 13, 90 + k * 70, 160, 59));
+      if (i >= 0) st.van = i;
+      else if (Math.hypot(x - 265, y - 225) < 40) st.fork ^= 1;
+      else if (Math.hypot(x - 438, y - 154) < 40) st.spur[0] ^= 1;
+      else if (Math.hypot(x - 438, y - 296) < 40) st.spur[1] ^= 1;
+      else return;
+      sfx('lever'); st.msg = 'Follow the gold rail to its destination.';
+    },
+    check: st => st.ok,
+    onSolve(st) {
+      setF('comet_mailed'); setF('comet_caught'); setF('comet_claw_done'); give('comet_heart'); badge('comet_b_claw'); if (!st.missed) badge('comet_b_flawless');
+      cometV3Ship({ on: false });
+      cutscene([
+        { say: [['Conductor Bellweather', 'Points set! Hold on to your hats. Especially you, Vesper.'], [null, 'The mail van slides into the cab bay. A hand in a single glove sticks a flag out of the window. It reads FRAGILE.']] },
+        { scene: 'comet_cab', spawn: { x: 690, y: 460 } },
+        { sfx: 'bong', shake: [9, 0.5] },
+        { say: [['Engineer Mags', 'One lantern. One floating star. And one very cross man who owes me seventeen coins in postage.'], ['Mr. Wickery', '*from inside the van* I DEMAND TO BE RETURNED TO SENDER.'], ['Engineer Mags', 'You ARE the sender. Here, deputy. Put the Heart in the cradle before we hit the viaduct.']] },
+      ]);
+    },
+  };
+}
+
 function cometAccusePuzzle() {
   return {
     title: 'The evidence board: who stole the Comet Heart?', w: 760, h: 470, solvedFlag: 'comet_accused_board', solveDelay: 2400,
@@ -5557,7 +5675,7 @@ function cometGaleEmblem(c, x, y, r, col = '#d9ae55', ink = '#221c35') {
 
 // ---------- items ----------
 Object.assign(ITEMS, {
-  comet_stub: { name: 'Gale Ticket Stub', desc: 'It fell out of Mr. Wickery’s pocket. Punched with a tiny clock face.', read: { title: 'A brass-edged ticket stub', style: 'letter', text: '*GALE SKY-LINES ★ ADMIT ONE*\nFrom: wherever the wind blows\nTo: the Stormcrown\nPunched by: T. (a tiny clock-face hole)\nScribbled on the back: “Agent MOTH. Tunnel job. Do NOT dawdle. Tick.”' }, icon(c) { c.save(); c.translate(32, 32); c.rotate(-0.15); rr(c, -26, -15, 52, 30, 4); fs(c, '#fff3d6', 2.5); c.fillStyle = '#5a6274'; c.fillRect(-26, -15, 12, 30); cometGaleEmblem(c, 6, 0, 10); c.fillStyle = '#fff3d6'; circ(c, -20, 0, 4); c.fill(); c.restore(); } },
+  comet_stub: { name: 'Gale Ticket Stub', desc: 'It fell out of Mr. Wickery’s pocket. Punched twice with a tiny clock face.', read: { title: 'A brass-edged ticket stub', style: 'letter', text: '*GALE SKY-LINES ★ ADMIT ONE*\nFrom: wherever the wind blows\nTo: the Stormcrown\nPunched by: T. (two clock-face holes)\nScribbled on the back: “Agent MOTH. Mail transfer two minutes before the viaduct. Do NOT dawdle. Tick.”' }, icon(c) { c.save(); c.translate(32, 32); c.rotate(-0.15); rr(c, -26, -15, 52, 30, 4); fs(c, '#fff3d6', 2.5); c.fillStyle = '#5a6274'; c.fillRect(-26, -15, 12, 30); cometGaleEmblem(c, 6, 0, 10); c.fillStyle = '#fff3d6'; for (const y of [-6, 6]) { circ(c, -20, y, 4); c.fill(); } c.restore(); } },
   comet_morsetape: { name: 'Telegraph Tape', desc: 'Gus copied the cloud-ship’s blinking lamp onto telegraph tape: dots and dashes. Use it to decode the message.', useAnywhere() { openPuzzle(cometMorsePuzzle()); return true; }, read: () => ({ title: 'Gus’s telegraph tape', style: 'paper', text: 'TO MOTH:   ' + COMET_MORSE_WORD.split('').map((ch) => COMET_MORSE[ch]).join('   ') + '   AT VIADUCT\n(Gus decoded the start and the end. The middle word is yours! Use the tape from your Backpack to work on it.)' }), icon(c) { c.save(); c.translate(32, 32); c.rotate(-0.2); rr(c, -28, -8, 56, 16, 3); fs(c, '#fff8ea', 2); c.fillStyle = INK; for (let i = 0; i < 8; i++) { const x = -22 + i * 6; if (i % 3 === 1) c.fillRect(x - 1, -1.5, 5, 3); else { circ(c, x, 0, 1.6); c.fill(); } } c.restore(); circ(c, 50, 46, 8); fs(c, '#d9ae55', 2); } },
   comet_morse: { name: 'Decoded Signal', desc: 'The cloud-ship’s lamp signal, decoded. Who is MOTH? And what flare?', read: { title: 'The cloud-ship’s signal', style: 'letter', text: '*TO MOTH: FLARE AT VIADUCT.*\nThe pirates were signalling someone ON the train, someone called MOTH.\nAnd something is supposed to FLARE when we reach the Cloudbank Viaduct.' }, icon(c) { cometPaper(c, 8, 12, 48, 40, '#fff8ea', 0.06); c.fillStyle = INK; for (let i = 0; i < 5; i++) { circ(c, 16 + i * 8, 24, 2); c.fill(); } c.fillRect(14, 32, 10, 3); c.fillRect(28, 32, 10, 3); circ(c, 44, 33, 2); c.fill(); cometGaleEmblem(c, 44, 44, 7); } },
 });
@@ -5587,8 +5705,8 @@ Object.assign(BADGES, {
   comet_b_detective: { name: 'Sky Detective', desc: 'Named the Comet Line thief with all three proofs.' },
   comet_b_coupling: { name: 'Coupling Keeper', desc: 'Stopped Bramble & Brine from stealing the dining car.' },
   comet_b_morse: { name: 'Dot-Dash Detective', desc: 'Decoded the cloud-ship’s Morse signal.' },
-  comet_b_claw: { name: 'Claw Breaker', desc: 'Beat the Gale’s Grabber Claw on the engine roof.' },
-  comet_b_flawless: { name: 'Not a Scratch', desc: 'Beat the Grabber Claw without being hit once.', secret: true },
+  comet_b_claw: { name: 'Special Delivery', desc: 'Kept the Heart away from the Grabber Claw by rooftop or express mail.' },
+  comet_b_flawless: { name: 'Not a Scratch', desc: 'Dodge every hit on the roof or route Wickery correctly on your first test.', secret: true },
   comet_b_roofrun: { name: 'Roof Runner', desc: 'Ran the Comet Line roof in under 50 seconds.' },
 });
 
@@ -6569,7 +6687,7 @@ function cometFinaleTalk() {
       ['Conductor Bellweather', 'Some things matter more than being on time. Like friends. And brave deputies. And not falling off viaducts.'],
     ] },
     { say: [
-      ['Mr. Wickery', 'Ha! Hahaha! Go on, cheer. Cheer all you like!', { mood: 'smug' }],
+      ['Mr. Wickery', F('comet_mailed') ? 'You can keep the seventeen coins. The Gale already got its delivery.' : 'Ha! Hahaha! Go on, cheer. Cheer all you like!', { mood: 'smug' }],
       ['Constable Brindle', 'Quiet, you.'],
       ['Mr. Wickery', 'You think the Gale wanted that rock? The Gale never wanted the Heart, kiddo. Not for one second.'],
       ...(first ? [['Mr. Wickery', 'Ask your engineer what’s behind her coupling panel. Tick, tock.', { mood: 'smug' }]]

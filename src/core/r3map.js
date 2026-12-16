@@ -305,6 +305,11 @@ function buildAirway() {
         M3.bake(hoop); airway.gates.push(hoop);
       }
       airway.mount = buildKitefish(K);
+      // One balloon is in view at a time. The basket and hull use the same
+      // target coordinates as the two-dimensional navigation aids.
+      airway.balloon = hubSignalBalloon3(K, false);
+      airway.ferry = hubBoat3(K, { x:0, y:0, z:0, kind:'trawler', col:'#d14530', flag:'#ffce32' });
+      airway.ferry.scale.setScalar(.7);
     });
   } finally { R3.anims=old; }
   M3.bake(root);
@@ -327,7 +332,7 @@ function drawAirway(c, dt) {
     for (let i = 0; i < a.gates.length; i++) {
       const hoop = a.gates[i], g = flight?.gates[flight.next+i];
       const gx = g ? saddleX + g.at - travel : Infinity;
-      hoop.visible = gx < W+150;
+      hoop.visible = !flight?.rescue && gx < W+150;
       if (!hoop.visible) continue;
       hoop.position.set(gx,-g.y,0);
       hoop.rotation.y = Math.atan2(480-gx,R3.D) + 1.0;
@@ -344,6 +349,30 @@ function drawAirway(c, dt) {
     });
     R3.time.value=t;
     for(const fn of a.anims) fn(t,dt);
+    a.balloon.visible = a.ferry.visible = false;
+    if (flight?.rescue) {
+      for (const [i, g] of flight.gates.entries()) {
+        const pos = saddleX + g.at - travel;
+        if (pos < -120 || pos > W + 120 || g.points || (flight.home & (1 << i))) continue;
+        if (i === 3) {
+          a.ferry.visible = true;
+          a.ferry.position.set(pos - 26, -g.y - 140, 0);
+          continue;
+        }
+        if (a.pilotIndex !== i) {
+          a.stranded?.dispose();
+          a.stranded = buildAvatar3D(fullLook(HUB_PILOTS[i]));
+          a.stranded.root.scale.setScalar(.59);
+          a.stranded.root.position.y = -14;
+          a.balloon.add(a.stranded.root);
+          a.pilotIndex = i;
+        }
+        a.balloon.visible = true;
+        a.balloon.position.set(pos, -g.y, 0);
+        a.balloon.rotation.z = Math.sin(2*t + i) * .08;
+        a.stranded.update({ t, dt, facing:-1, mood:'wow', wind:.9, look:{x:-1,y:0} });
+      }
+    }
     for (const {g,x,depth} of a.islets) {
       const u = (x-480)*depth - (racing ? travel*.36*depth : 0);
       g.position.x = 480 + (((u+800)%1600+1600)%1600-800)/depth;

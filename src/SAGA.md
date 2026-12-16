@@ -1,8 +1,6 @@
 # The Stormcrown Saga: story bible for every island
 
-The owner said the stories must be **"100× more interesting"**. Today each island is a cosy, low-stakes errand with one small culprit. The new version keeps the charm and humour, but every island becomes an **adventure with a real villain, a twist, set pieces, a power you earn, and a finale**. All the islands also connect into one saga that ends on a final island.
-
-Everything must be original: no names, characters, plots, art or recognisable designs from any existing game. Research on what made this genre's best islands work is in `/tmp/research/poptropica-research.md`. **Borrow the techniques, never the content.**
+Each island tells a local story with a problem the player can solve. A ferry ticket to a missing pier, a frightened passenger or a promise to a friend can matter as much as the fate of the archipelago.
 
 ## The saga in one paragraph
 
@@ -52,10 +50,10 @@ A brass, lantern-sized device with a glass belly and a gust-swirl emblem. When i
 | Glowmoss Hollow | moss.js | Something gave Gloomble the idea of cracking the lantern: a Gale agent posing as a travelling **"lantern-polisher"**. | `moss_glow`: **Moonglow** (passive bigger light in dark places, and Q flashes to reveal hidden glyph platforms and scare shadow creatures) | `moss_file1`, `moss_file2` |
 | Frostgear Peak | frost.js | Flurry was egged on by **"Professor Sleet"**, a fake scientist and Gale agent who wanted Nimbus to overload. | `frost_glide`: **Gust Glide** (passive: hold jump to glide) | `frost_file1`, `frost_file2` |
 | The Comet Line | comet.js | Mr. Wickery is the Gale's inside man. Who hired him? Tock's ticket stub. | `comet_dash`: **Comet Dash** (Q: a burst of speed plus an extra air jump for 1.2s) | `comet_file1`, `comet_file2` |
-| **Hollowmoor Manor** (NEW: ghost story) | hollow.js | See its brief. | `hollow_ghost`: **Ghost Step** (Q: become a ghost for 5s and pass through `ghost: true` walls) | `hollow_file1`, `hollow_file2` |
-| **Voltage Bay** (NEW: superheroes) | volt.js | See its brief. | `volt_bound`: **Super Bound** (passive double jump plus a higher jump) | `volt_file1`, `volt_file2` |
-| **Colossus Cay** (NEW: myths and giants) | colossus.js | See its brief. | `colo_clap`: **Thunder Clap** (Q: a shockwave that stuns enemies and breaks cracked stone) | `colo_file1`, `colo_file2` |
-| **Tanglewatch** (NEW: time travel) | tangle.js | See its brief. | `tangle_slow`: **Slow Tick** (Q: `slowTime(5)` slows hazards and platforms) | `tangle_file1`, `tangle_file2` |
+| **Hollowmoor Manor** | hollow.js | Dash fakes a haunting for television. | `hollow_ghost`: **Ghost Step** (Q: become a ghost for 5s and pass through `ghost: true` walls) | `hollow_file1`, `hollow_file2` |
+| **Voltage Bay** | volt.js | Headmaster Gallant engineers a crisis to play the hero. | `volt_bound`: **Super Bound** (passive double jump plus a higher jump) | `volt_file1`, `volt_file2` |
+| **Colossus Cay** | colossus.js | Tavia Lark stages the Warden’s rampage. | `colo_clap`: **Thunder Clap** (Q: a shockwave that stuns enemies and breaks cracked stone) | `colo_file1`, `colo_file2` |
+| **Tanglewatch** | tangle.js | Mister Tock steals the last minute of each hour. | `tangle_slow`: **Slow Tick** (Q: `slowTime(5)` slows hazards and platforms) | `tangle_file1`, `tangle_file2` |
 | **The Stormcrown** (FINALE) | crown.js | Vex herself. | none: it uses every power | `crown_file` |
 
 - **Order in the Gale Files (`n`):** hub_statue 1, cove 2–3, moss 4–5, frost 6–7, comet 8–9, hollow 10–11, volt 12–13, colossus 14–15, tangle 16–17, hub_logbook 18, crown_file 19.
@@ -65,42 +63,35 @@ A brass, lantern-sized device with a glass belly and a gust-swirl emblem. When i
   - Together they reveal a piece of the plan and a piece of Corvina's past.
 - **Text:** in-world documents such as orders, letters, blueprints and diary scraps, 60–120 words each and fun to read.
 
-## Lessons from the research
+## What the player gets to decide
 
-The full report is at /tmp/research/poptropica-research.md.
+The [Poptropica Help Blog island archive](https://poptropi.ca/island-help/) includes both classic adventures and later editions. Its walkthroughs show what a player actually has to do between the opening and the twist. The examples here describe design techniques. All characters, scenes, art and puzzle rules in this campaign belong to Driftwind.
 
-- **Open in a disaster** the player can see on the first screen, and give them something to do within 30 seconds.
-- **Hub and spokes.** The middle of an island is usually "find or do 3–6 things in any order" before the finale. Choosing the order makes players feel in control.
-- **Twists players can catch themselves.** Plant 2–3 fair clues before every reveal: a sneeze from the "ghost", a monogram, a misspelt word that matches a ransom note, a catchphrase. When the reveal comes, the player should think "I KNEW it!". Don't make every friendly character the traitor; vary who turns.
-- **Villains are petty, personal or sympathetic, never truly evil.** Downfalls are comic (stuck in their own trap, covered in pudding) or end in forgiveness. No one dies, and nothing is gory.
-- **Finales are puzzles built into the scenery** more than long reflex fights: reflect the beam, trick the minions into hitting the power source, use the island's power at the right moment. Keep reflex challenges gentle, with quick retries; kids hated difficulty spikes.
-- **Investigation gadgets beat reflexes:** clue notebooks, photo evidence, fingerprints, invisible ink, decoders, comparing prints.
-- **Real-world depth is the secret sauce.** Weave in real knowledge kids can learn and let it solve puzzles: how tides work, bioluminescence, weather fronts, Morse code or semaphore, constellations, simple circuits, how myths are built, how clocks and time zones work.
-- **The world visibly changes as you progress:** colour returns, a town rebuilds, a ship tilts. **A character hands over the reward with a new title** ("Honorary Tide Warden").
-- **Photos:** 3–5 per island at the best moments, with punning captions.
-- **One-scene transformations work as puzzle tools** and are memorable: shrink, ghost, statue, animal.
+| Adventure | What changes during play | A useful design precedent |
+| --- | --- | --- |
+| Driftwind Harbor | Quill sells a five-pier chart. Wren has a ticket to Pier Six. The three games in the Gull’s Nest give optional chart clues. Finding the channel starts a rescue flight with moving targets, cargo weight and a landing. | [Skullduggery](https://poptropi.ca/island-help/skullduggery/) gives a voyage consequences beyond the trip itself. |
+| Tidewhistle Cove | Muckle, the man you chased, is now stranded below the high-water mark. Ring the sea in stages to rescue him or grapple Snapjaw. The festival remembers which way he came home. | [S.O.S.](https://poptropi.ca/island-help/sos/) changes the routes a player can take as conditions worsen. |
+| Glowmoss Hollow | Gloomble needs a piece of the dark. Use linked shutters to guide the Moonmoth past Buffo’s false lights or challenge the Gloom Engine. Finding Sparkbert buys a hint. | [Twisted Thicket](https://poptropi.ca/island-help/twisted-thicket/) changes who the player wants to protect. |
+| Frostgear Peak | A family calls from a gondola that officially never existed. Dust the slope with snow, find the cable and fly two different routes. Warning the professor about Sleet pays off at the storm pod. | [Survival](https://poptropi.ca/island-help/survival/) makes weather and observation tools for solving a problem. |
+| The Comet Line | Wickery plans to post himself to the pirates. Catch his van using ticket punches, the timetable and two switches, or go after him on the roof. | [Mystery Train](https://poptropi.ca/island-help/mystery-train/) gives seemingly ordinary details a second meaning. |
+| Hollowmoor Manor | Dash is faking a haunting for TV. Expose the trick in one live shot while keeping a real ghost off the air. Elspeth decides who gets the family portrait. | [Back Lot](https://poptropi.ca/back-lot/) turns production work into play. [Ghost Story](https://poptropi.ca/island-help/ghost-story/) gives a haunting a personal stake. |
+| Voltage Bay | Question the escapees and prove Gallant opened the prison. The same four abilities that caused trouble can rescue the tram if the player calls the deputies in a workable order. | [Super Power](https://poptropi.ca/island-help/super-power/) distinguishes characters through their abilities. [Pelican Rock](https://poptropi.ca/island-help/escape/) reuses skills in a new context. |
+| Colossus Cay | Tavia sold seats to tomorrow’s rampage. Compare the bell weights, rearrange the owls and walk the Warden out to sea, or confront her on his shoulders. | [Steamworks](https://poptropi.ca/island-help/steamworks/) lets a player learn how a machine works by operating it. |
+| Tanglewatch | Tock has stolen the market’s last minute. Record two past selves holding switches, then weave between them before the tenth beat. The market reopens. | [Time Tangled](https://poptropi.ca/island-help/time-tangled/) makes an earlier action visible in a later world. |
+| The Stormcrown | Pim taught Corvina what two tugs meant. After the escape the player must decide how much tension to give the very line she thought the harbor had cut. | [Counterfeit](https://poptropi.ca/island-help/counterfeit/) changes the player’s job once the apparent crisis is over. |
 
-## What every island must have: the "100×" checklist
+### The night ferry
 
-1. **A hook in the first 30 seconds.** Landing starts an in-engine **cutscene** in which something dramatic happens right in front of you: an explosion, a theft in progress, a ghost scream, a falling train car. The old intro comic can stay before it, trimmed.
-2. **Three or four acts with chapter cards** (`chapterCard`), and stakes that rise in each one.
-3. **A villain with screen presence.** They appear early, taunt you, outwit you once, escape, and return for the finale.
-4. **A midpoint twist** that changes what you thought was going on: a fake ally, a hidden identity, or "the monster was protecting something".
-5. **At least one chase** (`startChase`) built as a real set piece: obstacles, a collapsing path, a last leap.
-6. **A boss fight** with three phases (`bossBar`), whose mechanics use the island's power or items. It ends in a cutscene.
-7. **The island's power**, earned around the middle and needed for the rest of the island: new paths, puzzles, the boss.
-8. **A special mechanic or scene type unique to the island**, such as stealth past guards, a disguise, a ride or vehicle, a transformation (`setForm`), a timed escape or a rhythm game. Mini-games count.
-9. **Puzzles that require thinking:** observation clues in the scenery (they must stay countable), item combining, logic or cipher puzzles, NPC trades. Keep the island's good existing puzzles.
-10. **Humour and heart.** Every NPC has a personality, a running gag and good jokes. The island has at least one emotional beat.
-11. **Rewards:** 4–6 `snapPhoto` moments, 2 Gale Files, 4–6 island `BADGES` (one secret), the existing secrets and coins, and a reward outfit. After the stamp, **3 bonus quests** (`ISLANDS.x.bonus`) for replay value, such as a hard challenge, a hidden pet or a time trial.
-12. **An epilogue tied to the saga:**
-    - The island celebrates, and then the **Siphon reveal** shows the Gale got what it came for.
-    - The agent escapes, or is caught but laughs, and you find Gale File 1.
-    - The last line hints at the Stormcrown.
-    - After that the island stamp is awarded.
-13. **The journal always helps.** `goal()` is short and specific, `quests()` grows as you go, and the hints are good. A 10-year-old must never be stuck without a clue.
+The channel is navigable without winning the arcade games. The three balloons above the dock track pilots still missing. A passenger counts as rescued only after landing at the flag. A partial crew stays safe between flights.
 
-**Length:** about 13–17 scenes per island. Existing islands keep their scenes and add about 3–6 new ones plus new beats in old ones. They should take a good player 30–45 minutes.
+Once all three pilots are home, a player with a stamp can send one letter through **Journal → Stories**. The selected island answers when Vex opens the Windwell. Each ally has a specific way to reverse a particular feed. Two valves still need the player. A rematch starts with all three. The pilots can also catch two errors during the final tow. Neither intervention is necessary to finish.
+
+### Giving clues and preserving progress
+
+- An island’s `objective()` states the problem facing its people. The Journal offers a direction from `goal()`, then hints on each open task in `quests()`. Players can turn on step-by-step guidance.
+- Set up the twist early with something the player can inspect. Make a wrong move explain what happened. Give the player a way to retry, undo or choose another route.
+- A stamp unlocks one scene in Stories through `encore()`. Replays start fresh. Keep permanent changes in the story’s solve handler or its own checkpoint callback so replay leaves the adventure intact.
+- The landing cards give design estimates. The Journal counts active time toward a first stamp from the update onward. Human playtests are needed to measure typical completion times.
 
 ## Unlocks and order
 
@@ -108,7 +99,7 @@ The full report is at /tmp/research/poptropica-research.md.
 - The new islands unlock in pairs to keep the map from overwhelming new players:
   - Hollowmoor Manor and Voltage Bay unlock after **any 1** stamp.
   - Colossus Cay and Tanglewatch unlock after **any 3** stamps.
-- The Stormcrown unlocks after **all 8** story stamps.
+- Fly home with **all 8** story stamps to see the Stormcrown rise and unlock it.
 - `ISLANDS.x.locked()` and `lockedHint` control this.
 
 ## Map positions
@@ -130,7 +121,7 @@ The map is 960×540. Each island gives `map: {x, y}`, `mapArt(c, T)` for 2D, and
 
 - Read `src/STORYKIT.md`, `src/ART3D.md` and this file first.
 - Edit **only your own island file**. Prefix every global with your island id.
-- Keep all existing gameplay working, and update your island's own tests in `/tmp/dw-<id>/` to the new story so they still pass.
+- Cover new story branches and their effects on existing saves in `tests/`.
 - Every new scene is 3D (`set3d`) with the art quality in ART3D.md. For new islands the 2D fallback can be simple (flat colour shapes) but must not crash.
 - Zero console errors, and 55 fps or better on the M5 (see ART3D.md tools).
 

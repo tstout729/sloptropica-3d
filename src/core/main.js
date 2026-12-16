@@ -226,20 +226,27 @@ function rallyPanel(state, prize = 0) {
   const finish = state === 'finish', ready = state === 'ready';
   $('pauseFlight').hidden = true;
   const instruction = TOUCH ? 'Hold anywhere to rise. Let go to dive.' : 'Hold Space or the mouse to rise. Release to dive.';
-  const goal = practice ? 'Fly from the island map to earn the Sky Ace outfit.' :
+  const nudge = f.rescue && !finish ? 'Meet red balloons, then fly level with the ferry flag. Each pilot adds weight. The wind is calmer below the blue gusts.' : '';
+  const rescued = f.rescue && f.landed && f.hits;
+  const result = f.rescue && (rescued ? (F('hub_rescue') ? 'Pier Six is open! The pilots can carry a secret letter. Visit Journal → Stories after your first stamp.' : 'Your passengers are safe. Fly again for the remaining pilots.') :
+    f.landed ? 'No pilots aboard. Aim the saddle at the life rings.' : 'The ferry missed your line! Circle back and match its flag.');
+  const goal = f.rescue ? nudge || result : practice ? 'Fly from the island map to earn the Sky Ace outfit.' :
     prize ? 'Sky Ace is in your closet! You earned 50 coins.' :
     S.owned.includes('skyAce') ? 'Aim for the centers and chain rings for bonus points.' : 'Catch 8 rings to earn Sky Ace and 50 coins.';
   openModal(`<div class="panel rally-panel">
-    <p class="eyebrow">${practice ? 'Practice' : 'Driftwind Cup'} · Sky Rally</p>
-    <h2>${finish ? f.score + ' points' : ready ? 'Chase the rings' : 'Flight paused'}</h2>
-    <p>${finish ? f.hits + ' of ' + f.gates.length + ' rings · Best streak ' + f.longest : instruction}</p>
+    <p class="eyebrow">${f.rescue ? 'Night ferry' : practice ? 'Practice' : 'Driftwind Cup'} · Sky Rally</p>
+    <h2>${f.rescue ? (finish ? (rescued ? 'Safe at Pier Six' : 'Another pass') : ready ? 'Bring them home' : 'Flight paused') : finish ? f.score + ' points' : ready ? 'Chase the rings' : 'Flight paused'}</h2>
+    <p>${finish && f.rescue ? (f.landed ? f.hits + ' brought home this flight' : 'Fly level with the yellow flag') : finish ? f.hits + ' of ' + f.gates.length + ' rings · Best streak ' + f.longest : instruction}</p>
     <div class="record">${goal}</div>
-    <p>${practice ? 'Practice' : 'Adventure'} best · ${best}</p>
+    ${f.rescue ? '' : `<p>${practice ? 'Practice' : 'Adventure'} best · ${best}</p>`}
+    ${!practice && !f.rescue && ready ? F('hub_channel') ? '<button class="btn" id="bRescue">Rescue flight · Pier Six</button>' : '<p>Find the missing pier in Journal → Stories for a rescue flight.</p>' : ''}
     <div class="row"><button class="btn" id="exitRace">Back to ${practice ? 'title' : 'map'}</button>
     <button class="btn primary" id="goRace">${finish ? 'Fly again' : ready ? 'Take off' : 'Resume'}</button></div>
   </div>`, 'rally-modal');
+  const rescueFlight = () => newFlight(true, F('hub_rescue') ? 0 : getF('hub_pilots'));
+  if ($('bRescue')) $('bRescue').onclick = () => { rally.flight = rescueFlight(); rallyPanel('ready'); };
   $('goRace').onclick = () => {
-    if (finish) rally.flight = newFlight();
+    if (finish) rally.flight = f.rescue ? rescueFlight() : newFlight();
     clearMovement(); closeModal(); $('pauseFlight').hidden = false; sfx('whoosh');
   };
   $('exitRace').onclick = () => {
@@ -281,6 +288,15 @@ function updateRally(dt) {
   }
   if (!f.done) return;
   clearMovement();
+  if (f.rescue) {
+    if (f.landed && f.hits && !F('hub_rescue')) {
+      const pilots = f.home | f.passengers;
+      setF('hub_pilots', pilots);
+      if (pilots === 7) { setF('hub_rescue'); badge('hub_airlift'); }
+    }
+    sfx(f.landed && f.hits ? 'fanfare' : 'bong');
+    rallyPanel('finish'); return;
+  }
   let prize = 0;
   rally.best = Math.max(rally.best, f.score);
   if (rally.origin === 'map') {
@@ -300,6 +316,7 @@ function drawRally(c) {
   const text = (str,x,y,size,col='#fff') => {
     c.font = '800 '+size+'px Nunito, sans-serif'; c.fillStyle=col; c.fillText(str,x,y);
   };
+  if (f.rescue) { drawRescueFlight(c, f); c.restore(); return; }
   // Glints and feedback share the target used by the simulation.
   for (const g of f.gates) {
     const x = saddleX + g.at - f.distance, y = g.y;
@@ -337,6 +354,44 @@ function drawRally(c) {
     text(TOUCH?'Hold to rise · Release to dive':'Hold Space to rise · Release to dive',480,494,18);
   }
   c.restore();
+}
+
+function drawRescueFlight(c, f) {
+  const xAt = distance => saddleX + distance - f.distance;
+  for (const at of updrafts) {
+    const x = xAt(at);
+    if (x < -170 || x > W + 170) continue;
+    c.fillStyle = vgrad(c, 110, 380, ['#2987ce08', '#2987ce62', '#83f6fc80']);
+    c.fillRect(x - 165, 0, 330, 380);
+    for (let j = 0; j < 14; j++) {
+      const y = 371 - ((f.time * 160 + j * 51) % 300), u = x + hash(j) * 280 - 140;
+      c.strokeStyle = '#edffffa0'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(u - 7, y); c.lineTo(u, y - 9); c.lineTo(u + 7, y); c.stroke();
+    }
+  }
+  for (const [i, target] of f.gates.entries()) {
+    const x = xAt(target.at), y = target.y;
+    if (x > W + 130 || x < -130 || target.points || (f.home & 1 << i)) continue;
+    c.save(); c.translate(x, y);
+    if (i === 3) {
+      if (!R3.ok || R3.off) { c.save(); c.translate(0, 107); c.scale(1.25,1.25); hubBoatArt(c, '#da5030', 1); c.restore(); }
+      c.fillStyle = INK; c.fillRect(-3,-19,5,67);
+      hubFlag2d(c, 'D', 0, -18, 55, 36);
+      hubPzText(c, 'Meet the flag', 0,-80,20);
+    } else if (!R3.ok || R3.off) hubSignalBalloon2d(c, i, f.time);
+    c.restore();
+    if (x <= saddleX + 35) continue;
+    c.strokeStyle = '#ffef86'; c.lineWidth = 3; c.setLineDash([9,8]);
+    c.beginPath(); c.moveTo(Math.max(saddleX, x - 420), y); c.lineTo(x - 35, y); c.stroke(); c.setLineDash([]);
+  }
+  rr(c, 18, 15, 296, 48, 24); fs(c, '#14334e', 2);
+  hubPzText(c,'Pier Six',77,39,19,'#ffe673');
+  for(let i = 0; i < 3; i++) {
+    circ(c, 168 + 48 * i, 39, 15);
+    fs(c, f.home & 1 << i ? '#65dfa4' : f.passengers & 1 << i ? '#ffdb64' : '#365977', 2);
+    hubPzText(c, f.home & 1 << i ? '✓' : String(i+1), 168+48*i, 39, 16);
+  }
+  hubPzText(c, f.next === 3 ? 'Match the height of the flag!' : f.hits ? f.hits + ' aboard · Hold longer to climb' : 'Line up with the life rings', W/2, 503, 20);
 }
 
 // ---------------- the sky map ----------------
@@ -393,7 +448,7 @@ function landOn(id) {
   if (!S.flags[id + '_seen'] && !I.hub) {
     S.flags[id + '_seen'] = true; saveGame();
     openModal(`<div class="island-card" style="--ic:${I.stampColor}"><canvas id="icCv" width="1000" height="360"></canvas><div class="ic-body"><p class="eyebrow">Now landing</p><h2>${esc(I.name)}</h2><p class="tag">${esc(I.tag)}</p><p>${esc(I.intro)}</p>
-      <p class="meta">${I.length ? `<span>${esc(I.length)}</span>` : ''}${I.secrets ? `<span>${I.secrets} secrets hidden</span>` : ''}</p>
+      <p class="meta">${I.length ? `<span>Estimate · ${esc(I.length)}</span>` : ''}${I.secrets ? `<span>${I.secrets} secrets hidden</span>` : ''}</p>
       <button class="btn big primary" id="bLand">Land on the island</button></div></div>`, 'card-modal');
     islandCardCv = { cv: $('icCv'), id };
     $('bLand').onclick = () => { islandCardCv = null; closeModal(); if (I.comicIntro) playComic(I.comicIntro(), go); else go(); };
@@ -752,7 +807,9 @@ function update(dt) {
 }
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  const elapsed = (now - last) / 1000; last = now;
+  const dt = Math.min(1 / 30, elapsed);
+  trackIslandTime(now, elapsed);
   T += dt; R3.dt = dt;
   try { update(dt); render(); photoCapture(); drawPuzzleFrame(dt); drawComicFrame(dt); qualityTick((now - (frame.prev || now)) / 1000); } catch (e) { console.error(e); }
   frame.prev = now;

@@ -497,6 +497,53 @@ const HUB_BOAT_TIES = [720, 830, 1392, 1512, 1672];
 const HUB_PILINGS = Array.from({ length: 15 }, (_, i) => 30 + i * 120);
 const HUB_FISHER = { skin: '#d9a066', hair: 'tuft', hairColor: '#5a3a22', hat: 'sunhat', hatColor: '#e3c477', shirt: '#e8a04a', pattern: 'plaid', pants: '#4a6a8a', extra: 'overalls', extraColor: '#4a7a6a', beard: '#9a7a5a', eyes: 'sleepy', body: 'round' };
 const HUB_SAILOR = { skin: '#f2c9a0', hair: 'ponytail', hairColor: '#3a2a22', hat: 'cap', hatColor: '#fff3d6', shirt: '#fff3d6', pattern: 'stripe', pants: '#2f5f9a', eyes: 'happy', body: 'small' };
+// Raised distress balloons are visible from the starting dock. A pilot's
+// balloon comes down only after the player actually reaches the ferry.
+const HUB_RED_LIGHTS = [[247, 171], [334, 132], [412, 194]];
+const HUB_PILOTS = [
+  { ...HUB_SAILOR, skin: '#94593c', hat: 'goggles', hatColor: '#ffba34', scarf: '#f34132' },
+  { ...HUB_SAILOR, hair: 'curly', hairColor: '#882c15', shirt: '#178484', freckles: true },
+  { ...HUB_SAILOR, skin: '#cd8857', hair: 'bun', glasses: 'round', hat: 'none', shirt: '#ffb433' },
+];
+function hubSignalBalloon2d(c, i, t) {
+  for (const side of [-1, 1]) {
+    c.beginPath(); c.moveTo(side*20, 10); c.lineTo(side*27, -55); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+  }
+  ell(c, 0, -85, 42, 48); fs(c, '#ed3e37', 3);
+  ell(c, 0, -85, 25, 48); fs(c, '#ff5b42', 1.5);
+  ell(c, -20, -110, 7, 12); fs(c, '#ffffffb0', 0);
+  c.save(); c.translate(0, 21); c.scale(.58,.58);
+  drawAvatar(c, fullLook(HUB_PILOTS[i]), {t, facing:-1, noShadow:true, mood:'wow'}); c.restore();
+  c.save(); c.translate(0, 7); c.scale(1, .51); drawLifeRing(c, 0, 0, 32); c.restore();
+}
+
+function hubSignalBalloon3(K, distant) {
+  const balloon = K.group({ dynamic:true });
+  K.into(balloon, () => {
+    const seg = distant ? 10 : 24;
+    K.sphere({ y:-85, r:41, sy:1.17, seg, col:'#fa3035', tex:distant ? null : 'fabric', glow:distant ? 0 : .17, cast:false });
+    K.cyl({ y:-35, rt:14, rb:9, h:9, col:'#983333', seg:10, cast:false });
+    for (const side of [-1, 1]) {
+      K.rope({ pts:[[side*21,6,0], [side*28,-53,0]], r:1.3, col:'#643333', cast:false });
+      if (!distant) {
+        const cord = [];
+        for (let j=0; j<=12; j++) {
+          const a = Math.PI*j/12;
+          cord.push([side*24*Math.sin(a), -85+48*Math.cos(a), 34*Math.sin(a)]);
+        }
+        K.rope({ pts:cord, r:.95, col:'#ffbe6d', cast:false });
+      }
+    }
+    K.cyl({ y:23, h:21, rt:24, rb:18, seg:12, tex:distant ? null : 'planks', tile:48, col:'#cb7b39', cast:false });
+    K.torus({ y:4, r:25, t:6, rx:Math.PI/2, seg, col:'#fff6cf', cast:false });
+    if (!distant) for (let i=0; i<4; i++) {
+      K.torus({ y:4, r:25, t:6.25, rx:Math.PI/2, ry:i*Math.PI/2, arc:.62, seg:7, col:'#fb332b', cast:false });
+    }
+  });
+  M3.bake(balloon);
+  return balloon;
+}
+
 function hubBoatArt(c, col, kind) {
   const sailC = '#fff6e6';
   if (kind === 0) {
@@ -697,6 +744,11 @@ function hubDeckArt(c) {
   c.fillStyle = '#3a2a30'; c.fillRect(0, y + 26, 1700, 1.5);
 }
 function hubDockBack(c) {
+  HUB_RED_LIGHTS.forEach(([x,y], i) => {
+    if (getF('hub_pilots') & (1 << i)) return;
+    c.save(); c.translate(x + cam.x * .62, y + 5*Math.sin(T + i)); c.scale(.32,.32);
+    hubSignalBalloon2d(c, i, T); c.restore();
+  });
   cachedArt(c, 'shed', 1030, 50, 300, 414, hubNetShed);
   // a buoy or two and the odd jumping fish in the harbor
   for (const [bx, k] of [[560, 0], [900, 1.3], [1220, 2.1]]) { const by = 440 + Math.sin(T * 1.8 + k) * 2; c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.2; ell(c, bx, by + 6, 12, 2.5); c.stroke(); c.beginPath(); c.moveTo(bx - 7, by + 5); c.quadraticCurveTo(bx, by - 16, bx + 7, by + 5); c.closePath(); fs(c, k === 1.3 ? '#ffd25a' : '#e8524a', 2); c.fillStyle = '#fff'; c.fillRect(bx - 6, by - 2, 12, 3); }
@@ -1498,23 +1550,24 @@ SCENES.hub_dock = {
     } },
     { name: 'Captain Wren', x: 560, y: 460, look: HUBLOOK.wren, voice: 0.8, talk() {
       if (!F('hub_met_wren')) {
+        let ticket = false;
         say([
-          // straight after the glider scene she changes the subject on purpose; otherwise it is a plain hello
-          ...(F('hub_glider_seen') ? [['Captain Wren', 'We’ll get to the bottom of that swirl, you and I. But first things first.'], ['Captain Wren', 'You came! And you brought the Kitefish. Ha! I knew you would.', { mood: 'happy' }]]
-            : [['Captain Wren', 'You came! And you brought the Kitefish. Ha! I knew you would.', { mood: 'happy' }]]),
-          ['Captain Wren', 'Welcome to Driftwind Harbor, {name}. Every island in the chain has a problem nobody can fix.'],
+          ['Captain Wren', 'You made it! Look past the lighthouse. See those three red specks?'],
+          ['Captain Wren', 'Those are the night ferry’s pilots. They followed a brand-new chart straight into a storm.'],
+          ['Captain Wren', 'Here’s the funny part. Their ticket says Pier Six. Count the piers on Quill’s map. Five.'],
           { choices: [
-            ['What kind of problems?', [['Captain Wren', 'A stopped clock. A dark jungle. A blizzard that won’t quit. Weird ones. The good kind.']]],
-            ['I’m ready. Where do I start?', [['Captain Wren', 'That’s the spirit!', { mood: 'happy' }]]],
+            ['Where else are we needed?', [['Captain Wren', 'Tidewhistle Cove. The tide went out three days ago. Forty festival guests are still out there sharing one pie.']]],
+            ['Let me see that ticket.', [() => { ticket = true; }, ['Captain Wren', 'Plot the route. If you find the pier, meet me in Sky Rally on the map.']]],
+            ['How do I get around?', [
+              ['Captain Wren', 'Tap where you want to walk. Tap above your head to jump. Tap a person to talk.'],
+              ['Captain Wren', 'Push that crate up to the net shed. I hid some coins on the shelf. Practice money.'],
+              ['Captain Wren', 'The Kitefish can fly you to any clear island. I’d start with Tidewhistle Cove.'],
+            ]],
           ] },
-          ['Captain Wren', 'Quick lessons before you go. Click where you want to walk. Click above your head to jump.'],
-          ['Captain Wren', 'Click people to talk, doors to go in, and things that look interesting. Your Backpack and Journal are up top.'],
-          ['Captain Wren', 'See that crate by the net shed? Push it by walking into it. Someone left coins on the shed shelf. Ahem. Me. Go get them.'],
-          ['Captain Wren', 'When you’re ready, click the Kitefish and pick an island. Town’s to the right if you want to look around first.'],
-          ['Captain Wren', 'For your first flight, try Tidewhistle Cove. It’s marked on your map.'], ['Captain Wren', 'Their clock has stopped and the tide has gone strange.'],
-          ...(F('hub_glider_seen') ? [['Captain Wren', 'And climb Kestrel Hill some time, past the end of Main Street.'], ['Captain Wren', 'Look at the kite on the statue up there. You’ll see why that mark gives me the shivers.']] : []),
+          ['Captain Wren', 'I’ll leave the chart under Stories in your Journal. Marlo and the kids at the Gull’s Nest know the flags.'],
+          ...(F('hub_glider_seen') ? [['Captain Wren', 'One more thing. That swirl we saw on the glider? Look for it on the statue up on Kestrel Hill.']] : []),
           () => { setF('hub_met_wren'); addCoins(20); toast('Captain Wren gave you 20 coins'); },
-        ]);
+        ], () => { if (ticket) openPuzzle(harborChart()); });
         return;
       }
       say([['Captain Wren', rnd(['Islands won’t save themselves! Well. Some might. Most won’t.', 'Stuck? Check your Journal. It tracks what you’re up to on each island.', 'Coins hide in high places and behind things. Look up!', 'Mabel’s shop in town has outfits. You can also copy what people are wearing while you talk to them.'])]]);
@@ -3303,6 +3356,11 @@ function hubGameEnd(id, st) {
     addCoins(2, P.x, P.y - 120);
     lines.push([G.kid, rnd(HUB_KIDS[G.kid].lose), { mood: 'happy' }], [null, `Score: ${score}${score > best ? ' (your best!)' : ''}. A good try earns 2 coins. Play again any time!`]);
   }
+  if (st.won && first && !F('hub_channel')) lines.push([G.kid, {
+    stack: 'Every crate marked Pier Six goes past the top diamond first. I marked it on the chart in your Journal.',
+    snap: 'That ferry signal? F, D, K, P. I wrote the letters on your chart. Check Stories in your Journal.',
+    hoops: 'I saw the ferry by the middle flag in column three! I marked it on your chart. Look under Stories.'
+  }[id]]);
   if (score > G.table[0][1] && !F('hub_top_' + id)) { setF('hub_top_' + id); addCoins(25); lines.push([null, `New number one on the ${G.name} table! +25 coins.`]); }
   if (['snap', 'hoops', 'stack'].every((g) => F('hub_top_' + g))) badge('hub_arcade_champ');
   say(lines);
@@ -3392,7 +3450,7 @@ function hubCrownCut() {
   if (!has('hub_emblem')) give('hub_emblem', true);
   const fen = hubActor('hub_dock', 'Fennick Quill');
   // the clues this player really found, as the hero would shout them (at most three)
-  const found = [['hub_clue_ink', 'The swirl on your ink cork!'], ['hub_clue_pigeon', 'The pigeon that flew straight up!'], ['hub_clue_chart', 'The pin in the empty sky!'], ['hub_fen_knew', 'You always knew where I’d been!'], ['hub_clue_emblem', 'You jumped when you saw my emblem!'], ['hub_mabel_clue', 'All that storm-grey cloth!']].filter(([f]) => F(f)).map(([, t]) => ['me', t]);
+  const found = [['hub_channel', 'You painted over Pier Six!'], ['hub_clue_ink', 'The swirl on your ink cork!'], ['hub_clue_pigeon', 'The pigeon that flew straight up!'], ['hub_clue_chart', 'The pin in the empty sky!'], ['hub_fen_knew', 'You always knew where I’d been!'], ['hub_clue_emblem', 'You jumped when you saw my emblem!'], ['hub_mabel_clue', 'All that storm-grey cloth!']].filter(([f]) => F(f)).map(([, t]) => ['me', t]);
   fen.x = 1760; fen.y = 460; fen.look = HUBLOOK.fennick; HUB.fenOn = false; HUB.fenFly = null;
   const knew = ['I KNEW it!', [...found.slice(0, 3), ['Fennick Quill', 'Clever, clever! Too late, but clever.', { mood: 'smug' }]]];
   const shock = ['Fennick?! You’re one of THEM?', [['Fennick Quill', 'One of them? Darling, I’m the best of them.', { mood: 'smug' }]]];
@@ -3415,7 +3473,7 @@ function hubCrownCut() {
     { say: [
       ['Fennick Quill', 'Quill, of the Gale. Harbor Watch. Spy, mapmaker and excellent speller.', { mood: 'smug' }],
       ['Fennick Quill', 'Every island you saved made its Windstone flare. Every flare went straight into our Siphons. You did all the heavy lifting, little hero. Thank you SO much.'],
-      ['Fennick Quill', 'Oh, and the pigeon? She wasn’t visiting my aunt.'],
+      ...(F('hub_rescue') ? [['me', 'You forgot about the ferry pilots. I flew them home.'], ['Fennick Quill', 'The ones who know the channel?! Oh, INKSTAINS.']] : [['Fennick Quill', 'Oh, and the pigeon? She wasn’t visiting my aunt.']]),
       ['Captain Wren', 'You won’t get away with this, you… you MAP-MAN!', { mood: 'angry' }],
       ['Fennick Quill', 'Already have, Captain. The Gale Queen sends her regards. Toodle-oo!'],
     ] },
@@ -3578,7 +3636,7 @@ function hubChartRead() {
   if (n >= 5 && st !== 'R' && st !== 'W') t += '\nAnd one brass pin is stuck in the empty sky, right above Driftwind Harbor. There’s nothing there. Is there?';
   if (st === 'R') t += '\nSomeone has drawn a crown in the sky above the harbor, in thick grey ink. Next to it: “HOME, at last.”';
   if (st === 'W') t += '\nThe brass pin is gone from the sky above the harbor. In its place, in neat blue ink: “Here be: nothing at all. Lovely.”';
-  openNote({ title: 'The Big Chart', style: 'paper', text: t });
+  openNote({ title: 'The Big Chart', style: 'paper', text: t + '\nSomeone used an awful lot of ink on the compass rose.', button: 'Check the ferry ticket', onClose: () => openPuzzle(harborChart()) });
   if (n >= 5 && st !== 'W') setF('hub_clue_chart');
 }
 SCENES.hub_charts = {
@@ -3955,6 +4013,18 @@ function hubScoreArt(c, w, h) {
 }
 // story dressing for the dock and Main Street (storm, posters, the Stormcrown)
 function hubDockStory3(K) {
+  const z = -1140, depth = K.depthScale(z);
+  HUB_RED_LIGHTS.forEach(([x,y], i) => {
+    const balloon = hubSignalBalloon3(K, true);
+    balloon.scale.setScalar(.32 / depth);
+    balloon.position.set(480 + (x - 480) / depth, -270 - (y - 270) / depth, z);
+    const start = balloon.position.y;
+    K.anim(t => {
+      balloon.visible = !(getF('hub_pilots') & (1 << i));
+      balloon.position.y = start + Math.sin(t * .9 + i * 3) * 12;
+      balloon.rotation.z = Math.sin(t * 1.3 + i) * .08;
+    });
+  });
   hubSkyStory3(K, 850, -4200, 470, 492);
 }
 function hubMainStory3(K) {
@@ -4003,6 +4073,8 @@ Object.assign(ISLANDS.hub, {
       { name: 'Pim’s lucky key', done: F('hub_pim_done'), hint: F('hub_pim_asked') ? 'Something magnetic, something stringy… and the well.' : 'Old Pim by the well has lost something. Ask him what’s wrong.' },
       { name: 'The notice-board lockbox', done: F('hub_lockbox'), hint: 'The postcard on the board has the clue.' },
     ];
+    q.push({ name: 'The missing pier', done: F('hub_channel'), hint: 'Match the ferry ticket to the chart under Stories in your Journal.' });
+    if (F('hub_channel')) q.push({ name: 'The three lost pilots', done: F('hub_rescue'), hint: 'Choose Rescue flight in Sky Rally on the map.' });
     if (F('hub_glider_seen')) q.push({ name: 'The statue on Kestrel Hill', done: S.saga.includes('hub_statue'), hint: 'Go up the hill road at the end of Main Street and read the statue’s plaque.' });
     if (S.flags.seen_hub_pets) q.push({ name: 'A friend for the road', done: S.pets.length > 0, hint: 'Auntie Fern at Whisker & Wing gives every newcomer a free pet.' });
     if (S.flags.seen_hub_nest) q.push({ name: 'Gull’s Nest challenger', done: ['snap', 'hoops', 'stack'].every((g) => F('hub_win_' + g)), hint: `Beat Marlo, Tess and Bo at their games. (${['snap', 'hoops', 'stack'].filter((g) => F('hub_win_' + g)).length} of 3)` });
@@ -4235,3 +4307,75 @@ const HUB_ROOM_ENV = (warm) => ({ sky: ['#2a2030', '#3a2a30'], fog: ['#2a2030', 
 Object.assign(SCENES.hub_charts, { floorZ: [-262, 140], env3d: { ...HUB_ROOM_ENV([1.0, 1.0, 1.04]), hemi: ['#e8f0ff', '#6a4a3a', 1.15] }, set3d(K) { hubChartsSet3d(K); }, key3d: () => hubStage() + (hubSagaN() >= 2 ? 'i' : '') });
 Object.assign(SCENES.hub_pets, { floorZ: [-262, 140], env3d: HUB_ROOM_ENV(), set3d(K) { hubPetsSet3d(K); } });
 Object.assign(SCENES.hub_nest, { floorZ: [-262, 140], env3d: HUB_ROOM_ENV([1.08, 1.0, 0.94]), set3d(K) { hubNestSet3d(K); }, key3d: () => hubStage() + getF('hub_hs_snap', 0) + '|' + getF('hub_hs_hoops', 0) + '|' + getF('hub_hs_stack', 0) });
+
+// Quill's public chart stops at Pier Five. Match the ticket flags to the
+// channel markers to find the ferry route. The arcade supplies optional clues.
+BADGES.hub_airlift = { name: 'Night shift', desc: 'Brought all three missing pilots home to Pier Six.' };
+function harborReport() {
+  if (F('hub_rescue')) return hubWon() ? 'Pier Six is back in service. The night ferry still carries a spare tow-line.' : 'Three pilots rescued. They’re keeping a tow-line ready for you at Pier Six.';
+  if (F('hub_channel')) {
+    const missing = [1, 2, 4].filter(bit => !(getF('hub_pilots') & bit)).length;
+    return 'You found Pier Six beneath Quill’s ink! ' + (missing === 1 ? 'One pilot still missing.' : missing + ' pilots still missing.') + ' Open Sky Rally on the map and choose Rescue flight.';
+  }
+  return 'The night ferry ticket says Pier Six. Quill’s map ends at Five. Where does the ferry go each night?';
+}
+
+function harborChart() {
+  const logged = F('hub_channel'), flags = F('hub_win_snap'), boxes = F('hub_win_stack'), hoops = F('hub_win_hoops');
+  const X = i => 100 + 142 * i, Y = j => 145 + 79 * j;
+  return {
+    title: 'Quill’s missing pier', w: 720, h: 438, solveDelay: 1350,
+    hint: logged ? harborReport() : 'Read the ticket from left to right. Between columns the ferry can stay level or move one row up or down.',
+    init: () => ({ route: logged ? getF('hub_channel', []) : [], msg: logged ? 'A hidden channel straight to Pier Six.' : 'Plot a course with one flag per column.', ok: false }),
+    draw(c, st, t) {
+      const label = (str, x, y, size, fill = INK) => { c.fillStyle = fill; c.font = '800 ' + size + 'px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(str, x, y); };
+      c.fillStyle = vgrad(c, 0, 438, ['#77ccca', '#52a2af', '#2b6780']); c.fillRect(0, 0, 720, 438);
+      for (let i = 0; i < 90; i++) {
+        const x = hash(i) * 720, y = 90 + hash(i + 3) * 270;
+        c.fillStyle = '#ffffff42'; c.fillRect(x + Math.sin(t + i) * 3, y, 8 + hash(3 * i) * 14, 2);
+      }
+      rr(c, 13, 12, 694, 76, 12); fs(c, '#ffebbc', 3);
+      label('NIGHT FERRY', 104, 37, 21); label('Ticket No. 006', 104, 64, 17, '#a04b34');
+      for (let i = 0; i < 4; i++) {
+        hubFlag2d(c, pilotSignal[i], 211 + i * 78, 30, 54, 36);
+        if (flags) label(pilotSignal[i], 276 + i * 78, 49, 16);
+        c.fillStyle = '#204a6260'; c.fillRect(X(i) - 1, 107, 2, 233);
+      }
+      label('Bound for', 610, 34, 16); label('PIER SIX', 610, 60, 24, '#a04b34');
+      c.strokeStyle = '#ffe46f'; c.lineWidth = 6; c.lineJoin = 'round'; c.beginPath(); c.moveTo(0, Y(1));
+      for (let i = 0; i < 4; i++) { if (st.route[i] == null) break; c.lineTo(X(i), Y(st.route[i])); }
+      if (st.ok || logged) c.lineTo(665, Y(0)); c.stroke();
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
+        const x = X(i), y = Y(j), letter = buoyColumns[i][j];
+        const clue = (boxes && i === 0 && j === 0) || (hoops && i === 2 && j === 1);
+        rr(c, x - 47, y - 32, 94, 64, 16); fs(c, st.route[i] === j ? '#ffcb4c' : clue ? '#9df8ae' : '#fff3cf', 3);
+        hubFlag2d(c, letter, x - 30, y - 19, 58, 38);
+        if (flags) label(letter, x + 37, y, 13);
+      }
+      c.save(); c.translate(653, 218); c.rotate(.035 * Math.sin(t * 2)); hubBoatArt(c, '#f09b46', 1); c.restore();
+      label(st.ok || logged ? 'Pier 6' : '???', 652, 134, 21, '#fff4c4');
+      pzButton(c, 586, 262, 120, 64, logged ? 'Back' : 'Sail', true);
+      rr(c, 12, 355, 696, 68, 12); fs(c, '#fff1cf', 2);
+      label(st.msg, 360, 378, 17);
+      label(boxes || hoops ? 'The crew marked known buoys in green.' : 'The kids at the Gull’s Nest know these waters.', 360, 404, 15, '#74463a');
+    },
+    click(x, y, st) {
+      if (logged) { if (inRect(x,y,586,262,120,64)) { closeModal(); openJournal('stories'); } return; }
+      const i = Math.round((x - X(0)) / 142), j = Math.round((y - Y(0)) / 79);
+      if (i >= 0 && i < 4 && j >= 0 && j < 3 && Math.abs(x - X(i)) < 59 && Math.abs(y - Y(j)) < 39) {
+        st.route[i] = j; st.msg = 'A pencil mark. Tap another flag in that column to change it.'; sfx('tick');
+      } else if (inRect(x,y,586,262,120,64)) {
+        const error = chartError(st.route);
+        st.ok = !error; st.msg = error || 'The ink peels back. A sixth pier, hidden under the compass!';
+        if (error) sfx('wrong');
+      }
+    },
+    check: st => st.ok,
+    onSolve(st) {
+      setF('hub_channel', st.route.slice());
+      openNote({ title: 'A message under the ink', style: 'letter',
+        text: hubWon() ? 'Quill’s old chart has one more secret. Three ferry pilots are stranded in the clouds. Find them in Sky Rally on the map.' :
+          'Gully,\nThree of my pilots followed Quill’s chart and flew straight into the storm. I followed the flags on a ticket. Guess who made it home?\nSend the Kitefish. Find my red balloons. I’ll meet you over Pier Six.\n— Captain of the Night Ferry\n*On the map, choose Sky Rally, then Rescue flight.*' });
+    },
+  };
+}
