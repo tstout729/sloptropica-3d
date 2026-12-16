@@ -974,7 +974,7 @@ SCENES.crown_updraft = {
     const k = crownThermal(P.x, P.y);
     if (k >= 0) { P.vy = Math.max(P.vy - 2700 * dt, -390); if (k > crownS.kiteCp) { crownS.kiteCp = k; const t = CROWN_THERMALS[k]; lastEntry = { x: (t[0] + t[1]) / 2, y: Math.min(t[3] - 80, P.y + 40) }; } }
     else P.vy = Math.min(P.vy, 115);
-    jumpQueued = false;
+    jumpQueued = false; jumpBuffer = 0;
   },
   hazards: () => [
     ...[[900, 1300, 2300, 0.9], [300, 720, 1640, 1.1], [720, 1120, 1040, 1.3], [360, 780, 520, 1.5]].map(([x1, x2, y, sp], i) => hazard({ x: x1, y, d: 1, t: i, update(dt) { this.t += dt * sp; this.x = (x1 + x2) / 2 + Math.sin(this.t) * (x2 - x1) / 2; this.y = y + Math.sin(this.t * 2.3) * 30; this.d = Math.cos(this.t) >= 0 ? 1 : -1; if (hitCircle(this.x, this.y, 28)) crownKnock(this.x); },

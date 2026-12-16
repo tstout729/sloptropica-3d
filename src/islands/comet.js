@@ -5433,7 +5433,7 @@ c3Patch('comet_lanternfall', {
     // the city on islets beyond the station
     for (let i = 0; i < 6; i++) {
       const z = -1700 - (i % 3) * 700, s = c3Scale(z), x = -400 + i * 620 + M3.hsh(i) * 200, y = st.cy0 + (296 - (i % 2) * 20 - 270) / s;
-      c3Merged(K, { x, y, z, s: 1 / s * 0.9 }, () => {
+      K.into(K.group({ x, y, z, s: 1 / s * 0.9 }), () => {
         const wide = 140 + M3.hsh(i * 5) * 60;
         K.cyl({ x: 0, y: 120, rt: wide, rb: 8, h: 120, seg: 8, col: '#5a3a6a', flat: true, rough: 1 });
         for (let b = 0, bx = -wide * 0.8; bx < wide * 0.75; b++) { const bw = 20 + M3.hsh(bx + i) * 22, bh = 34 + M3.hsh(bx * 1.7 + i) * 80; K.box({ x: bx + bw / 2, y: 0, w: bw, h: bh, d: bw, col: '#4e3264', rough: 0.8 }); if (M3.hsh(bx * 2.3) > 0.5) K.cone({ x: bx + bw / 2, y: -bh, r: bw * 0.72, h: 18, seg: 4, ry: Math.PI / 4, col: '#6a3a6a' }); else K.sphere({ x: bx + bw / 2, y: -bh, r: bw / 2, sy: 0.8, col: '#6a3a6a' }); for (let wy = -bh + 8; wy < -6; wy += 12) for (let wx = 5; wx < bw - 4; wx += 8) if (M3.hsh(wx * 1.3 + wy * 2.7 + bx) > 0.62) K.box({ x: bx + wx, y: wy, w: 4, h: 5, d: 1, z: bw / 2 + 0.6, col: '#ffcf7a', glow: 1.8, cast: false }); bx += bw + 4; }

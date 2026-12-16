@@ -26,23 +26,26 @@ function layout() {
 function showTitle() {
   mode = 'title'; updateHud(); setMusic('title');
   const sv = loadGame();
+  titleLook = sv?.look || fullLook(CREW[0].look);
   openModal(`
     <div class="title-card">
+      <div class="port-mark"><i></i> Driftwind Isles <i></i></div>
       <h1 class="logo"><span>Slop</span><span>tropica</span></h1>
-      <p class="lede">Fly the Kitefish across a chain of sky-sea islands. Every island has a mystery, a mess or a monster, and someone who needs your help.</p>
       <div class="row">
         ${sv ? `<button class="btn big primary" id="bContinue">Continue as ${esc(sv.name)}</button>` : ''}
         <button class="btn big ${sv ? '' : 'primary'}" id="bNew">${sv ? 'New adventure' : 'Start adventure'}</button>
-        <button class="btn big" id="bAccount">${typeof accountLabel === 'function' ? esc(accountLabel()) : 'Account'}</button>
+        <button class="btn big" id="bRace">Sky Rally</button>
       </div>
-      <p class="keys">${TOUCH ? '<b>Tap</b> to walk · <b>tap above you</b> to jump · <b>tap people and things</b> to use them' : '<b>Click</b> to walk · <b>click above you</b> to jump · <b>click people</b> to talk · or use <b>arrows / WASD</b>, <b>Space</b> and <b>E</b> · <b>Q</b> uses your power'}</p>
+      <button class="btn small" id="bAccount">${esc(accountLabel())}</button>
+      <p class="keys">${TOUCH ? 'Tap to move or talk. Tap above to jump.' : 'WASD to move · Space to jump · E to talk'}</p>
     </div>`, 'title');
+  $('bRace').onclick = () => { audioInit(); startRally('title'); };
   if (sv) $('bContinue').onclick = () => { audioInit(); S = sv; closeModal(); resumeGame(); };
   $('bNew').onclick = () => {
     audioInit();
     if (sv) {
       UI.modalBody.querySelector('.row').innerHTML = `<p class="warn">Starting over erases ${esc(sv.name)}’s stamps, coins and items.</p><button class="btn big danger" id="bWipe">Erase and start over</button><button class="btn big" id="bBack">Keep my save</button>`;
-      $('bWipe').onclick = () => { wipeGame(); openCreator(); };
+      $('bWipe').onclick = () => openCreator();
       $('bBack').onclick = showTitle;
     } else openCreator();
   };
@@ -54,14 +57,21 @@ function resumeGame() {
 }
 
 // ---------------- character creator ----------------
+const CREW = [
+  { name: 'Courier', look: { skin:'#e7b48e', hair:'tuft', hairColor:'#412137', hat:'goggles', hatColor:'#ff9a35', shirt:'#158692', pattern:'stripe', eyeColor:'#17758a', scarf:'#ef4332', freckles:true, extra:'backpack', extraColor:'#b05d2a', shoes:'#a6402a' } },
+  { name: 'Diver', look: { skin:'#7a4e32', hair:'curly', hairColor:'#2a1a14', eyes:'wide', eyeColor:'#4e9f65', freckles:true, hat:'headphones', hatColor:'#ffd25a', shirt:'#ffd25a', extra:'overalls', extraColor:'#325380', shoes:'#fff3d6' } },
+  { name: 'Scout', look: { skin:'#f2c9a0', hair:'ponytail', hairColor:'#af4231', eyes:'happy', eyeColor:'#4e9f65', hat:'ranger', hatColor:'#41755d', shirt:'#fff3d6', extra:'vest', extraColor:'#41755d', pants:'#7a5238', shoes:'#704137', body:'tall' } },
+  { name: 'Stargazer', look: { skin:'#a86e48', hair:'wavy', hairColor:'#302645', hat:'flower', hatColor:'#ffd25a', shirt:'#7a5ac8', eyeColor:'#6c3f80', pattern:'star', extra:'cape', extraColor:'#9b7bff', shoes:'#ffd25a', body:'small' } },
+];
+let titleLook = null;
 const ADJ = ['Brave', 'Swift', 'Lucky', 'Clever', 'Jolly', 'Daring', 'Misty', 'Sunny', 'Bold', 'Quiet', 'Fizzy', 'Plucky', 'Breezy', 'Wobbly', 'Cosmic', 'Sleepy', 'Zippy', 'Mighty', 'Curious', 'Rusty'];
 const NOUN = ['Puffin', 'Otter', 'Comet', 'Pebble', 'Falcon', 'Badger', 'Kelp', 'Lantern', 'Sparrow', 'Walrus', 'Biscuit', 'Narwhal', 'Acorn', 'Kite', 'Pickle', 'Gecko', 'Muffin', 'Tadpole', 'Thistle', 'Rocket'];
 const OPTS = {
   skin: ['#f8dcc0', '#f2c9a0', '#e7b48e', '#c98d62', '#a86e48', '#7a4e32', '#5a3a26'],
   hair: ['tuft', 'bob', 'curly', 'spiky', 'long', 'ponytail', 'bun', 'mohawk', 'wavy', 'bald'],
-  hairColor: ['#2a1a14', '#6a3a22', '#c98a3a', '#f0d27a', '#e8524a', '#ff8fb8', '#9b7bff', '#62c6c9', '#e8e8f0'],
+  hairColor: ['#412137', '#af4231', '#302645', '#2a1a14', '#6a3a22', '#c98a3a', '#f0d27a', '#e8524a', '#ff8fb8', '#9b7bff', '#62c6c9', '#e8e8f0'],
   eyes: ['round', 'happy', 'sleepy', 'wide'],
-  eyeColor: ['#5b3a24', '#2f6fc0', '#4e9f65', '#7b4a26', '#6c3f80', '#1f2937'],
+  eyeColor: ['#17758a', '#5b3a24', '#2f6fc0', '#4e9f65', '#7b4a26', '#6c3f80', '#1f2937'],
   freckles: [false, true],
   glasses: [false, 'round', 'shades', 'monocle'],
   brows: [true, false],
@@ -69,71 +79,105 @@ const OPTS = {
   beard: [null, '#2a1a14', '#6a3a22', '#c98a3a'],
   mustache: [null, '#2a1a14', '#6a3a22', '#c98a3a'],
   body: ['kid', 'tall', 'round', 'small'],
-  shoes: ['#3b2f4a', '#e8524a', '#4a7bd8', '#ffd25a', '#4fb06a', '#fff3d6'],
+  shoes: ['#a6402a','#704137','#3b2f4a', '#e8524a', '#4a7bd8', '#ffd25a', '#4fb06a', '#fff3d6'],
   hat: ['none', 'cap', 'beanie', 'flower', 'bandana', 'bow', 'headphones', 'sunhat', 'tophat', 'chef', 'ranger', 'pirate', 'wizard', 'helmet', 'fez', 'hood', 'crown', 'goggles'],
-  hatColor: ['#e8524a', '#4a7bd8', '#ffd25a', '#4fb06a', '#ff8fb8', '#9b7bff', '#3a3350', '#fff3d6'],
-  shirt: ['#e8524a', '#ff8a5b', '#ffd25a', '#4fb06a', '#62c6c9', '#4a7bd8', '#7a5ac8', '#ff8fb8', '#fff3d6', '#3a3350'],
+  hatColor: ['#ff9a35', '#41755d', '#e8524a', '#4a7bd8', '#ffd25a', '#4fb06a', '#ff8fb8', '#9b7bff', '#3a3350', '#fff3d6'],
+  shirt: ['#158692', '#e8524a', '#ff8a5b', '#ffd25a', '#4fb06a', '#62c6c9', '#4a7bd8', '#7a5ac8', '#ff8fb8', '#fff3d6', '#3a3350'],
   pattern: ['plain', 'stripe', 'dots', 'plaid', 'star', 'heart'],
   pants: ['#3a3350', '#2f5f9a', '#7a5238', '#4fb06a', '#e8524a', '#e9d2a8', '#9b7bff'],
-  extra: ['none', 'backpack', 'scarf', 'cape', 'vest', 'overalls', 'apron', 'labcoat', 'tie', 'bowtie', 'necklace', 'wings'],
-  extraColor: ['#e8524a', '#ffd25a', '#62c6c9', '#9b7bff', '#4fb06a', '#3a3350'],
+  scarf: [null, '#ef4332', '#ffd25a', '#62c6c9', '#9b7bff', '#4fb06a', '#3a3350', '#fff3d6'],
+  extra: ['none', 'backpack', 'cape', 'vest', 'overalls', 'apron', 'labcoat', 'tie', 'bowtie', 'necklace', 'wings'],
+  extraColor: ['#b05d2a', '#325380', '#41755d', '#e8524a', '#ffd25a', '#62c6c9', '#9b7bff', '#4fb06a', '#3a3350'],
 };
 const LABELS = {
   hair: { tuft: 'Tuft', bob: 'Bob', curly: 'Curly', spiky: 'Spiky', long: 'Long', ponytail: 'Ponytail', bun: 'Bun', mohawk: 'Mohawk', wavy: 'Waves', bald: 'None' },
   hat: { none: 'None', cap: 'Cap', beanie: 'Beanie', flower: 'Flower', bandana: 'Bandana', bow: 'Bow', headphones: 'Headphones', sunhat: 'Sun hat', tophat: 'Top hat', chef: 'Chef', ranger: 'Ranger', pirate: 'Pirate', wizard: 'Wizard', helmet: 'Helmet', fez: 'Fez', hood: 'Hood', crown: 'Crown', goggles: 'Goggles' },
   pattern: { plain: 'Plain', stripe: 'Stripes', dots: 'Dots', plaid: 'Plaid', star: 'Star', heart: 'Heart' },
   eyes: { round: 'Round', happy: 'Happy', sleepy: 'Sleepy', wide: 'Wide' },
-  eyeColor: { '#5b3a24': 'Brown', '#2f6fc0': 'Blue', '#4e9f65': 'Green', '#7b4a26': 'Hazel', '#6c3f80': 'Violet', '#1f2937': 'Charcoal' },
+  eyeColor: { '#17758a': 'Lagoon', '#5b3a24': 'Brown', '#2f6fc0': 'Blue', '#4e9f65': 'Green', '#7b4a26': 'Hazel', '#6c3f80': 'Violet', '#1f2937': 'Charcoal' },
   brows: { true: 'Brows', false: 'No brows' },
   lips: { false: 'Natural', true: 'Tinted' },
   beard: { null: 'None', '#2a1a14': 'Dark', '#6a3a22': 'Chestnut', '#c98a3a': 'Golden' },
   mustache: { null: 'None', '#2a1a14': 'Dark', '#6a3a22': 'Chestnut', '#c98a3a': 'Golden' },
   body: { kid: 'Classic', tall: 'Tall', round: 'Round', small: 'Small' },
-  shoes: { '#3b2f4a': 'Plum', '#e8524a': 'Coral', '#4a7bd8': 'Blue', '#ffd25a': 'Sun', '#4fb06a': 'Leaf', '#fff3d6': 'Cream' },
+  shoes: { '#a6402a': 'Rust', '#704137': 'Cocoa', '#3b2f4a': 'Plum', '#e8524a': 'Coral', '#4a7bd8': 'Blue', '#ffd25a': 'Sun', '#4fb06a': 'Leaf', '#fff3d6': 'Cream' },
   freckles: { false: 'None', true: 'Freckles' },
   glasses: { false: 'None', round: 'Specs', shades: 'Shades', monocle: 'Monocle' },
-  extra: { none: 'None', backpack: 'Backpack', scarf: 'Scarf', cape: 'Cape', vest: 'Vest', overalls: 'Overalls', apron: 'Apron', labcoat: 'Lab coat', tie: 'Tie', bowtie: 'Bow tie', necklace: 'Necklace', wings: 'Wings' },
+  extra: { none: 'None', backpack: 'Backpack', cape: 'Cape', vest: 'Vest', overalls: 'Overalls', apron: 'Apron', labcoat: 'Lab coat', tie: 'Tie', bowtie: 'Bow tie', necklace: 'Necklace', wings: 'Wings' },
 };
 function randomLook() {
   const L = { skin: rnd(OPTS.skin), hair: rnd(OPTS.hair.slice(0, 9)), hairColor: rnd(OPTS.hairColor.slice(0, 6)), eyes: rnd(['round', 'round', 'happy', 'wide']), eyeColor: rnd(OPTS.eyeColor), freckles: Math.random() < 0.3, glasses: Math.random() < 0.15 ? 'round' : false,
     brows: Math.random() > 0.12, lips: Math.random() < 0.28, beard: Math.random() < 0.12 ? rnd(OPTS.beard.slice(1)) : null, mustache: Math.random() < 0.12 ? rnd(OPTS.mustache.slice(1)) : null,
-    body: rnd(OPTS.body), shoes: rnd(OPTS.shoes), hat: rnd(OPTS.hat), hatColor: rnd(OPTS.hatColor), shirt: rnd(OPTS.shirt), pattern: rnd(OPTS.pattern), pants: rnd(OPTS.pants), extra: rnd(['none', 'none', 'backpack', 'scarf', 'vest', 'cape', 'wings']), extraColor: rnd(OPTS.extraColor) };
-  return fullLook(normalizeExtra(L));
+    body: rnd(OPTS.body), shoes: rnd(OPTS.shoes), hat: rnd(OPTS.hat), hatColor: rnd(OPTS.hatColor), shirt: rnd(OPTS.shirt), pattern: rnd(OPTS.pattern), pants: rnd(OPTS.pants), extra: rnd(['none', 'none', 'backpack', 'vest', 'cape', 'wings']), scarf: Math.random() < .35 ? rnd(OPTS.scarf.slice(1)) : null, extraColor: rnd(OPTS.extraColor) };
+  return fullLook(L);
 }
-function normalizeExtra(L) { if (L.extra === 'scarf') { L.scarf = L.extraColor; L.extra = 'none'; L._scarfSel = true; } return L; }
 function randomName() { return rnd(ADJ) + ' ' + rnd(NOUN); }
 let draft = null, creatorPreview = null;
 function openCreator(editing) {
   const prevMode = mode;
   if (!editing) mode = 'creator';
   updateHud();
-  draft = editing ? { look: fullLook(S.look), name: S.name } : { look: randomLook(), name: randomName() };
-  if (draft.look.scarf) draft.look._scarfSel = true;
-  const cur = (k) => k === 'extra' && draft.look._scarfSel ? 'scarf' : draft.look[k];
+  draft = { look: fullLook(editing ? S.look : CREW[0].look), name: editing ? S.name : randomName(), yaw: .27, zoom: false };
   const row = (key, label, kind) => `<div class="opt"><span class="opt-label">${label}</span><div class="swatches" data-key="${key}">${OPTS[key].map((v, i) => kind === 'color'
-    ? `<button class="sw" style="--c:${v}" data-v="${i}" aria-label="${label} ${i + 1}"></button>`
+    ? `<button class="sw" style="--c:${v || '#fff'}" data-v="${i}" aria-label="${v ? label + ' ' + (i + 1) : 'No scarf'}">${v ? '' : '×'}</button>`
     : `<button class="chip" data-v="${i}">${LABELS[key][String(v)]}</button>`).join('')}</div></div>`;
   openModal(`
     <div class="creator">
-      <div class="preview"><canvas id="pv" width="780" height="960"></canvas>
-        <div class="row"><button class="btn small" id="bShuffle">Surprise me</button></div></div>
+      <div class="preview">
+        <div class="port-mark"><i></i> Flight crew <i></i></div>
+        <canvas id="pv" width="900" height="990" aria-label="Drag to turn your character"></canvas>
+        <div class="row turntable">
+          <button class="btn small" id="turnLeft" aria-label="Turn left">↶</button>
+          <button class="btn small" id="zoomLook">Close-up</button>
+          <button class="btn small" id="turnRight" aria-label="Turn right">↷</button>
+        </div>
+        <div class="row crew">${CREW.map((v,i) => `<button class="chip" data-crew="${i}">${v.name}</button>`).join('')}</div>
+      </div>
       <div class="opts">
-        <h2>${editing ? 'Change your look' : 'Who’s flying the Kitefish?'}</h2>
+        <div class="panel-head"><h2>${editing ? 'Change your look' : 'Meet your pilot'}</h2><button class="btn small" id="bShuffle">Surprise me</button></div>
         <div class="namerow"><label for="nameIn" class="opt-label">Name</label><input id="nameIn" maxlength="18" value="${esc(draft.name)}" autocomplete="off"><button class="btn small" id="bName">Roll</button></div>
         <div class="tabs" role="tablist"><button class="tab on" data-tab="0">Face</button><button class="tab" data-tab="1">Clothes</button><button class="tab" data-tab="2">Build</button></div>
         <div class="tabpane" data-pane="0">${row('skin', 'Skin', 'color')}${row('hair', 'Hair', 'chip')}${row('hairColor', 'Hair color', 'color')}${row('eyes', 'Eyes', 'chip')}${row('eyeColor', 'Eye color', 'chip')}${row('freckles', 'Freckles', 'chip')}${row('glasses', 'Glasses', 'chip')}</div>
-        <div class="tabpane" data-pane="1" hidden>${row('hat', 'Hat', 'chip')}${row('hatColor', 'Hat color', 'color')}${row('shirt', 'Shirt', 'color')}${row('pattern', 'Pattern', 'chip')}${row('pants', 'Pants', 'color')}${row('shoes', 'Shoes', 'chip')}${row('extra', 'Extra', 'chip')}${row('extraColor', 'Extra color', 'color')}</div>
+        <div class="tabpane" data-pane="1" hidden>${row('hat', 'Hat', 'chip')}${row('hatColor', 'Hat color', 'color')}${row('shirt', 'Shirt', 'color')}${row('pattern', 'Pattern', 'chip')}${row('pants', 'Pants', 'color')}${row('shoes', 'Shoes', 'chip')}${row('extra', 'Extra', 'chip')}${row('extraColor', 'Extra color', 'color')}${row('scarf', 'Scarf', 'color')}</div>
         <div class="tabpane" data-pane="2" hidden>${row('body', 'Body shape', 'chip')}${row('brows', 'Brows', 'chip')}${row('lips', 'Lips', 'chip')}${row('beard', 'Beard', 'chip')}${row('mustache', 'Mustache', 'chip')}</div>
-        <button class="btn big primary" id="bGo">${editing ? 'Save look' : 'Set sail'}</button>
+        <div class="panel-head"><button class="btn" id="bCancelLook">${editing ? 'Cancel' : 'Back'}</button><button class="btn big primary" id="bGo">${editing ? 'Save look' : 'Set sail'}</button></div>
       </div>
     </div>`, 'creator-modal', () => { creatorPreview = null; });
   creatorPreview = $('pv');
-  const sync = () => UI.modalBody.querySelectorAll('.swatches').forEach((g) => { const k = g.dataset.key; g.querySelectorAll('button').forEach((b) => b.classList.toggle('on', OPTS[k][+b.dataset.v] === cur(k))); });
-  UI.modalBody.querySelectorAll('.swatches').forEach((g) => g.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return; const k = g.dataset.key, v = OPTS[k][+b.dataset.v];
-    if (k === 'extra') { draft.look._scarfSel = v === 'scarf'; draft.look.scarf = v === 'scarf' ? draft.look.extraColor : null; draft.look.extra = v === 'scarf' ? 'none' : v; }
-    else if (k === 'extraColor') { draft.look.extraColor = v; if (draft.look._scarfSel) draft.look.scarf = v; }
-    else draft.look[k] = v;
+  if (!AV3?.ok()) {
+    $('turnLeft').hidden = $('turnRight').hidden = true;
+    creatorPreview.setAttribute('aria-label', 'Character preview');
+  }
+  $('bCancelLook').onclick = () => { closeModal(); if (editing) openCloset(); else showTitle(); };
+  $('turnLeft').onclick = () => { draft.yaw -= Math.PI / 4; };
+  $('turnRight').onclick = () => { draft.yaw += Math.PI / 4; };
+  $('zoomLook').onclick = () => { draft.zoom = !draft.zoom; $('zoomLook').textContent = draft.zoom ? 'Full body' : 'Close-up'; };
+  let dragX;
+  if (!$('turnLeft').hidden) creatorPreview.onpointerdown = e => { dragX = e.clientX; creatorPreview.setPointerCapture(e.pointerId); };
+  creatorPreview.onpointermove = e => {
+    if (!creatorPreview.hasPointerCapture(e.pointerId)) return;
+    draft.yaw += (e.clientX - dragX) * TAU / creatorPreview.clientWidth;
+    dragX = e.clientX;
+  };
+  const sync = () => {
+    UI.modalBody.querySelectorAll('.swatches').forEach(g => {
+      const key = g.dataset.key;
+      g.querySelectorAll('button').forEach(b => {
+        const active = OPTS[key][+b.dataset.v] === draft.look[key];
+        b.classList.toggle('on', active); b.setAttribute('aria-pressed', active);
+      });
+    });
+    UI.modalBody.querySelectorAll('[data-crew]').forEach(b => {
+      const active = JSON.stringify(fullLook(CREW[+b.dataset.crew].look)) === JSON.stringify(draft.look);
+      b.classList.toggle('on', active); b.setAttribute('aria-pressed', active);
+    });
+  };
+  UI.modalBody.querySelectorAll('[data-crew]').forEach(b => b.onclick = () => {
+    draft.look = fullLook(CREW[+b.dataset.crew].look); draft.yaw = .27; sfx('get'); sync();
+  });
+  UI.modalBody.querySelectorAll('.swatches').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    draft.look[g.dataset.key] = OPTS[g.dataset.key][+b.dataset.v];
     sfx('tick'); sync();
   }));
   UI.modalBody.querySelectorAll('.tab').forEach((t) => t.onclick = () => { UI.modalBody.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t)); UI.modalBody.querySelectorAll('.tabpane').forEach((p) => p.hidden = p.dataset.pane !== t.dataset.tab); });
@@ -142,7 +186,7 @@ function openCreator(editing) {
   $('bName').onclick = () => { $('nameIn').value = randomName(); sfx('tick'); };
   $('bGo').onclick = () => {
     const name = ($('nameIn').value || '').trim().slice(0, 18) || randomName();
-    const look = { ...draft.look }; delete look._scarfSel;
+    const look = { ...draft.look };
     if (editing) { S.look = look; S.name = name; saveGame(); closeModal(); mode = prevMode; updateHud(); return; }
     S = newSave(name, look);
     saveGame(); closeModal();
@@ -152,18 +196,164 @@ function openCreator(editing) {
   };
 }
 
+// ---------------- Sky Rally ----------------
+let rally = null;
+OUTFITS.skyAce = { name: 'Sky Ace', look: {
+  hat:'goggles', hatColor:'#ffbb32', shirt:'#1c4a7c', pattern:'star', scarf:'#ffd25a',
+  extra:'wings', extraColor:'#fff4c0', pants:'#253453', shoes:'#d74439'
+} };
+
+function clearMovement() {
+  for (const k in keys) keys[k] = false;
+  pointerHeld = false; autoClimb = null; jumpQueued = false; jumpBuffer = 0;
+}
+function mapReady() { return mode === 'map' && !mapState.to && !modalOpen() && !fade.dir; }
+function startRally(origin) {
+  clearMovement();
+  const practice = origin === 'title';
+  let best = practice ? 0 : getF('rallyBest');
+  if (practice) {
+    try { best = Number(localStorage.getItem('driftwind-practice')) || 0; } catch {}
+  }
+  rally = { origin, best, flight: newFlight(), look: practice ? titleLook : S.look };
+  UI.toast.hidden = true; clearTimeout(toastTimer);
+  mode = 'rally'; updateHud(); setMusic('rally');
+  canvas.style.cursor = 'default';
+  rallyPanel('ready');
+}
+function rallyPanel(state, prize = 0) {
+  const {origin, flight:f, best} = rally, practice = origin === 'title';
+  const finish = state === 'finish', ready = state === 'ready';
+  $('pauseFlight').hidden = true;
+  const instruction = TOUCH ? 'Hold anywhere to rise. Let go to dive.' : 'Hold Space or the mouse to rise. Release to dive.';
+  const goal = practice ? 'Fly from the island map to earn the Sky Ace outfit.' :
+    prize ? 'Sky Ace is in your closet! You earned 50 coins.' :
+    S.owned.includes('skyAce') ? 'Aim for the centers and chain rings for bonus points.' : 'Catch 8 rings to earn Sky Ace and 50 coins.';
+  openModal(`<div class="panel rally-panel">
+    <p class="eyebrow">${practice ? 'Practice' : 'Driftwind Cup'} · Sky Rally</p>
+    <h2>${finish ? f.score + ' points' : ready ? 'Chase the rings' : 'Flight paused'}</h2>
+    <p>${finish ? f.hits + ' of ' + f.gates.length + ' rings · Best streak ' + f.longest : instruction}</p>
+    <div class="record">${goal}</div>
+    <p>${practice ? 'Practice' : 'Adventure'} best · ${best}</p>
+    <div class="row"><button class="btn" id="exitRace">Back to ${practice ? 'title' : 'map'}</button>
+    <button class="btn primary" id="goRace">${finish ? 'Fly again' : ready ? 'Take off' : 'Resume'}</button></div>
+  </div>`, 'rally-modal');
+  $('goRace').onclick = () => {
+    if (finish) rally.flight = newFlight();
+    clearMovement(); closeModal(); $('pauseFlight').hidden = false; sfx('whoosh');
+  };
+  $('exitRace').onclick = () => {
+    closeModal(); clearMovement(); rally = null;
+    if (practice) showTitle();
+    else { mode = 'map'; updateHud(); setMusic('map'); }
+  };
+}
+function pauseRally() {
+  if (mode !== 'rally' || modalOpen()) return;
+  clearMovement(); rallyPanel('pause');
+}
+function rallyPress(e) {
+  if (modalOpen() || !e.isPrimary) return;
+  pointerHeld = true; canvas.setPointerCapture(e.pointerId);
+}
+function rallyKey(e) {
+  if (e.code === 'Escape') {
+    if (e.repeat) return;
+    if (modalOpen()) $('exitRace').click();
+    else pauseRally();
+    return;
+  }
+  if (!['Space','ArrowUp','KeyW','Enter'].includes(e.code)) return;
+  if (modalOpen() && e.target.tagName === 'BUTTON' && !e.repeat && ['Space','Enter'].includes(e.code)) return;
+  e.preventDefault();
+  if (modalOpen()) { if (!e.repeat) $('goRace').click(); return; }
+  keys[e.code] = true;
+}
+function updateRally(dt) {
+  if (modalOpen()) return;
+  const f = rally.flight, i = f.next;
+  advanceFlight(f, dt, pointerHeld || keys.Space || keys.KeyW || keys.ArrowUp);
+  if (f.next !== i) {
+    if (f.gates[i].points) {
+      const n = Math.min(8, f.streak);
+      tone(438 + n * 55, .16, 'sine', .2); tone(657 + n * 82, .19, 'triangle', .14, 0, .07);
+    } else sfx('tick');
+  }
+  if (!f.done) return;
+  clearMovement();
+  let prize = 0;
+  rally.best = Math.max(rally.best, f.score);
+  if (rally.origin === 'map') {
+    prize = rallyPrize(f.hits, S.owned);
+    if (prize) { S.coins += prize; S.owned.push('skyAce'); }
+    setF('rallyBest', rally.best);
+  } else {
+    try { localStorage.setItem('driftwind-practice', String(rally.best)); } catch {}
+  }
+  sfx(prize ? 'get' : 'coin'); rallyPanel('finish', prize);
+}
+
+function drawRally(c) {
+  const f = rally.flight;
+  c.save();
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const text = (str,x,y,size,col='#fff') => {
+    c.font = '800 '+size+'px Nunito, sans-serif'; c.fillStyle=col; c.fillText(str,x,y);
+  };
+  // Glints and feedback share the target used by the simulation.
+  for (const g of f.gates) {
+    const x = saddleX + g.at - f.distance, y = g.y;
+    if (x < -100 || x > W+100) continue;
+    const age = f.time - g.passedAt;
+    if (g.passedAt >= 0) {
+      if (age > .85) continue;
+      c.save(); c.globalAlpha = Math.min(1,(.85-age)*3);
+      if (g.points) for (let j=0;j<12;j++) {
+        const r = 45 + 98 * age, a = j * TAU / 12;
+        star(c,x+Math.cos(a)*r,y+Math.sin(a)*r,7,3); fs(c,'#fff673',1.5,'#eb8525');
+      }
+      const labelY = y - 28 - 48*age;
+      rr(c,saddleX+66,labelY-17,96,34,17); fs(c,'#123453',0);
+      text(g.points ? '+'+g.points : 'Miss',saddleX+114,labelY,21,g.points?'#ffe065':'#fff');
+      c.restore();
+    } else {
+      if (!R3.ok || R3.off) { ell(c,x,y,36,ringRadius); c.strokeStyle='#ffb321'; c.lineWidth=9; c.stroke(); }
+      c.save(); c.translate(x,y); c.rotate(.14*Math.sin(f.time*5));
+      star(c,0,0,14,7); fs(c,'#ffe65f',2.5,'#a54515'); c.restore();
+    }
+  }
+  rr(c,20,17,260,46,23); fs(c,'#103354',0);
+  text(f.hits+' / '+f.gates.length+' rings',82,41,18,'#ffdc55');
+  text(f.score+' pts',205,41,20);
+  if (f.streak>1) {
+    rr(c,21,71,101,30,15); fs(c,'#ffd25a',2,'#153553'); text(f.streak+' in a row',71,87,15,'#153553');
+  }
+  for (let i=0;i<f.gates.length;i++) {
+    const x = 354+i*23;
+    circ(c,x,40,7); fs(c,i>=f.next?'#fff6df':f.gates[i].points?'#ffd25a':'#416884',2.5,'#183a5b');
+  }
+  if (f.time<3 && !modalOpen()) {
+    rr(c,300,472,360,42,21); fs(c,'#103354',0);
+    text(TOUCH?'Hold to rise · Release to dive':'Hold Space to rise · Release to dive',480,494,18);
+  }
+  c.restore();
+}
+
 // ---------------- the sky map ----------------
 const mapState = { x: 480, y: 470, from: null, to: null, t: 0, hover: null };
 function openMap(fromIsland) {
   if (fromIsland && mode === 'play' && STORY.cut) return;                                  // not in the middle of a cut scene
   if (fromIsland && mode === 'play' && (STORY.chase || STORY.boss)) { toast('Not now! Deal with this first.'); return; }
   if (modalOpen()) closeModal();
-  mode = 'map'; dlg = null; paused = false; updateHud(); setMusic('map'); updateCopyBtn();
+  clearMovement(); mode = 'map'; dlg = null; paused = false; updateHud(); setMusic('map'); updateCopyBtn();
   const here = S.island && ISLANDS[S.island];
   if (here && here.map) { mapState.x = here.map.x; mapState.y = here.map.y - 80; } else { mapState.x = 480; mapState.y = 470; }
   mapState.from = null; mapState.to = null;
-  if (!S.flags.map_seen) { setTimeout(() => toast('Pick an island to fly to.'), 400); S.flags.map_seen = true; saveGame(); }
-  else { const note = mapNote(); if (note) setTimeout(() => toast(note), 400); }
+  if (!S.flags.map_seen) { S.flags.map_seen = true; saveGame(); }
+  else {
+    const note = mapNote();
+    if (note) setTimeout(() => { if (mapReady()) toast(note); }, 400);
+  }
 }
 // ISLANDS[id].mapNote() can return a line the map should tell the player right now (for example, where the story sends them next)
 function mapNote() { for (const id in ISLANDS) { const f = ISLANDS[id].mapNote, n = f && f(); if (n) return n; } return null; }
@@ -190,7 +380,7 @@ function closeMap() {
   setMusic(scene.music || (scene.island && ISLANDS[scene.island] && ISLANDS[scene.island].music) || scene.island);
   return true;
 }
-function flyTo(id) { if (mapState.to) return; sfx('whoosh'); mapState.from = { x: mapState.x, y: mapState.y }; mapState.to = id; mapState.t = 0; }
+function flyTo(id) { if (mapState.to) return; sfx('whoosh'); mapState.from = { x: mapState.x, y: mapState.y }; mapState.to = id; mapState.t = 0; $('btnRace').hidden = true; }
 function landOn(id) {
   const I = ISLANDS[id];
   // an island you have started but not finished is picked up where you left it (leaving in the middle of a chase or a boss must not strand you)
@@ -216,7 +406,7 @@ function updateMap(dt) {
     const m = ISLANDS[mapState.to].map, e = mapState.t < 0.5 ? 2 * mapState.t ** 2 : 1 - (-2 * mapState.t + 2) ** 2 / 2;
     mapState.x = lerp(mapState.from.x, m.x, e); mapState.y = lerp(mapState.from.y, m.y - 80, e) - Math.sin(e * Math.PI) * 70;
     if (Math.random() < 0.3) particles.push({ x: mapState.x - 40, y: mapState.y - 30, vx: -30, vy: 0, g: 0, life: 0.7, t: 0, col: 'rgba(255,255,255,.6)', r: 6 });
-    if (mapState.t >= 1) { const id = mapState.to; mapState.to = null; landOn(id); }
+    if (mapState.t >= 1) { const id = mapState.to; mapState.to = null; updateHud(); landOn(id); }
   }
   updateParticles(dt);
 }
@@ -471,9 +661,13 @@ function render() {
   ctx.setTransform(scaleK, 0, 0, scaleK, 0, 0);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const use3d = typeof r3Active === 'function' && r3Active();
-  const map3d = !use3d && !(mode === 'play' && scene) && R3.ok && !R3.off;
-  if (R3.cv) R3.cv.style.visibility = use3d || map3d ? 'visible' : 'hidden';
-  if (map3d) {
+  const sky = mode === 'title' || mode === 'creator' || mode === 'rally';
+  const map3d = mode === 'map' && R3.ok && !R3.off;
+  if (R3.cv) R3.cv.style.visibility = use3d || map3d || (sky && R3.ok && !R3.off) ? 'visible' : 'hidden';
+  if (sky) {
+    ctx.clearRect(0, 0, W + 1, H + 1);
+    drawAirway(ctx, R3.dt || 1 / 60);
+  } else if (map3d) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.setTransform(scaleK, 0, 0, scaleK, 0, 0);
     rmFrame(R3.dt || 1 / 60); drawMapOverlay(ctx);
   }
@@ -484,14 +678,14 @@ function render() {
   else if (mode === 'play' && scene) { drawWorld(ctx); postFx(ctx, scene.island); drawWorldUI(ctx); }
   else { drawMap(ctx); postFx(ctx, 'map'); }
   if (creatorPreview && creatorPreview.isConnected) {
-    const c = creatorPreview.getContext('2d'); c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 260, 320); // 3x backing store: sharp on dense screens
-    c.fillStyle = vgrad(c, 0, 320, ['#182b56', '#6c92c7']); c.fillRect(0, 0, 260, 320);
-    const halo = c.createRadialGradient(130, 112, 8, 130, 112, 132); halo.addColorStop(0, 'rgba(255,245,207,.7)'); halo.addColorStop(.42, 'rgba(206,231,255,.2)'); halo.addColorStop(1, 'rgba(22,35,72,0)'); c.fillStyle = halo; c.fillRect(0, 0, 260, 270);
-    c.fillStyle = 'rgba(255,255,255,.14)'; for (let x = -80; x < 340; x += 28) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 105, 270); c.lineTo(x + 116, 270); c.lineTo(x + 11, 0); c.closePath(); c.fill(); }
-    c.fillStyle = '#27344d'; c.fillRect(0, 270, 260, 50); c.fillStyle = '#3e5574'; c.fillRect(0, 270, 260, 4);
-    c.strokeStyle = 'rgba(181,220,255,.28)'; c.lineWidth = 1; for (let y = 283; y < 320; y += 10) { c.beginPath(); c.moveTo(0, y); c.lineTo(260, y); c.stroke(); } for (let x = -20; x < 280; x += 22) { c.beginPath(); c.moveTo(130, 270); c.lineTo(x, 320); c.stroke(); }
-    c.translate(130, 278); c.scale(2.7, 2.7); c.lineJoin = 'round'; c.lineCap = 'round';
-    const L = { ...draft.look }; drawAvatar(c, L, { facing: 1, t: T, hd: true, live: true });
+    const c = creatorPreview.getContext('2d');
+    c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 300, 330);
+    const height = AV3 ? AV3.dims(draft.look).headY : 70;
+    const tallHat = ['wizard','tophat','chef'].includes(draft.look.hat);
+    const zoom = draft.zoom ? (tallHat ? 3.7 : 4.6) : tallHat ? 2.3 : 2.83;
+    c.translate(150, draft.zoom ? 168 + height * zoom * 96 / 110 : 306);
+    c.scale(zoom, zoom); c.lineJoin = 'round'; c.lineCap = 'round';
+    drawAvatar(c, draft.look, { facing: Math.cos(draft.yaw) < 0 ? -1 : 1, yaw: draft.yaw, t: T, hd: true, live: true });
   }
   drawPreviews();
   if (islandCardCv && islandCardCv.cv.isConnected) {
@@ -515,7 +709,8 @@ function render() {
 
 // ---------------- update ----------------
 function update(dt) {
-  if (mode === 'play' && scene) {
+  if (mode === 'rally') updateRally(dt);
+  else if (mode === 'play' && scene) {
     if (!paused && !fade.dir && !modalOpen()) {
       const wdt = dt * worldTimeScale();
       movePlats(wdt);
@@ -571,6 +766,7 @@ let pointerHeld = false, autoClimb = null;
 canvas.addEventListener('pointerdown', (e) => {
   audioInit();
   const p = toLogical(e);
+  if (mode === 'rally') { rallyPress(e); return; }
   if (mode === 'map') { if (modalOpen()) return; const id = mapIslandAt(p.x, p.y); if (id) flyTo(id); return; }
   if (mode !== 'play') return;
   if (dlg) { if (dlg.choices) { const i = choiceAt(p.x, p.y); if (i >= 0) pickChoice(i); return; } advanceDialog(); return; }
@@ -590,7 +786,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const lad = (scene.ladders || []).find((l) => (!l.cond || l.cond()) && Math.abs(wx - l.x) < 36 && wy > l.top - 100 && wy < l.bot + 10);
   if (lad && Math.abs(P.x - lad.x) < 420 && (wy < P.y - 50 || (P.climb && wy > P.y))) { P.target = P.climb ? null : lad.x; autoClimb = { lad, y: wy < lad.top + 40 ? lad.top - 8 : wy > lad.bot - 20 ? lad.bot + 8 : wy }; return; }
   P.target = clamp(wx, 16, scene.w - 16); P.pending = null; autoClimb = null;
-  if (wy < P.y - 110 && (P.onGround || P.climb || P.coyote > 0)) jumpQueued = true;
+  if (wy < P.y - 110) jumpQueued = true;
   pointerHeld = true;
   if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
 });
@@ -604,7 +800,9 @@ canvas.addEventListener('pointermove', (e) => {
   canvas.style.cursor = over ? 'pointer' : 'default';
   if (pointerHeld && !paused && !STORY.cut) P.target = clamp(wx, 16, scene.w - 16);
 });
-window.addEventListener('pointerup', () => { pointerHeld = false; });
+function releasePointer() { pointerHeld = false; }
+window.addEventListener('pointerup', releasePointer);
+window.addEventListener('pointercancel', releasePointer);
 const _updatePlayer = updatePlayer;
 updatePlayer = function (dt) {
   if (autoClimb && !paused) {
@@ -627,6 +825,7 @@ updatePlayer = function (dt) {
 window.addEventListener('keydown', (e) => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   audioInit();
+  if (mode === 'rally') { rallyKey(e); return; }
   if (modalOpen()) {
     if (activePuzzle && puzzleKey(e.code)) { e.preventDefault(); return; }
     if (e.code === 'Escape' && (mode === 'play' || mode === 'map') && !UI.modal.querySelector('#bLand, #bAw, #bGo, #bComicNext')) closeModal();
@@ -675,12 +874,14 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'ArrowUp' || e.code === 'KeyW') autoClimb = null;
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+window.addEventListener('blur', () => { clearMovement(); if (mode === 'rally' && !modalOpen()) pauseRally(); });
 
 // ---------------- boot ----------------
 function boot() {
   ['hud', 'place', 'placeIsland', 'placeScene', 'toast', 'modal', 'modalBody', 'copyBtn'].forEach((k) => UI[k] = $(k));
   try { soundOn = localStorage.getItem('driftwind-sound') !== '0'; } catch (e) { }
+  $('btnRace').onclick = () => { if (mapReady()) startRally('map'); };
+  $('pauseFlight').onclick = pauseRally;
   $('btnBag').onclick = openBag;
   $('btnLog').onclick = () => { if (S) openJournal(); };
   $('btnAccount').onclick = openAccountModal;

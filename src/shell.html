@@ -108,12 +108,16 @@ body {
 .coins-pill.bump { animation: bump .34s cubic-bezier(.3,1.6,.5,1); }
 @keyframes bump { 35% { transform: scale(1.22); } }
 
+#pauseFlight { position:absolute; top:1.3em; right:1.4em; }
+.rally-panel { text-align:center; width:30em; }
+.rally-panel h2 { font-size:2.1em; color:#11516d; }
+.rally-panel p { margin:0; }
+.rally-panel .record { background:#d7f1eb; color:#15425b; border-radius:.8em; padding:.6em; font-weight:800; }
 /* modal */
 .modal { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8,20,36,.45); padding: 1em; }
-.modal.title { background: linear-gradient(180deg, rgba(8,20,36,0) 0%, rgba(8,20,36,.35) 100%); }
 #modalBody { max-height: 100%; max-width: 100%; overflow: auto; display: flex; }
 #modalBody > * { margin: auto; flex: none; max-width: 100%; box-sizing: border-box; }
-.panel, .title-card, .creator, .award, .island-card {
+.panel, .account-panel, .award, .island-card {
   background: var(--paper); color: var(--ink); border: 0.22em solid var(--ink); border-radius: 1.4em;
   box-shadow: 0 0.4em 0 var(--ink); padding: 1.3em 1.6em;
 }
@@ -123,16 +127,54 @@ h2 { font-size: 1.6em; }
 .row { display: flex; gap: 0.7em; flex-wrap: wrap; align-items: center; justify-content: center; }
 .warn { width: 100%; text-align: center; margin: 0; font-weight: 800; color: #b2402f; }
 
-.title-card { text-align: center; max-width: 34em; display: flex; flex-direction: column; gap: 0.8em; align-items: center; background: rgba(255,246,224,.96); }
-.logo { line-height: .9; font-size: 4.2em; font-weight: 800; color: var(--coral); -webkit-text-stroke: 0.04em var(--ink); paint-order: stroke fill; text-shadow: 0 0.06em 0 var(--ink); display: flex; flex-direction: column; }
-.logo span:last-child { color: var(--teal); font-size: .78em; letter-spacing: .12em; }
-.lede { font-size: 1.05em; line-height: 1.45; margin: 0; max-width: 30em; font-weight: 700; }
-.keys { font-size: 0.78em; opacity: .75; margin: 0; font-weight: 700; }
-
-.creator { display: flex; gap: 1.4em; align-items: stretch; max-width: 50em; }
-.preview { display: flex; flex-direction: column; align-items: center; gap: 0.7em; justify-content: center; }
-#pv { width: 12em; height: 15em; border-radius: 1em; border: 0.18em solid var(--ink); background: #e8f6ff; }
-.opts { display: flex; flex-direction: column; gap: 0.5em; min-width: 0; }
+.modal.title { padding: 0; background: linear-gradient(90deg, rgba(8,38,73,.55), rgba(8,41,68,.18) 43%, transparent 65%); }
+.title #modalBody { width: 100%; height: 100%; overflow: hidden; }
+.title #modalBody .title-card {
+  position: relative; display: flex; flex-direction: column; text-align: center; align-items: center;
+  width: 52%; height: 100%; justify-content: center; margin: 0 0 0 2%; color: white;
+  gap: 1.15em; text-shadow: 0 .1em .2em #103253;
+}
+.port-mark { display: flex; gap: .85em; align-items: center; font-weight: 800; font-size: .9em; text-transform: uppercase; letter-spacing: .24em; color: #fff4cc; }
+.port-mark i { width: 2.7em; height: .12em; background: currentColor; position: relative; }
+.port-mark i::after { content:''; position:absolute; width:.55em; height:.55em; background: currentColor; transform: rotate(45deg); right:0; top:-.21em; }
+.port-mark i:last-child { transform: rotate(180deg); }
+.logo { font: 800 6.2em/.8 var(--font-display); color: #fff6db; margin: .04em 0 .28em; letter-spacing: -.055em; filter: drop-shadow(0 .075em 0 #123454) drop-shadow(0 .08em .1em #10355366); }
+.logo span { display:block; -webkit-text-stroke:.085em #123454; paint-order:stroke fill; text-shadow:0 .055em #ffae59; }
+.logo span:last-child { font-size: .83em; color: #ffda58; text-shadow:0 .06em #ee7045; }
+.title-card .row { width: 85%; gap: .7em; }
+.title-card .btn, .creator .btn, .rally-panel .btn { border-color: #133150; box-shadow: 0 .19em #133150; color: #133150; }
+.title-card .btn.primary, .creator .btn.primary, .rally-panel .btn.primary { background: linear-gradient(#ffe682,#ffbf3c); }
+.title-card .btn.primary::before, #bGo::after { content: ''; border-left: .53em solid currentColor; border-block: .36em solid transparent; margin-right:.12em; }
+.title-card .btn.big { font-size: 1.1em; padding: .78em 1.25em; max-width:100%; overflow-wrap:anywhere; }
+.title-card .btn.primary:focus:not(:focus-visible), .title-card .btn.primary:focus-visible { outline: none; }
+.title-card:focus-within .btn:focus-visible { box-shadow: 0 0 0 .12em white, 0 0 0 .3em #0c7583; }
+.title-card .warn { color: #fff; }
+#bAccount { color: white; box-shadow: none; background: #0b3058bb; border: .12em solid #ffffff80; max-width: 90%; overflow-wrap: anywhere; }
+.keys { position:absolute; bottom: 1.55em; color: #fff; margin:0; font-weight:800; font-size: .82em; }
+@keyframes bob { 50% { transform: translateY(-.08em) rotate(-1deg); } }
+.title-card .logo { animation: bob 4.5s ease-in-out infinite; }
+.creator-modal #modalBody { width: 56em; height: 30.5em; overflow: hidden; border-radius: 1.45em; box-shadow: 0 .45em 2em #08253c55; }
+.creator { display: grid; grid-template-columns: 36% 64%; height: 100%; width: 100%; color: #133150; background: #fff9e9; }
+.preview { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 1.1em .6em 1.2em; background: radial-gradient(ellipse 95% 64% at 50% 43%,#d3fff0,#43bdc6 48%,#126c8e 82%,#104167); overflow: hidden; }
+.preview::before { content:''; position:absolute; height: 2.7em; width: 65%; border-radius:50%; background:#8de7d6; bottom:26%; box-shadow: inset 0 0 0 .14em #fbf2ca,0 .42em #207c89,0 .65em #125275; }
+.preview .port-mark { font-size: .73em; }
+#pv { width: 100%; height: 69%; object-fit: contain; position: relative; cursor: grab; touch-action: none; }
+#pv:active { cursor: grabbing; }
+.turntable { z-index: 1; gap: .45em; }
+.turntable .btn { font-size:.81em; }
+.turntable button:not(#zoomLook) { padding: .35em .45em; font-size:1em; }
+.crew { gap: .32em; margin-top:.65em; }
+.crew .chip { font-size: .71em; }
+.opts { display: flex; flex-direction: column; gap: .8em; min-width: 0; min-height: 0; padding: 1.4em; }
+.creator .tabpane { min-height: 0; overflow-y: auto; flex: 1; padding: .35em; gap: .72em; scrollbar-color: #23839a #e7e7d5; }
+.creator .opt { grid-template-columns: 5.3em 1fr; }
+.creator .chip { font-size:.73em; border: .11em solid #b0c2c4; padding: .25em .57em; }
+.creator .chip.on { background:#133b58; color: white; border-color:#133b58; }
+.crew .chip.on { background:#ffcf4d; color:#133150; border-color: #ffc432; }
+.creator .swatches { gap:.34em; }
+.creator .sw { border-color: #13315080; }
+.creator .tab { border-radius:.64em; border:0; padding:.55em 1em; background:#e5eae5; flex:1; }
+.creator .tab.on { background:#176686; color:white; }
 .opts h2 { font-size: 1.45em; }
 .opt { display: grid; grid-template-columns: 6.2em 1fr; align-items: center; gap: 0.6em; }
 .opt-label { font-size: 0.78em; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
@@ -143,7 +185,7 @@ h2 { font-size: 1.6em; }
 .chip.on { background: var(--sun); }
 .namerow { display: grid; grid-template-columns: 6.2em 1fr auto; gap: 0.6em; align-items: center; }
 #nameIn { font: 800 1em var(--font-body); border: 0.15em solid var(--ink); border-radius: 0.6em; padding: 0.35em 0.6em; min-width: 0; color: var(--ink); background: #fff; }
-.opts > .btn.primary { align-self: flex-start; margin-top: 0.3em; }
+
 
 .panel { min-width: 22em; max-width: 40em; display: flex; flex-direction: column; gap: 0.8em; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1em; }
@@ -182,20 +224,25 @@ h2 { font-size: 1.6em; }
 #stage.compact #copyBtn { top: 5.6em; }
 /* phones: windows use bigger type and touch targets (they scroll when they do not fit) */
 #stage.compact .modal { font-size: 1.36em; padding: 0.4em; }
-#stage.compact .creator { gap: 0.8em; align-items: flex-start; }
-#stage.compact .preview { position: sticky; top: 0.2em; }
-#stage.compact .chip { padding: 0.8em 1em; }
-#stage.compact .sw { width: 2.5em; height: 2.5em; }
-#stage.compact .modal .btn { padding: 0.75em 1.2em; }
-#stage.compact .tab { padding: 0.7em 1.1em; }
-/* the main button of a long window (Set sail, Save look) stays in view while the options scroll */
-#stage.compact .opts > .btn.primary { position: sticky; bottom: 0.2em; z-index: 2; box-shadow: 0 0.2em 0 var(--ink), 0 0 0 0.5em var(--paper); }
+#stage.compact .modal.title { font-size: 1em; padding: 0; }
+#stage.compact .creator-modal { font-size: 1.1em; }
+#stage.compact .opts { padding:.8em; gap:.42em; }
+#stage.compact .preview { padding:.7em .4em; }
+#stage.compact .turntable .btn { padding: .48em .61em; }
+#stage.compact .sw { width: 2.4em; height: 2.4em; }
+#stage.compact .chip { padding: .5em .72em; }
+#stage.compact .creator .opt { grid-template-columns:1fr; gap:.36em; }
+#stage.compact .opts h2 { font-size:1.05em; }
+#stage.compact .creator .namerow { grid-template-columns: 1fr auto; }
+#stage.compact .namerow label { position:absolute; clip-path: inset(100%); }
+@media (max-width: 570px), (max-height: 338px) {
+  .title-card { font-size:.73em; }
+  .creator { font-size:.85em; }
+  .preview .port-mark { display:none; }
+  .crew { max-height:5em; overflow:auto; }
+  #pv { min-height:0; }
+}
 .modal.more::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.6em; background: linear-gradient(rgba(8,20,36,0), rgba(8,20,36,.6)); pointer-events: none; }
-
-.modal.title { background: linear-gradient(180deg, rgba(8,20,36,0) 30%, rgba(8,20,36,.45) 100%); }
-.title-card .logo { animation: bob 3.2s ease-in-out infinite; }
-@keyframes bob { 50% { transform: translateY(-0.15em) rotate(-1deg); } }
-.keys b { font-weight: 800; }
 
 /* tabs */
 .tabs { display: flex; gap: 0.4em; }
@@ -295,7 +342,7 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0.1em 0.4em; margin: 0 0
 
 <div id="app">
   <div id="stage">
-    <canvas id="game" aria-label="Driftwind Isles game view"></canvas>
+    <canvas id="game" aria-label="Sloptropica game view"></canvas>
     <div id="hud" hidden>
       <div id="place" hidden><span id="placeIsland"></span><span id="placeScene"></span><span id="placeGoal" hidden></span></div>
       <div class="hud-btns">
@@ -303,11 +350,13 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0.1em 0.4em; margin: 0 0
         <button class="btn power" id="btnPower" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Power</span></button>
         <button class="btn" id="btnBag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span>Bag</span></button>
         <button class="btn" id="btnLog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg><span>Journal</span></button>
+        <button class="btn primary" id="btnRace" hidden>Sky Rally</button>
         <button class="btn" id="btnMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Map</span></button>
         <button class="btn" id="btnAccount"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.4 3.1-5.2 7-5.2s6.2 1.8 7 5.2"/></svg><span>Account</span></button>
         <button class="btn" id="btnSound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg><span>Sound on</span></button>
       </div>
     </div>
+    <button class="btn small" id="pauseFlight" hidden>Ⅱ Pause</button>
     <div id="toast" hidden></div>
     <button class="btn small" id="copyBtn" hidden>Copy outfit</button>
     <div id="modal" class="modal" hidden><div id="modalBody"></div></div>

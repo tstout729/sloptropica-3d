@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the public website into web/site/ (index.html plus icons and the share picture).
-# usage: web/build-web.sh [site url]     then publish with: cd web/site && vercel deploy --prod --scope trevor-6113s-projects
+# usage: web/build-web.sh [site url]
 cd "$(dirname "$0")/.." || exit 1
 URL=${1:-https://sloptropica.org}
 ./build.sh dist/driftwind-isles.html >/dev/null || exit 1

@@ -46,7 +46,7 @@ function storyFixSave() {
 function cutscene(steps, onDone) {
   if (STORY.cut) { STORY.cut.steps.push(...steps); if (onDone) { const p = STORY.cut.onDone; STORY.cut.onDone = () => { if (p) p(); onDone(); }; } return; }
   STORY.cut = { steps: steps.slice(), i: -1, wait: 0, until: null, untilT: 0, onDone };
-  P.target = null; P.pending = null; for (const k in keys) keys[k] = false; jumpQueued = false;
+  P.target = null; P.pending = null; clearMovement();
   cutNext();
 }
 function cutActive() { return !!STORY.cut; }

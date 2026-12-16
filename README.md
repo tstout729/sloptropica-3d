@@ -4,6 +4,8 @@ Sloptropica is a browser-based 3D island adventure built around a Three.js diora
 
 ## Build
 
+Use Node.js 24 or newer and Python 3. The build inlines the flight simulator using Node’s built-in TypeScript support. Run the movement and flight tests with `node --test tests/*.test.mts`.
+
 ```sh
 ./build.sh dist/sloptropica.html
 web/build-web.sh https://sloptropica.org
@@ -19,7 +21,13 @@ Apply [supabase/migrations/202612120001_sloptropica_accounts.sql](supabase/migra
 
 ## Character creator
 
-The creator exposes three tabs. Face controls include eye color and monocle glasses. Clothes includes the expanded 3D hat, hair and accessory library plus shoes. Build adds body shapes, brows, lips, beard and mustache. These fields are already rendered by the sculpted 3D avatar rig and survive local and cloud saves.
+Choose Courier, Diver, Scout or Stargazer as a starting point. Drag the preview to turn the character or use Close-up to inspect expressions. Scarves can be worn with other accessories. The creator exposes three tabs. Face controls include eye color and monocle glasses. Clothes includes the expanded 3D hat, hair and accessory library plus shoes. Build adds body shapes, brows, lips, beard and mustache. These fields are already rendered by the sculpted 3D avatar rig and survive local and cloud saves.
+
+## Sky Rally
+
+Practice from the title screen or enter from the map with an adventure save. Hold Space, the mouse button or a finger on the screen to rise. Release to dive. Aim the flying fish at the stars. Center hits and consecutive rings earn extra points. Escape pauses a flight.
+
+Fly through eight of the twelve rings in an adventure to unlock Sky Ace in the closet and earn 50 coins once per save. Practice records stay on the device and leave adventure progress untouched.
 
 ## Rendering checks
 
