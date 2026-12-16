@@ -4,7 +4,7 @@ Sloptropica is a browser-based 3D island adventure built around a Three.js diora
 
 ## Build
 
-Use Node.js 24 or newer and Python 3. The build inlines the flight simulator using Node’s built-in TypeScript support. Run the movement and flight tests with `node --test tests/*.test.mts`.
+Use Node.js 24 or newer and Python 3. The build inlines the flight, tide, chart and tow simulations using Node’s built-in TypeScript support. Run the simulation and story tests with `node --test tests/*.test.mts`.
 
 ```sh
 ./build.sh dist/sloptropica.html
@@ -22,6 +22,14 @@ Apply [supabase/migrations/202612120001_sloptropica_accounts.sql](supabase/migra
 ## Character creator
 
 Choose Courier, Diver, Scout or Stargazer as a starting point. Drag the preview to turn the character or use Close-up to inspect expressions. Scarves can be worn with other accessories. The creator exposes three tabs. Face controls include eye color and monocle glasses. Clothes includes the expanded 3D hat, hair and accessory library plus shoes. Build adds body shapes, brows, lips, beard and mustache. These fields are already rendered by the sculpted 3D avatar rig and survive local and cloud saves.
+
+## Island stories
+
+Ask Captain Wren to see the ticket, or open **Journal → Stories** on an existing save. The ticket says Pier Six, but the map ends at Five. Wins at the Gull’s Nest add clues to the chart. Find the channel to unlock **Map → Sky Rally → Rescue flight**. Land at the yellow flag to bring passengers home. The pilots can carry one secret message from a stamped island and help with a tow in the finale.
+
+The Journal starts with an objective. Open a single clue or enable step-by-step directions. Each stamp unlocks a replayable puzzle in Stories, including stamps earned on earlier saves. The landing cards give estimates. Time under each stamp counts play and puzzles from this update until the stamp is earned. It excludes replays, menus, hidden tabs and inactivity after a minute.
+
+See the [story guide](src/SAGA.md) for alternate paths and spoilers.
 
 ## Sky Rally
 

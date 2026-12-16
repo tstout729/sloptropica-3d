@@ -272,15 +272,36 @@ function queueToast(msg, item) { STORY.toastQ.push([msg, item]); }
 function toastPump() { if (!STORY.toastQ.length || !UI.toast || !UI.toast.hidden) return; const [m, it] = STORY.toastQ.shift(); toast(m, it); }
 
 // ---------------- goal tracker + quest announcements ----------------
+// Time to first stamp, stored only with the player's save. Use real elapsed
+// seconds rather than the capped physics step. A background tab can skip frames.
+let islandInputAt = performance.now();
+for (const event of ['pointerdown', 'keydown']) {
+  window.addEventListener(event, () => { islandInputAt = performance.now(); }, true);
+}
+function trackIslandTime(now, elapsed) {
+  if (mode !== 'play' || !S || !scene || scene.island !== S.island || S.stamps.includes(S.island) ||
+      ISLANDS[S.island]?.hub || document.hidden || elapsed <= 0 || elapsed > 1 || now - islandInputAt > 60000 ||
+      (modalOpen() && (!activePuzzle || activePuzzle.def.replay))) return;
+  S.islandSeconds ??= {};
+  S.islandSeconds[S.island] = (S.islandSeconds[S.island] || 0) + elapsed;
+}
+function islandTime(id) {
+  const seconds = S.islandSeconds?.[id];
+  if (!seconds) return '';
+  const minutes = Math.floor(seconds / 60);
+  return minutes >= 60 ? Math.floor(minutes / 60) + ' h ' + minutes % 60 + ' min' :
+    minutes ? minutes + ' min' : 'Under 1 min';
+}
+
 function goalTick(dt) {
   STORY.goalT -= dt; if (STORY.goalT > 0) return; STORY.goalT = 0.5;
   const el = $('placeGoal'); const I = scene && ISLANDS[scene.island];
-  let g = ''; try { g = I && I.goal ? I.goal() : ''; } catch (e) { }
+  let g = ''; try { g = islandObjective(I); } catch (e) { }
   if (el) { el.textContent = g ? `Goal: ${g}` : ''; el.hidden = !g || mode !== 'play'; }
   if (!I || !I.quests) return;
   let qs = []; try { qs = I.quests() || []; } catch (e) { return; }
   if (STORY.qisl !== scene.island || !STORY.qsnap) { STORY.qisl = scene.island; STORY.qsnap = new Set(qs.map((q) => q.name)); return; }
-  for (const q of qs) if (!STORY.qsnap.has(q.name)) { STORY.qsnap.add(q.name); if (!q.done) queueToast(/^(side )?quest:/i.test(q.name) ? `New ${q.name[0].toLowerCase()}${q.name.slice(1)}` : `New quest: ${q.name}`); }
+  for (const q of qs) if (!STORY.qsnap.has(q.name)) { STORY.qsnap.add(q.name); if (!q.done && F('showDirections')) queueToast(/^(side )?quest:/i.test(q.name) ? `New ${q.name[0].toLowerCase()}${q.name.slice(1)}` : `New quest: ${q.name}`); }
 }
 
 // ---------------- per-frame hooks (called from main.js) ----------------

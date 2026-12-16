@@ -72,8 +72,17 @@ function openModal(html, cls = '', onClose) {
   const first = UI.modalBody.querySelector('[autofocus], .btn.primary, button, input'); if (first) setTimeout(() => first.focus({ preventScroll: true }), 30);
 }
 function closeModal() {
+  // Closing the celebration early is equivalent to waiting for it. Capture the
+  // winning instance before clearing the modal so a delayed callback cannot pay twice.
+  const win = activePuzzle?.solved ? activePuzzle : null;
   UI.modal.hidden = true; UI.modalBody.innerHTML = ''; paused = !!dlg; activePuzzle = null; activeComic = null;
   const f = modalOnClose; modalOnClose = null; if (f) f();
+  if (win) {
+    if (win.def.solvedFlag) S.flags[win.def.solvedFlag] = true;
+    win.def.onSolve?.(win.st);
+    if (!win.def.replay) saveGame();
+    updateHud();
+  }
 }
 function modalOpen() { return !UI.modal.hidden; }
 
@@ -116,10 +125,15 @@ function checkPuzzle() {
   const p = activePuzzle; if (!p || p.solved) return;
   if (p.def.check && p.def.check(p.st)) {
     p.solved = true; sfx('solve');
-    setTimeout(() => { if (activePuzzle !== p) return; closeModal(); if (p.def.solvedFlag) S.flags[p.def.solvedFlag] = true; if (p.def.onSolve) p.def.onSolve(p.st); saveGame(); updateHud(); }, p.def.solveDelay ?? 900);
+    $('bPzClose').textContent = 'Continue';
+    setTimeout(() => { if (activePuzzle === p) closeModal(); }, p.def.solveDelay ?? 900);
   }
 }
-function puzzleKey(code) { if (activePuzzle && activePuzzle.def.key) { activePuzzle.def.key(code, activePuzzle.st); checkPuzzle(); return true; } return false; }
+function puzzleKey(code) {
+  if (!activePuzzle?.def.key || code === 'Escape') return false;
+  if (!activePuzzle.solved) { activePuzzle.def.key(code, activePuzzle.st); checkPuzzle(); }
+  return true;
+}
 function drawPuzzleFrame(dt) {
   const p = activePuzzle; if (!p || !p.cv.isConnected) return;
   p.t += dt;
@@ -222,6 +236,19 @@ function openBag() {
 
 // ---------------- journal (quests, secrets, stamps) ----------------
 const ISLAND_ORDER = () => Object.keys(ISLANDS).filter((id) => !ISLANDS[id].hub).sort((a, b) => (ISLANDS[a].order || 0) - (ISLANDS[b].order || 0));
+function islandObjective(island) {
+  return (!F('showDirections') && island?.objective?.()) || island?.goal?.() || '';
+}
+function journalTasks(tasks, label, guided) {
+  if (!tasks.length) return '';
+  const rows = tasks.map(q => {
+    const name = `<strong>${esc(q.name)}</strong>`;
+    const hint = !q.done && q.hint ? esc(q.hint) : '';
+    const text = hint && !guided ? `<details><summary>${name}</summary>${hint}</details>` : `<span>${name} ${hint}</span>`;
+    return `<li class="${q.done ? 'done' : ''}"><span class="tick">${q.done ? '✓' : ''}</span>${text}</li>`;
+  }).join('');
+  return `<details class="case-notes" ${guided ? 'open' : ''}><summary>${label} · ${tasks.filter(q => q.done).length} / ${tasks.length}</summary><ul class="quests">${rows}</ul></details>`;
+}
 function openJournal(tab) {
   if (dlg || !S) return;
   if (typeof storyFixSave === 'function') storyFixSave();
@@ -232,16 +259,22 @@ function openJournal(tab) {
   const quests = I && I.quests ? I.quests() : [];
   const secretsFound = isl ? Object.keys(S.collected).filter((k) => k.startsWith('secret_' + isl)).length : 0;
   const all = ISLAND_ORDER();
+  const guided = F('showDirections');
+  const direction = I?.goal?.() || '';
+  const objective = islandObjective(I);
   const bonus = I && I.bonus && S.stamps.includes(isl) ? I.bonus() : [];
   openModal(`<div class="panel journal"><div class="panel-head"><h2>${esc(S.name)}’s journal</h2><button class="btn small" id="bClose">Close</button></div>
     ${journalTabs('island')}
-    ${I && !I.hub ? `<section class="j-isl" style="--ic:${I.stampColor}"><p class="eyebrow">${esc(I.name)}</p>
-      <p class="goal"><strong>Goal:</strong> ${esc(I.goal ? I.goal() : '')}</p>
-      ${quests.length ? `<ul class="quests">${quests.map((q) => `<li class="${q.done ? 'done' : ''}"><span class="tick">${q.done ? '✓' : ''}</span><span><strong>${esc(q.name)}</strong>${q.done ? '' : (q.hint ? ` — ${esc(q.hint)}` : '')}</span></li>`).join('')}</ul>` : ''}
-      ${bonus.length ? `<p class="eyebrow">Bonus quests</p><ul class="quests">${bonus.map((q) => `<li class="${q.done ? 'done' : ''}"><span class="tick">${q.done ? '✓' : ''}</span><span><strong>${esc(q.name)}</strong>${q.done ? '' : (q.hint ? ` — ${esc(q.hint)}` : '')}</span></li>`).join('')}</ul>` : ''}
-      <p class="secrets">Secrets found: <strong>${secretsFound} of ${I.secrets || 0}</strong></p></section>` : `<p class="goal">Pick an island on the map to start a new adventure.</p>`}
+    ${I ? `<section class="j-isl" style="--ic:${I.stampColor || '#188583'}"><p class="eyebrow">${esc(I.name)}</p>
+      <p class="goal">${esc(objective)}</p>
+      ${!guided && direction && objective !== direction ? `<details><summary>Point me in the right direction</summary>${esc(direction)}</details>` : ''}
+      <label class="guide-toggle"><input id="directions" type="checkbox" ${guided ? 'checked' : ''}> Show step-by-step directions</label>
+      ${journalTasks(quests, 'Clues & errands', guided)}
+      ${journalTasks(bonus, 'Bonus quests', guided)}
+      <p class="secrets">Secrets found · ${secretsFound} of ${I.secrets || 0}</p></section>` : ''}
     <p class="eyebrow">Island stamps · ${S.stamps.length} of ${all.length}</p>
-    <div class="stamps">${all.map((id) => `<div class="stamp ${S.stamps.includes(id) ? 'got' : ''}"><canvas width="200" height="200" data-id="${id}"></canvas><strong>${esc(ISLANDS[id].name)}</strong></div>`).join('')}</div>
+    <div class="stamps">${all.map((id) => `<div class="stamp ${S.stamps.includes(id) ? 'got' : ''}"><canvas width="200" height="200" data-id="${id}"></canvas><strong>${esc(ISLANDS[id].name)}</strong>${islandTime(id) ? '<small>' + islandTime(id) + '</small>' : ''}</div>`).join('')}</div>
+    <p class="secrets">Times track active play toward each stamp from this update onward.</p>
     <div class="row left">${mode === 'play' ? '<button class="btn" id="bCloset">Closet</button>' : ''}<button class="btn" id="bErase">Start over</button></div></div>`, 'journal-modal');
   UI.modalBody.querySelectorAll('.stamp canvas').forEach((cv) => {
     const c = cv.getContext('2d'); c.translate(100, 100);
@@ -249,6 +282,7 @@ function openJournal(tab) {
     else { c.setLineDash([10, 8]); circ(c, 0, 0, 86); c.lineWidth = 4; c.strokeStyle = 'rgba(34,28,53,.25)'; c.stroke(); c.fillStyle = 'rgba(34,28,53,.3)'; c.font = '800 64px Sniglet, Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, 4); }
   });
   $('bClose').onclick = closeModal; journalTabWire();
+  if ($('directions')) $('directions').onchange = (e) => { setF('showDirections', e.target.checked); STORY.goalT = 0; openJournal(); };
   if ($('bCloset')) $('bCloset').onclick = openCloset;
   $('bErase').onclick = () => {
     const r = UI.modalBody.querySelector('.journal .row');
@@ -350,7 +384,8 @@ function awardStamp(id) {
     const note = typeof mapNote === 'function' ? mapNote() : null; // the story may have somewhere to send the player next
     setTimeout(() => {
       openModal(`<div class="award"><canvas id="stampCv" width="300" height="300"></canvas>
-        <p class="eyebrow">Island complete</p><h2>${esc(I.name)}</h2>
+        <p class="eyebrow">Island complete${islandTime(id) ? ' · ' + islandTime(id) : ''}</p><h2>${esc(I.name)}</h2>
+        ${I.encore ? '<p>Replay “' + esc(I.encore().title) + '” in Journal → Stories.</p>' : ''}
         <p class="reward"><span><i class="coin-ico"></i> +${coins} coins</span>${I.rewardOutfit ? `<span>New outfit: ${esc(OUTFITS[I.rewardOutfit].name)}</span>` : ''}</p>
         <p>${note ? esc(note) : done >= n ? `Every stamp collected! ${esc(S.name)}, you’re the most famous traveler in the Driftwind chain.` : `${n - done} more island${n - done > 1 ? 's' : ''} to go. Hop on the Kitefish whenever you’re ready.`}</p>
         <div class="row"><button class="btn big primary" id="bAw">Keep exploring</button><button class="btn big" id="bAwMap">Open the map</button></div></div>`, 'award-modal');
@@ -365,13 +400,21 @@ function awardStamp(id) {
 
 // ---------------- journal tabs: album, Gale Files, powers & pets, badges ----------------
 function journalTabs(on) {
-  const t = [['island', 'Island'], ['album', 'Photo album'], ['files', 'Gale Files'], ['kit', 'Powers & pets'], ['badges', 'Badges'], ['help', 'Controls']];
+  const t = [['island', 'Island'], ['stories', 'Stories'], ['album', 'Photo album'], ['files', 'Gale Files'], ['kit', 'Powers & pets'], ['badges', 'Badges'], ['help', 'Controls']];
   return `<div class="jtabs">${t.map(([k, l]) => `<button class="btn small ${k === on ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
 }
 function journalTabWire() { UI.modalBody.querySelectorAll('.jtabs [data-tab]').forEach((b) => { b.onclick = () => { sfx('page'); openJournal(b.dataset.tab); }; }); }
 function openJournalTab(tab) {
   let body = '';
-  if (tab === 'album') {
+  if (tab === 'stories') {
+    const episodes = ISLAND_ORDER().filter(id => ISLANDS[id].encore && S.stamps.includes(id));
+    body = `<p class="eyebrow">The missing pier</p><p class="goal">${esc(harborReport())}</p>
+      <div class="row left"><button id="chart" class="btn primary">${F('hub_channel') ? 'View' : 'Investigate'} the chart</button></div>
+      ${ISLANDS.crown ? crownReturnMail() : ''}
+      <p class="eyebrow">Play a story again</p>
+      <p class="goal">Each stamp unlocks a scene here. Your choices in a replay leave the adventure as you saved it.</p>
+      <div class="encores">${episodes.map(id => `<button class="btn" data-replay="${id}"><span>${esc(ISLANDS[id].name)}</span>${esc(ISLANDS[id].encore().title)}</button>`).join('')}</div>`;
+  } else if (tab === 'album') {
     const al = (typeof albumLoad === 'function' ? albumLoad() : []).filter((p) => !p.owner || p.owner === S.name);
     body = al.length ? `<div class="album">${al.map((p, i) => `<figure style="--r:${((i * 37) % 7 - 3) * 0.6}deg"><img src="${p.img}" alt="${esc(p.caption)}"><figcaption>${esc(p.caption)}<small>${esc((ISLANDS[p.island] || {}).name || '')} · ${esc(p.place || '')}</small></figcaption></figure>`).join('')}</div>`
       : `<p class="empty">No photos yet. Big story moments are photographed for you automatically.</p>`;
@@ -410,6 +453,17 @@ function openJournalTab(tab) {
   }
   openModal(`<div class="panel journal"><div class="panel-head"><h2>${esc(S.name)}’s journal</h2><button class="btn small" id="bClose">Close</button></div>${journalTabs(tab)}${body}</div>`, 'journal-modal');
   $('bClose').onclick = closeModal; journalTabWire();
+  if ($('chart')) $('chart').onclick = () => openPuzzle(harborChart());
+  UI.modalBody.querySelectorAll('[data-signal]').forEach(b => {
+    b.onclick = () => { setF('hub_return', b.dataset.signal); sfx('page'); openJournal('stories'); };
+  });
+  UI.modalBody.querySelectorAll('[data-replay]').forEach(b => {
+    b.onclick = () => {
+      const def = ISLANDS[b.dataset.replay].encore();
+      openPuzzle({ ...def, replay: true, solvedFlag: null, onSolve: () => { toast('Encore complete!'); openJournal('stories'); },
+        onClose: null });
+    };
+  });
   UI.modalBody.querySelectorAll('[data-file]').forEach((b) => { b.onclick = () => { const f = SAGA[b.dataset.file]; openNote({ title: f.title, style: f.style || 'paper', text: f.text }); }; });
   UI.modalBody.querySelectorAll('[data-power]').forEach((b) => { b.onclick = () => { S.power = b.dataset.power; saveGame(); sfx('get'); updatePowerBtn(); openJournal('kit'); }; });
   UI.modalBody.querySelectorAll('[data-pet]').forEach((b) => { b.onclick = () => { S.pet = b.dataset.pet || null; PET.sid = null; saveGame(); sfx('pop'); openJournal('kit'); }; });

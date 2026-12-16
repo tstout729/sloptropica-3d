@@ -3507,7 +3507,9 @@ function frostPanelPuzzle() {
     onSolve() {
       sfx('chug'); shake(4, 0.5);
       say([[null, 'The bull wheel creaks, groans… and begins to turn. The cable hums. Gondola No. 7 rocks gently on its hanger.'],
-        ['Ziggy', 'SHE’S RUNNING! You did it! You’re a cable car genius!', { mood: 'happy' }],
+        ['Ziggy', 'SHE’S RUNNING! Good old Seven. Only cabin on the mountain.', { mood: 'happy' }],
+        ['me', 'Then what’s Cabin Zero?'],
+        ['Ziggy', 'Someone ordered a private line once. The Sun Hotel. But I can see every cable from here. There’s only mine.'],
         ['Professor Thistlecog', 'All aboard! I’m coming too. It’s my weather engine, and I want to be there when we fix it.']]);
     },
   };
@@ -6520,10 +6522,10 @@ const frostGlideOn = () => typeof hasPower === 'function' && hasPower('frost_gli
 
 Object.assign(ISLANDS.frost, {
   start: 'frost_crash', spawn: { x: 380, y: 460 }, map: { x: 760, y: 405 }, secrets: 13,
-  tag: 'A snowy mountain, a sneezing weather engine and a very suspicious scientist.',
-  intro: 'High on Frostgear Peak, the weather engine Nimbus keeps the islands’ skies sensible. But its tuning crystal has gone missing, the mountain is buried in blizzards, and a snow imp called Flurry is having far too much fun. Climb the mountain, warm a yeti, ride the cable car and fix the weather. And keep an eye on the friendly new scientist in town.',
+  tag: 'The lift operator swears there’s only one gondola. Who called from the other one?',
+  intro: 'A voice cuts through the static on your way to Frostgear Peak. “Cabin Zero calling. Does anybody see us?” A small cloud winds up a very large snowball. There’s just time to duck.',
   length: 'About 45 minutes',
-  goal: () => frostGoal3(), quests: () => frostQuests3(), bonus: () => frostBonus3(),
+  goal: frostGoal3, objective: frostObjective, encore: () => frostRescuePuzzle(), quests: frostQuests3, bonus: frostBonus3,
 });
 // Once Sleet has set the avalanche off, it has to be outrun before anything else. Landing on the island, loading a save
 // or walking into any other Frostgear scene in that state goes straight back to the top of the run (see frostWrapEnter).
@@ -6709,7 +6711,10 @@ function frostHookStart() {
   setForm({ name: 'aboard the Kitefish', model3d: () => () => {}, draw: () => {}, noPet: true });
   cutscene([
     { wait: 1.4 },
-    { say: [[null, 'Frostgear Peak at last! The Kitefish bucks and shudders through the swirling snow.'], ['Flurry', 'Ooh, a BIRDIE! Wanna play a game? It’s called BOWLING!', { mood: 'smug' }], ['me', 'Uh-oh.']] },
+    { say: [[null, 'Frostgear Peak at last! The Kitefish bucks and shudders through the swirling snow.'],
+      ['Pipkin', 'Cabin Zero calling. Mum says to try every channel. Can anybody see us?'],
+      ['me', 'Hang on! I’ll try to get a little closer.'],
+      ['Flurry', 'Ooh, a BIRDIE! Wanna play a game? It’s called BOWLING!', { mood: 'smug' }], ['me', 'Uh-oh.']] },
     { do: () => { frostHook.ph = 'blow'; frostHook.t = 0; sfx('whoosh'); shake(8, 0.6); flash('#eef6ff', 0.5); } },
     { wait: 1.35 },
     { do: () => { shake(18, 0.8); sfx('thud'); sfx('crack'); burst(230, 420, ['#ffffff', '#dfeaff', '#ffc94a'], 36, 460); } },
@@ -6790,7 +6795,9 @@ function frostMeetSleet() {
     { walk: 'Professor Sleet', to: 1860, speed: 150 },
     { say: [
       ['Professor Sleet', 'Hallo there! Goodness, what a landing. I saw the whole thing through my, ah, scientific binoculars.', { mood: 'happy' }],
-      ['Professor Sleet', 'Professor Sleet. Visiting scientist. Weather is my speciality. I arrived on Tuesday. The crystal went missing on Wednesday. Terrible timing, what?'],
+      ['Professor Sleet', 'Professor Sleet. Visiting scientist. And what a nuisance about that radio.'],
+      ['me', 'You heard the family in Cabin Zero?'],
+      ['Professor Sleet', 'A reflection! I mean, an echo. One of those mountain things. I’d turn that radio off.'],
       { choices: [
         ['Did you see that snow imp?', [['Professor Sleet', 'The little cloud? Never seen it before in my life. Awful creature. Simply awful. Shall we move on?']]],
         ['What are you studying?', [['Professor Sleet', 'Weather! Readings! Numbers! Very sciency. I write them ALL down on my clipboard. Every single one.']]],
@@ -6812,7 +6819,7 @@ function frostAccuseChoices() {
     ['Professor Thistlecog', 'Sleet? A FAKE? Nonsense! He has a clipboard! And a lab coat! And a very confident walk!'],
     ['me', 'His weather readings are all blank. He’s hiding something round under that patch. And he can’t stand cocoa.'],
     ['Professor Thistlecog', '…Can’t stand COCOA? Hmm. That IS suspicious. Every real scientist runs on cocoa.'],
-    ['Professor Thistlecog', 'Still, we mustn’t accuse people without proof. Keep your eyes open, young detective. I’ll keep my spectacles on him.'],
+    ['Professor Thistlecog', 'I’ll mark the emergency release inside my storm dome. If he tries to draw power, look for my red ribbon.'],
     () => { setF('frost_accused'); badge('frost_b_sharp'); }]]];
 }
 function frostSleetTalk() {
@@ -6853,10 +6860,13 @@ function frostReadingsNote() {
   const hettie = SCENES.frost_lodge.actors.find((a) => a.name === 'Hettie'), ht = hettie.talk;
   hettie.talk = function () {
     if (F('frost_met_sleet') && !F('frost_clue_cocoa') && !F('frost_twist')) {
-      say([['Hettie', 'That new Professor Sleet came in for supper. I gave him a mug of Avalanche Cocoa, on the house.'], ['Hettie', 'He spat it straight into my geraniums! Said he “can’t ABIDE cocoa”. Who can’t abide COCOA?!', { mood: 'sad' }], () => setF('frost_clue_cocoa')], () => ht.call(this));
+      say([['Hettie', 'Three mugs for Cabin Zero, still on my counter. I asked Professor Sleet if they’d be back before the cocoa cooled.'], ['Hettie', 'He emptied all three into my geraniums. Said he “can’t abide cocoa”. Darling, those weren’t YOURS.', { mood: 'sad' }], () => setF('frost_clue_cocoa')], () => ht.call(this));
       return;
     }
     if (F('frost_avalanche') && !F('frost_clear')) { say([['Hettie', 'An AVALANCHE! It stopped right at my back door. I’ve made it into a very large snow-cone. Now go and sort out that dreadful Sleet!']]); return; }
+    if (F('frost_home') && !F('frost_hot_mugs')) {
+      say([['Hettie', 'Three clean mugs. They came in to thank me. There’s a fourth one under the counter, {name}. For the pilot.'], () => setF('frost_hot_mugs')]); return;
+    }
     ht.call(this);
   };
 })();
@@ -7381,6 +7391,7 @@ SCENES.frost_core = {
   onEnter() {
     if (F('frost_sleet_beaten')) { frostCore.state = 'crashed'; frostCore.sleetUp = false; frostCore.x = 900; frostCore.y = 430; return; }
     frostCoreReset(); projectiles = [];
+    let release = false;
     cutscene([
       { cam: 750, y: 200, t: 1.0 },
       { say: [[null, 'Inside Nimbus’s dome, a storm spins around a cage of brass. At its heart, the Windstone throbs an angry blue.'],
@@ -7388,9 +7399,19 @@ SCENES.frost_core = {
         ['Agent Sleet', 'Well, well! The gliding gremlin and the traitor puff. Welcome to my Storm Core!', { mood: 'smug' }],
         ['Agent Sleet', 'Feel that pressure climbing? The tighter Nimbus winds up, the brighter its Windstone will FLARE.'],
         ['Agent Sleet', 'Would you like a front-row seat? Of course you would.'],
-        ['Flurry', 'Steam melts his ice shield! Open a thaw valve when he swoops low over it!']] },
+        ['Flurry', 'Steam melts his ice shield! Open a thaw valve when he swoops low over it!'],
+        ...(F('frost_accused') ? [
+          [null, 'A red ribbon flutters from the pod’s power cable. Professor Thistlecog listened.'],
+          { choices: [
+            ['Pull the emergency release.', [[null, 'One tug and a whole knot of cables comes loose. The propeller slows to a lazy tick.'], () => { release = true; }]],
+            ['I’ll take him on with the valves!', []],
+          ] },
+        ] : [])] },
       { cam: null },
-    ], () => { bossBar({ name: 'Agent Sleet’s Storm Pod', max: 6, col: '#7fd0ff' }); frostCore.state = 'roam'; frostCore.roamT = 2.5; });
+    ], () => {
+      if (release) { frostCoreBeaten(); return; }
+      bossBar({ name: 'Agent Sleet’s Storm Pod', max: 6, col: '#7fd0ff' }); frostCore.state = 'roam'; frostCore.roamT = 2.5;
+    });
   },
   onExit() { projectiles = []; bossBar(null); },
   actors: [
@@ -7512,7 +7533,156 @@ function frostSiphon2D(c, t, full) {
   c.fillStyle = full ? `rgba(140,220,255,${0.75 + Math.sin(t * 4) * 0.15})` : 'rgba(200,220,240,.35)'; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
   rr(c, -20, -12, 40, 12, 3); fs(c, '#c9a24a', 2.5); frostGaleEmblem(c, 0, -90, 8);
 }
-// The ending is told in four parts, and each part is skipped once its own flag is saved: (1) the sky clears,
+// A passenger can vanish in plain sight on a sunny mountain. Read the landscape,
+// dust the mirrors, then pilot two different flights across the same six gaps.
+function frostRescuePuzzle(leg = 0, checkpoint) {
+  const ground = [0, 1, 1, 2, 1, 2, 2];
+  const storms = (back) => back ? [[1, 3], [2, 2], [3, 3], [4, 2], [4, 3]] : [[1, 3], [2, 2], [3, 3], [4, 2]];
+  const X = (i) => 68 + 100 * i, Y = (j) => 286 - 64 * j;
+  const arrival = ['The radio crackles. “We see two firs below us. The sun is on our left.”',
+    'Snow on a second cable! Fly right to Cabin Zero. Avoid the storm clouds.',
+    'Passengers aboard. A new cloud! Fly left to the lodge. Steam is limited.'];
+  function enter(st, n) {
+    st.leg = n; st.x = n === 2 ? 6 : 0; st.y = n === 2 ? 2 : 0;
+    st.steam = 1; st.trail = []; st.msg = arrival[n];
+    if (checkpoint) checkpoint(n);
+    sfx('magic');
+  }
+  function move(st, i) {
+    if (st.done) return;
+    if (st.leg === 0) {
+      if (i === 2) { enter(st, 1); return; }
+      if (i < 2) {
+        st.dust = i;
+        st.msg = i ? 'Two firs, but the sun is on the right. No tracks in the sky.' : 'The snow catches on one tall fir. No cable here.';
+        sfx('whoosh');
+      }
+      return;
+    }
+    const back = st.leg === 2, x = st.x + (back ? -1 : 1), y = st.y + 1 - i;
+    if (i === 3) {
+      const last = st.trail.pop();
+      if (last) { st.glide = null; Object.assign(st, last); st.msg = 'Back one gust. Try a different height.'; sfx('tick'); }
+      else st.msg = 'This is the start of this flight.';
+      return;
+    }
+    const fail = (msg) => { st.msg = msg; sfx('bong'); };
+    if (back && i === 0 && !st.steam) return fail('Out of steam. Undo a gust to change where you use it.');
+    if (y < ground[x]) return fail('That gust would send us into the ridge. Choose a higher route.');
+    if (y > 3) return fail('Above the flight ceiling. We can’t go higher.');
+    if (storms(back).some(([a, b]) => a === x && b === y)) return fail('Thundercloud! Go around it. Undo works all the way back.');
+    if (x === 6 && y !== 2) return fail('Too high to dock. Line up with the cabin.');
+    if (x === 0 && y !== 0) return fail('We must land by the lodge door. Start descending earlier.');
+    st.glide = { x: st.x, y: st.y, start: st.now || 0 };
+    st.trail.push({ x: st.x, y: st.y, steam: st.steam });
+    if (back && i === 0) st.steam--;
+    st.x = x; st.y = y; sfx('whoosh');
+    st.msg = back ? 'The load pulls us down. Only steam can lift the cabin.' : 'Catch the cabin at the far end of the snow trail.';
+    if (x === 6) enter(st, 2);
+    if (x === 0) { st.done = true; st.msg = 'Home! Four little hands draw hearts in the steamed-up windows.'; }
+  }
+  return {
+    title: 'The invisible gondola', w: 736, h: 452, solveDelay: 1400,
+    hint: 'Dust a slope with snow. Then fly one column per gust. The white dots show open sky. Use the buttons or keys 1–3 and U to undo.',
+    init: () => ({ leg, x: leg === 2 ? 6 : 0, y: leg === 2 ? 2 : 0, steam: 1, trail: [], done: false, msg: arrival[leg] }),
+    draw(c, st, t) {
+      const back = st.leg === 2; st.now = t;
+      c.fillStyle = vgrad(c, 0, 352, ['#4e88bd', '#f3bfac', '#fff0d7']); c.fillRect(0, 0, 736, 452);
+      for (const r of [47, 38, 30]) { circ(c, 488, 100, r); c.fillStyle = r === 30 ? '#fffbd9' : '#fff7bc55'; c.fill(); }
+      for (let i = 0; i < 12; i++) {
+        const x = i * 71, y = 148 + hash(i + 7) * 85;
+        c.beginPath(); c.moveTo(x - 159, 340); c.lineTo(x, y); c.lineTo(x + 159, 340); c.fillStyle = '#a79bc4'; c.fill();
+        c.beginPath(); c.moveTo(x - 47, y + 56); c.lineTo(x, y); c.lineTo(x + 43, y + 52); c.lineTo(x + 3, y + 36); c.lineTo(x - 6, y + 47); c.lineTo(x - 24, y + 39); c.fillStyle = '#f6eff2'; c.fill();
+      }
+      const heading = ['Search the valley', 'Outward flight    →    Cabin Zero', 'Return flight    ←    The Toasty Mitten'][st.leg];
+      rr(c, 143, 9, 450, 46, 23); fs(c, '#253455', 2, '#a2c3ec'); frostText(c, heading, 368, 33, 21, '#fff7dc');
+      if (!st.leg) {
+        for (let i = 0; i < 3; i++) {
+          const x = 124 + i * 244;
+          ell(c, x, 352, 164, 65); fs(c, '#f0f5ff', 2, '#8e94c7');
+          frostPineArt(c, x - 22, 313, 108, 23 + i);
+          if (i) frostPineArt(c, x + 27, 308, 89, 32 + i);
+          if (i === st.dust) for (let k = 0; k < 67; k++) {
+            const dx = x - 98 + hash(k) * 196, dy = 61 + (hash(k + 1) * 244 + t * 56) % 244;
+            circ(c, dx, dy, 2.6); c.fillStyle = '#ffffff'; c.fill();
+          }
+          frostPlaque(c, x, 328, ['West', 'Middle', 'East'][i], '#fff3db', 16);
+        }
+      } else {
+        for (let i = 0; i < ground.length; i++) {
+          const x = X(i), y = Y(ground[i]) + 36;
+          rr(c, x - 51, y, 102, 367 - y, 11); fs(c, '#586693', 3, '#35426c');
+          for (let k = 0; k < 4; k++) {
+            rr(c, x - 41 + k * 22, y + 11, 8, 32 + hash(k + x) * 36, 4); c.fillStyle = '#6d80aa'; c.fill();
+          }
+          frostSnowCap(c, x - 51, x + 51, y, 10, i + 1);
+          for (let j = ground[i]; j <= 3; j++) { circ(c, x, Y(j), 6); fs(c, '#fffefa', 2, '#414574'); }
+        }
+        frostDistantCabin(c, X(0), 323, .62);
+        for (const [i, j] of storms(back)) {
+          const x = X(i), y = Y(j) + 2 * Math.sin(t + j);
+          c.fillStyle = '#40395d'; ell(c, x, y + 2, 36, 14); c.fill(); circ(c, x - 6, y - 6, 17); c.fill(); circ(c, x + 12, y - 2, 14); c.fill();
+          c.beginPath(); c.moveTo(x + 2, y - 14); c.lineTo(x - 11, y + 4); c.lineTo(x, y + 4); c.lineTo(x - 5, y + 21); c.lineTo(x + 12, y - 2); c.lineTo(x + 3, y - 2); fs(c, '#ffdc79', 1.4);
+        }
+        if (st.trail.length) {
+          c.strokeStyle = '#fbf5ce'; c.lineWidth = 3; c.setLineDash([5, 5]); c.beginPath();
+          for (const p of st.trail) c.lineTo(X(p.x), Y(p.y));
+          c.lineTo(X(st.x), Y(st.y)); c.stroke(); c.setLineDash([]);
+        }
+        c.strokeStyle = '#fbffff'; c.lineWidth = 5; c.beginPath(); c.moveTo(585, 92); c.lineTo(756, 149); c.stroke();
+        if (!back) for (let i = 0; i < 28; i++) { circ(c, 599 + hash(i) * 131, 69 + (hash(i + 1) * 122 + t * 44) % 122, 2); c.fillStyle = '#fff'; c.fill(); }
+        const glide = st.glide, u = glide ? clamp((t - glide.start) / .34, 0, 1) : 1;
+        const dx = glide ? X(glide.x) + (X(st.x) - X(glide.x)) * u : X(st.x);
+        const dy = glide ? Y(glide.y) + (Y(st.y) - Y(glide.y)) * u - Math.sin(u * Math.PI) * 8 : Y(st.y);
+        c.save(); c.translate(dx, dy + (back ? 3 : 25)); c.scale(back ? -1 : 1, 1);
+        drawKitefish(c, t, back ? .26 : .36); c.restore();
+        c.save(); c.translate(back ? dx : X(6), back ? dy + 31 : Y(2) + 30);
+        if (back) c.rotate(.15 * Math.sin(u * Math.PI * 2));
+        c.scale(back ? .24 : .33, back ? .24 : .33);
+        frostGondola(c, 0, 0, t);
+        for (const x of [-34, 0, 34]) {
+          const y = x === 0 ? -99 : -88;
+          circ(c, x, y, 15); fs(c, x === 0 ? '#b96544' : '#f0aa71', 2);
+          for (const d of [-5, 5]) { circ(c, x + d, y, 2); c.fillStyle = INK; c.fill(); }
+          rr(c, x - 16, y - 14, 32, 10, 4); fs(c, x === 0 ? '#81e2ac' : '#ffcb53', 2);
+        }
+        frostGondola(c, 0, 0, t, { front: true, label: 'ZERO' }); c.restore();
+      }
+      c.fillStyle = '#182640'; c.fillRect(0, 350, 736, 102);
+      c.font = '800 18px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fffbdf'; c.fillText(st.msg, 368, 373, 702);
+      const buttons = !st.leg ? ['Snow west', 'Snow middle', 'Snow east'] : back ? ['Steam ↑  ×' + st.steam, 'Warm air ←', 'Coast ↓', 'Undo'] : ['Warm air ↑', 'Breeze →', 'Chill ↓', 'Undo'];
+      const width = 720 / buttons.length;
+      buttons.forEach((name, i) => pzButton(c, 13 + i * width, 394, width - 10, 47, name, false, i === 3 ? '#cecee8' : ['#ffcf95', '#f7f7e3', '#b4e6ff'][i]));
+    },
+    click(x, y, st) {
+      const count = st.leg ? 4 : 3, width = 720 / count;
+      for (let i = 0; i < count; i++) if (inRect(x, y, 13 + i * width, 394, width - 10, 47)) { move(st, i); return; }
+    },
+    key(code, st) { const i = ['Digit1', 'Digit2', 'Digit3', 'KeyU'].indexOf(code); if (i >= 0) move(st, i); },
+    check: (st) => st.done,
+  };
+}
+function frostFindZero() {
+  const launch = () => {
+    const def = frostRescuePuzzle(getF('frost_flight', 0), (leg) => setF('frost_flight', leg));
+    def.onSolve = () => { setF('frost_home'); frostFinale3(); };
+    openPuzzle(def);
+  };
+  if (F('frost_radio')) { launch(); return; }
+  say([
+    ['Nimbus', 'PREVIEWING PERFECT DAY. VISIBILITY… ONE HUNDRED PERCENT.'],
+    [null, 'A gap opens in the clouds. A little voice crackles through the radio.'],
+    ['Pipkin', 'Cabin Zero to anyone. Mum’s out of tissues for drawing SOS on the window.'],
+    ['Agent Sleet', 'The Sun Hotel paid me for an invisible lift. Mirrors on every side! Keeps the view spotless.'],
+    ['me', 'You left a whole family up there?'],
+    ['Agent Sleet', 'I told them they could have a late checkout.'],
+    ['Flurry', 'Mirrors. That’s why every snowflake came back with a tiny ME on it. I can make it snow again! Just a little.'],
+    ['Professor Thistlecog', 'I can lend you one burst of steam for the tow home. First find the cabin, then fly the rescue kite to it.'],
+    () => setF('frost_radio'),
+  ], launch);
+}
+
+// After the rescue, each part is skipped once its own flag is saved: (1) the sky clears,
 // (2) Sleet shows off the Siphon and gets away with it, (3) the Gale File, (4) the last lines and the stamp.
 // So a save loaded at any point (Nimbus tuned, sky clear, file in hand) carries on from there and gives one stamp.
 const frostGaleFirst = () => galeSeen() - (S.stamps.includes('frost') ? 1 : 0) <= 0;   // no Siphon found on any other island yet
@@ -7520,6 +7690,7 @@ function frostFinalePending() { return F('frost_sleet_beaten') && F('frost_tuned
 function frostFinale3() {
   if (cutActive()) return;
   if (F('frost_epilogue')) { frostFinish(); return; }
+  if (!F('frost_clear') && !F('frost_home')) { frostFindZero(); return; }
   const T_ = 'Professor Thistlecog', first = frostGaleFirst(), steps = [];
   if (!F('frost_clear')) steps.push(
     { say: [[null, 'Nimbus’s gears whirr faster and faster. Its chimneys cough once… twice…'], ['Nimbus', 'AH… AH… AAAAH…', { mood: 'wow' }]] },
@@ -7528,8 +7699,9 @@ function frostFinale3() {
     { say: [['Nimbus', '…AHHHH. SUNSHINE. FORECAST: A PERFECT DAY.', { mood: 'happy' }],
       [null, 'Deep in Nimbus’s chest, the Windstone flares like a tiny blue sun. Light pours from every window, and the storm clouds roll back like a curtain.'],
       [T_, 'BLUE SKY! Oh, Nimbus, you beautiful brass bucket!', { mood: 'happy' }],
-      ['Flurry', '…It’s pretty. I forgot how pretty it is.'],
-      [T_, 'Flurry, I owe you an apology too. I made Nimbus so sensible that I forgot weather is meant to be FUN.'],
+      ['Pipkin', 'Cabin Zero to snow cloud. We’re home. Mum says you can have my other marshmallow.'],
+      ['Flurry', 'Me? That’s the first time anybody ever thanked me for snow.'],
+      [T_, 'I spent my whole life trying to make a perfect day. It took a snow cloud to make it a good one.'],
       [T_, 'How would you like a job? Official Snow Day Engineer. Fresh, fluffy snow every Friday. On purpose.'],
       ['Flurry', 'Every… Friday? And everyone will come outside? And PLAY?', { mood: 'wow' }],
       ['Nimbus', 'FRIDAYS: SNOW. CHANCE OF SNOWBALLS: ONE HUNDRED PERCENT.'],
@@ -7564,7 +7736,8 @@ function frostFinale3() {
     { do: () => { sagaFile('frost_file1'); openNote({ title: SAGA.frost_file1.title, style: 'letter', text: SAGA.frost_file1.text }); }, until: () => !modalOpen() });
   steps.push(
     { say: [[T_, 'The Gale… a whole crew of sky pirates. And they’re doing this on every island?'],
-      ['me', first ? 'Then this is a lot bigger than one mountain.' : 'Island after island, Professor. Every time I save one, a Siphon drinks.'],
+      ['me', first ? 'Then this is a lot bigger than one mountain.' : 'He calculated the storm down to the last snowflake. I don’t think he counted on Flurry.'],
+      ...(F('frost_home') ? [['Pipkin', 'Cabin Zero to Flurry. Are you still there?'], ['Flurry', 'Right here. My shift starts on Friday. Want the first snowball?']] : []),
       ['Nimbus', 'MY WINDSTONE IS… MOSTLY FINE. BUT I CAN FEEL IT. SOMEWHERE OUT THERE, SOMETHING IS DRINKING THE ISLANDS’ WINDS.'],
       ['Flurry', 'Look! Over Driftwind Harbor! The clouds are swirling into a… a crown?', { mood: 'wow' }],
       [null, first ? 'Far across the sea, above the harbor, something enormous stirs behind the clouds. The Stormcrown is waking.' : 'Far across the sea, above the harbor, the crown of cloud turns a little faster. The Stormcrown has drunk another wind.']] },
@@ -7641,6 +7814,21 @@ SAGA.frost_file2 = { n: 7, island: 'frost', title: 'The Updraft Cup', style: 'pa
 // ============================================================
 // Journal: goal, quests, bonus
 // ============================================================
+function frostObjective() {
+  if (F('frost_oldclear') && !F('frost_replay') && !F('frost_twist')) return frostGoal3();
+  if (!F('frost_met_prof')) return 'Find shelter at Base Camp.';
+  if (!F('frost_yeti_warm')) return 'Warm the yeti in the pass.';
+  if (!F('frost_cable_on')) return 'Find out who runs the mountain lift.';
+  if (!F('frost_ride_done')) return 'Ride No. 7 to the summit.';
+  if (!F('frost_door_thawed')) return 'Find a way inside the weather station.';
+  if (!F('frost_boss')) return 'Find Flurry and the missing crystal.';
+  if (!F('frost_avalanche')) return 'Outrun the avalanche!';
+  if (!frostGlideOn()) return 'Find a way back up without the lift.';
+  if (!F('frost_sleet_beaten')) return 'Stop Sleet in the Storm Core.';
+  if (!F('frost_tuned')) return 'Restore Nimbus’s forecast.';
+  if (!F('frost_home') && !F('frost_clear')) return 'Bring Cabin Zero home.';
+  return frostGoal3();
+}
 function frostGoal3() {
   if (F('frost_oldclear') && !F('frost_replay') && !F('frost_twist')) return 'New story! Read the glowing sign at Base Camp to play it.';
   if (!F('frost_hook')) return 'Hold on tight!';
@@ -7666,7 +7854,7 @@ function frostGoal3() {
   }
   if (!F('frost_crystal_in')) return 'Put the tuning crystal back into Nimbus.';
   if (!F('frost_tuned')) return 'Tune Nimbus at the console. Check the Professor’s page.';
-  if (frostFinalePending()) return 'Nimbus is tuned! See what happens in the control room.';
+  if (frostFinalePending()) return F('frost_home') || F('frost_clear') ? 'Return to the control room.' : 'Return to the Tuning Console to guide Cabin Zero home.';
   return 'Frostgear Peak is saved! Try the bonus quests in your Journal.';
 }
 function frostQuests3() {
@@ -7680,7 +7868,8 @@ function frostQuests3() {
   if (F('frost_avalanche')) main.push({ name: 'Earn the Gust Glide', done: frostGlideOn(), hint: 'The Professor’s workshop at Base Camp. He needs a canopy and a route.' });
   if (frostGlideOn()) main.push({ name: 'Climb the East Ridge', done: F('frost_chimney_seen') && (F('frost_sleet_beaten') || (scene && scene.id === 'frost_core')), hint: 'Glide the crevasses, ride the updrafts.' });
   if (frostGlideOn()) main.push({ name: 'Defeat Agent Sleet', done: F('frost_sleet_beaten'), hint: 'The Storm Core, at the top of the Updraft Chimney.' });
-  main.push({ name: 'Tune Nimbus to a perfect day', done: F('frost_clear'), hint: 'Crystal in, then the console.' });
+  if (F('frost_sleet_beaten')) main.push({ name: 'Tune Nimbus to a perfect day', done: F('frost_tuned'), hint: 'Crystal in, then the console.' });
+  if (F('frost_met_sleet')) main.push({ name: 'The call from Cabin Zero', done: F('frost_home') || F('frost_clear'), hint: !F('frost_radio') ? 'Does the lift operator know who sent it? Ask around and listen for a voice when the storm lifts.' : 'Use the Tuning Console. Keep some steam for the return climb over the middle ridge.' });
   const side = q.slice(8);
   if (F('frost_met_sleet')) side.unshift({ name: 'Side quest: Something fishy about Sleet', done: F('frost_accused') || F('frost_twist'), hint: `Clues found: ${frostClues()} of 3. Look closely at Sleet, his instruments, and ask around. Then tell Professor Thistlecog. ` + (F('frost_ride_done') ? 'Do it before you step out onto the station roof.' : 'Do it before you ride the cable car: Sleet won’t wait at Base Camp.') });
   return [...main, ...side];

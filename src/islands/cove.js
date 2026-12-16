@@ -9,7 +9,6 @@ const COVE_GEARS = ['cove_gear_small', 'cove_gear_mid', 'cove_gear_big'];
 const coveGearsHeld = () => COVE_GEARS.filter(has).length;
 const coveEvidence = () => (has('cove_sketch') && F('cove_bootmatch') ? 1 : 0) + (has('cove_ticket') ? 1 : 0) + (has('cove_ledger') ? 1 : 0);
 const coveReadyToAccuse = () => coveEvidence() === 3 && has('cove_gear_small') && has('cove_gear_mid');
-const coveSeabedSecrets = () => ['secret_cove_bottle', 'secret_cove_pearl', 'secret_cove_doubloon'].filter((k) => S.collected[k]).length;
 function coveIf(cond, h) { return hazard({ inner: h, cond, update(dt) { if (cond()) h.update(dt); }, draw(c) { if (cond()) h.draw(c); } }); }
 let coveRun = false;          // Muckle sprinting out of the square
 let coveSwoop = null;         // the Admiral's hat heist
@@ -473,11 +472,6 @@ function coveBuoy(c, x, y, s = 1, col = '#e8524a') {
   c.fillStyle = 'rgba(255,255,255,.5)'; ell(c, -4, -6, 2.5, 4); c.fill();
   c.restore();
 }
-function coveLifeRing(c, x, y, r = 15) {
-  for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x, y, r, i * TAU / 4, (i + 1) * TAU / 4); c.arc(x, y, r * 0.55, (i + 1) * TAU / 4, i * TAU / 4, true); c.closePath(); c.fillStyle = i % 2 ? '#fff8ea' : '#e8524a'; c.fill(); }
-  circ(c, x, y, r); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); circ(c, x, y, r * 0.55); c.stroke();
-  c.strokeStyle = '#c9a26a'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, r * 0.78, 0.3, 1.2); c.stroke(); c.beginPath(); c.arc(x, y, r * 0.78, 3.4, 4.3); c.stroke();
-}
 function coveLobsterPot(c, x, gy, w = 46, h = 30) {
   c.beginPath(); c.moveTo(x, gy); c.lineTo(x, gy - h * 0.5); c.quadraticCurveTo(x + w / 2, gy - h * 1.35, x + w, gy - h * 0.5); c.lineTo(x + w, gy); c.closePath(); fs(c, 'rgba(120,80,50,.35)', 2.2, '#5a3a22');
   c.save(); c.clip(); c.strokeStyle = 'rgba(230,220,190,.55)'; c.lineWidth = 1; for (let i = -h; i < w + h; i += 7) { c.beginPath(); c.moveTo(x + i, gy); c.lineTo(x + i + h, gy - h); c.moveTo(x + i, gy - h); c.lineTo(x + i + h, gy); c.stroke(); } c.restore();
@@ -698,7 +692,7 @@ function coveBoatSprite(col, name) {
     c.restore(); hull(); c.lineWidth = 2.5; c.strokeStyle = 'rgba(34,28,53,.9)'; c.stroke();
     rr(c, -94, -44, 188, 7, 3); fs(c, shade(col, -0.3), 2);
     for (let i = -1; i <= 1; i++) { circ(c, i * 40, -17, 6); fs(c, '#e0b04e', 1.8); circ(c, i * 40, -17, 3.6); fs(c, '#a9dcf2', 1); }
-    coveLifeRing(c, 66, -18, 8);
+    drawLifeRing(c, 66, -18, 8);
     if (name) { c.fillStyle = 'rgba(255,248,234,.95)'; c.font = '800 11px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText(name, -6, 7); }
   });
 }
@@ -888,7 +882,7 @@ function coveDockA(c) {
   rr(c, 612, 424, 74, 7, 2); fs(c, '#8a5a35', 1.8); rr(c, 612, 404, 74, 6, 2); fs(c, '#8a5a35', 1.8); for (const lx of [616, 676]) { rr(c, lx, 431, 6, 29, 1); fs(c, '#6a4428', 1.5); }
   coveCrate(c, 660, 460, 30, 22, { noX: true }); for (let i = 0; i < 4; i++) { rr(c, 663 + i * 6.5, 428 - (i % 2) * 3, 5, 14, 2); fs(c, ['#6fb06a', '#62c6c9', '#6fb06a', '#a9dcf2'][i], 1); }
   // life ring post and the drying net
-  rr(c, 849, 366, 7, 94, 2); fs(c, '#8a6040', 1.5); coveLifeRing(c, 852, 392, 14);
+  rr(c, 849, 366, 7, 94, 2); fs(c, '#8a6040', 1.5); drawLifeRing(c, 852, 392, 14);
   coveNet(c, 880, 1000, 300);
   // the tide gauge
   rr(c, 1236, 120, 18, 340, 3); fs(c, '#fff8ea');
@@ -1136,7 +1130,7 @@ SCENES.cove_dock = {
   actors: [
     { name: 'The Kitefish', x: 160, y: 420, w: 210, h: 200, hint: 'Fly the Kitefish', draw: (c, t) => drawKitefish(c, t, 0.95), talk() { openMap(true); } },
     { name: 'Harbormaster Quayle', x: 930, y: 460, look: COVE_LOOK.quayle, voice: 0.7, talk() { coveQuayleTalk(); } },
-    { name: 'Ladder to the Mud Flats', x: 1350, y: 520, w: 80, h: 120, hint: 'Climb down to the Mud Flats', door: 'cove_flats', spawn: { x: 190, y: 460 }, lock: () => coveTide() ? 'The harbor is full of water again. The mud flats are back under the waves.' : null },
+    { name: 'Ladder to the Mud Flats', x: 1350, y: 520, w: 80, h: 120, hint: 'Climb down to the Mud Flats', door: 'cove_flats', spawn: { x: 190, y: 460 }, lock: () => coveTide() && !coveDone() ? 'The harbor is full of water again. The mud flats are back under the waves.' : null },
     { name: 'Tide Board', x: 793, y: 372, w: 60, h: 80, read: () => ({ title: 'Harbormaster’s Tide Board', style: 'sign', text: coveTide() ? '*HIGH TIDE:* 12 o’clock. *LOW TIDE:* 6 o’clock. As it should be!' : '*HIGH TIDE:* ???\n*LOW TIDE:* ALWAYS, apparently.\n*NOTICE:* Do NOT try to sail out. You will sail into mud. — Quayle' }) },
     // once Muckle is back on the dock (x 1700) Rudy keeps to the left of him: he used to walk straight through him
     { name: 'Dockhand Rudy', x: 1600, y: 460, look: COVE_LOOK.rudy, voice: 0.8, get wander() { return coveTide() && (!coveV3() || F('cove_boss_won')) ? [1450, 1630, 40] : [1450, 1950, 40]; }, talk() { say([['Dockhand Rudy', coveTide() ? rnd(['Water! Wet, beautiful water! I could kiss it. I won’t. But I could.', 'Back to fishing. Haven’t caught a thing yet. But I’m caught up on my knots.']) : rnd(['Can’t fish without water. Been practicing knots instead. Look: a knot.', 'Fun fact: mud is just water that gave up.', 'That Muckle fella sold me boots. Then a second pair. For my “backup feet,” he said.', 'Crabs down on the flats are cranky. Nobody likes waking up somewhere dry.'])]]); } },
@@ -1149,6 +1143,7 @@ function coveQuayleTalk(afterHook) {
   const Q = 'Harbormaster Quayle';
   if (coveV3() && coveDone()) {
     say([[Q, rnd(['Listen to that. Water slapping the hulls. Best sound in the world, Warden.', 'Free boots, a full harbor and a Tide Warden. Tidewhistle’s never had it so good.'])], { choices: [
+      ['Can I walk the seabed again?', [[Q, 'At six bells, yes. Tide goes out like clockwork again. Mind the crabs.'], () => goScene('cove_flats', {x:190, y:460})]],
       ...(F('cove_tidetable') ? [] : [['Got any tide riddles for a Tide Warden?', [() => coveTideTable()]]]),
       ['Bye, Quayle!', [[Q, 'Fair winds, Warden!']]]] }]);
     return;
@@ -1232,7 +1227,7 @@ function coveFlatsArt(c) {
   c.restore(); hull(); c.lineWidth = 3; c.strokeStyle = '#3a1a1a'; c.stroke();
   for (const x of [1170, 1260, 1350, 1440]) { circ(c, x, 320, 16); fs(c, '#e0b04e', 2.5); circ(c, x, 320, 11); fs(c, '#cfeeff', 2); c.fillStyle = 'rgba(255,255,255,.7)'; circ(c, x - 4, 316, 3); c.fill(); for (let k = 0; k < 6; k++) { c.fillStyle = '#8a6a2a'; circ(c, x + Math.cos(k) * 13.5, 320 + Math.sin(k) * 13.5, 1.2); c.fill(); } }
   c.fillStyle = '#fff8ea'; c.font = '800 20px Sniglet, Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineWidth = 5; c.strokeStyle = '#7a2a22'; c.strokeText('LUCKY HADDOCK', 1305, 378); c.fillText('LUCKY HADDOCK', 1305, 378);
-  coveLifeRing(c, 1505, 300, 13);
+  drawLifeRing(c, 1505, 300, 13);
   rr(c, 1076, 244, 458, 10, 3); fs(c, '#a0623d');
   for (let x = 1090; x < 1530; x += 26) { rr(c, x, 226, 4, 20, 1); fs(c, '#a0623d', 1.2); } rr(c, 1084, 222, 448, 5, 2); fs(c, '#c98a5a', 1.5);
   // wheelhouse
@@ -1899,7 +1894,7 @@ function coveMarketArt(c, tide, layer) {
   coveWin(c, 1420, 268, 34, 40, { curtain: '#ffd25a' }); coveWin(c, 1626, 268, 34, 40, { curtain: '#ffd25a' });
   coveDoor(c, 1512, 460, 56, 92, '#2f5f9a', { trim: '#fff8ea' });
   for (const [bx, by, col] of [[1478, 290, '#e8524a'], [1600, 290, '#ffd25a']]) coveBuoy(c, bx, by, 0.9, col);
-  coveLifeRing(c, 1540, 290, 13);
+  drawLifeRing(c, 1540, 290, 13);
   // fishing rods in a barrel, oars, pots, net by the tinker
   coveBarrel(c, 1700, 460, '#8a5a35', 0.85); for (let i = 0; i < 4; i++) { c.lineWidth = 2; c.strokeStyle = '#5a3a22'; c.beginPath(); c.moveTo(1710 + i * 4, 424); c.lineTo(1700 + i * 12, 300 + i * 10); c.stroke(); }
   coveLobsterPot(c, 1350, 460, 40, 26); coveLobsterPot(c, 1354, 434, 32, 22);
@@ -2788,12 +2783,7 @@ SCENES.cove_works = {
 function coveBellsTalk() {
   if (coveTide()) { say([[null, 'The Tide Bells sway gently. Somewhere below, the sea is right where it belongs.']]); return; }
   if (!coveClockRunning()) { say([[null, 'Five bells: big blue, purple, green, yellow, and little red. Their hammers are frozen. The clock has to be running first.' + (F('cove_minnow_stolen') ? ' (The Minnow Gear is missing from the train!)' : '')]]); return; }
-  const left = 3 - coveSeabedSecrets();
-  if (!F('cove_bell_warned')) {
-    say([[null, 'The hammers are free! Ring the Tide-Ringing Tune and the sea will come home…'], [null, '…and the mud flats, the seabed and the old shipwreck will all be underwater again. For good.' + (left > 0 ? ` (You’ve found ${3 - left} of the 3 secrets hidden down there.)` : '') + (F('cove_gus_compass') && !F('cove_chest') ? ' Old Barnaby’s compass is still in the wreck, too.' : '') + (F('cove_pinch_met') && !F('cove_pinch_home') ? ' And Lady Pinchworth is still waiting for a new shell.' : '')],
-      { choices: [['Ring the bells!', [() => setF('cove_bell_warned'), () => openPuzzle(coveBellPuzzle())]], ['Wait, I want to explore down there first.', [['me', 'The bells can wait a little longer. The tide’s waited three days already.']]]] }]);
-    return;
-  }
+  if (coveV3() && F('cove_chimed')) return coveRescueChoice();
   openPuzzle(coveBellPuzzle());
 }
 
@@ -2836,7 +2826,7 @@ function coveCliffArt(c) {
   coveSign(c, 300, 820, 'Clocktower Square', '#e8c48a', -1); coveSign(c, 2260, 280, 'Lighthouse', '#e8c48a');
   fence(c, 2160, 2340, 280, '#f3e3c3');
   rr(c, 2510, 226, 70, 54, 3); fs(c, '#e9e2cf'); c.beginPath(); c.moveTo(2502, 230); c.lineTo(2545, 200); c.lineTo(2588, 230); c.closePath(); fs(c, '#e8524a'); coveDoor(c, 2532, 280, 26, 40, '#2f5f9a', { trim: '#fff8ea' });
-  coveLifeRing(c, 2496, 250, 12);
+  drawLifeRing(c, 2496, 250, 12);
   for (let x = 2140; x < 2600; x += 18) coveTuft(c, x + hash(x) * 10, 286, 10 + hash(x * 3) * 10, ['#5f9a4c', '#6faa58', '#88c066'][Math.floor(hash(x * 7) * 3)]);
 }
 function coveHeadlandArt(c) {
@@ -2943,7 +2933,7 @@ function coveLightArt(c, lit) {
   circ(c, 600, 1180, 26); fs(c, '#a07a2a', 3); circ(c, 600, 1180, 20); fs(c, '#fff8ea', 2); c.lineWidth = 2; c.strokeStyle = INK; c.beginPath(); c.moveTo(600, 1180); c.lineTo(612, 1170); c.stroke(); c.fillStyle = INK; c.font = '700 6px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('FAIR', 600, 1194);
   c.save(); c.translate(320, 880); c.rotate(0.03); rr(c, -50, -36, 100, 72, 3); fs(c, '#e8d6a8', 2); c.strokeStyle = 'rgba(60,110,160,.6)'; c.lineWidth = 1.5; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-44, -20 + i * 12); c.bezierCurveTo(-20, -26 + i * 12, 10, -14 + i * 12, 44, -20 + i * 12); c.stroke(); } c.fillStyle = '#8a6a3a'; c.beginPath(); c.moveTo(-10, 10); c.quadraticCurveTo(10, -20, 30, 6); c.quadraticCurveTo(12, 20, -10, 10); c.fill(); c.fillStyle = '#e8524a'; star(c, 20, -4, 4, 1.6); c.fill(); c.restore();
   rr(c, 520, 620, 70, 86, 4); fs(c, '#8a5a35', 3); rr(c, 528, 628, 54, 70, 2); fs(c, '#f3e3c3', 2); c.fillStyle = '#6a5a4a'; circ(c, 555, 652, 11); c.fill(); c.beginPath(); c.moveTo(535, 698); c.quadraticCurveTo(555, 664, 575, 698); c.fill(); c.fillStyle = '#fff8ea'; c.beginPath(); c.arc(555, 662, 8, 0.2, Math.PI - 0.2); c.fill();
-  coveLifeRing(c, 760, 1220, 16); coveCoil(c, 160, 1000, 14);
+  drawLifeRing(c, 760, 1220, 16); coveCoil(c, 160, 1000, 14);
   rr(c, 154, 1010, 12, 6, 2); fs(c, '#3a3350', 1.5);
   for (const [lx, ly] of [[480, 1350], [540, 1110], [740, 760], [430, 470]]) { rr(c, lx - 3, ly - 40, 6, 22, 2); fs(c, '#3a3350', 1.5); }
   // the lamp room: glazing bars, a dome roof with ribs and a vent ball
@@ -3188,7 +3178,7 @@ function coveRing(i, vol = 0.22) { const f = COVE_BELLS.freq[i]; tone(f, 1.6, 's
 function coveBellPuzzle() {
   const B = COVE_BELLS;
   return {
-    title: 'The Tide Bells', w: 640, h: 400, solvedFlag: 'cove_tide', already: 'The tide is already home.', solveDelay: 1600,
+    title: 'The Tide Bells', w: 640, h: 400, solvedFlag: coveV3() ? 'cove_chimed' : 'cove_tide', already: 'The tide is already home.', solveDelay: 1600,
     hint: 'Click the bells to ring them. Play the Tide-Ringing Tune from the Festival Flyer, in order.',
     init: () => ({ prog: 0, sw: [0, 0, 0, 0, 0], bad: 0, rung: [] }),
     draw(c, st, t) {
@@ -3215,9 +3205,108 @@ function coveBellPuzzle() {
         return; } }
     },
     check: (st) => st.prog >= 6,
-    onSolve() { coveTideComes(); },
+    onSolve() { if (coveV3()) coveRescueChoice(); else coveTideComes(); },
   };
 }
+// The tide is a tool. The skiff clears the reef one bell before the ledge floods.
+ISLANDS.cove.encore = coveSkiffPuzzle;
+ISLANDS.cove.objective = () => {
+  if (!coveV3() || coveDone() || F('cove_boss_won')) return ISLANDS.cove.goal();
+  if (coveTide()) return 'Get Muckle out of Snapjaw’s claw!';
+  if (F('cove_chimed')) return 'Choose a rescue at the Tide Bells.';
+  if (coveClockRunning()) return 'Call the sea back with the festival tune.';
+  if (F('cove_minnow_stolen')) return 'Stop Tock from silencing the clock.';
+  if (F('cove_caught')) return 'Get Old Thunder ringing again.';
+  if (F('cove_flee')) return 'Catch Muckle before he reaches the wreck.';
+  if (!F('cove_met_ottoline')) return 'Find out why the ferry can’t dock.';
+  if (!F('cove_bootmatch')) return 'Who left prints in the clocktower?';
+  if (!has('cove_ticket') || !has('cove_ledger')) return 'Prove who could get inside and why.';
+  return coveReadyToAccuse() ? 'Confront the culprit.' : 'Recover the two missing gears.';
+};
+function coveRescueChoice() {
+  say([
+    ['Nell Starling', 'STOP! That speck on the rocks is waving a boot.'],
+    ['Mortimer Muckle', 'THEY’RE WATERPROOF. I’M NOT!'],
+    ['Nell Starling', 'Tock left a great brass crab at the wreck. When the sea lifts it, it’ll grab him. We can ring in the tide a little at a time.'],
+    { choices: [
+      ['Send the skiff between tides.', [() => openPuzzle(coveSkiffPuzzle())]],
+      ['Face the crab with my grapple!', [() => { setF('cove_tide'); coveTideComes(); }]],
+      ['Wait here. I’ll check the shore.', []],
+    ] },
+  ]);
+}
+function coveSkiffPuzzle() {
+  const Y = [314, 263, 203, 137];
+  return {
+    title: 'The last dry inch', w: 740, h: 464, solveDelay: 1750,
+    hint: 'Get Muckle aboard before high water. The festival ferry needs a full tide.',
+    init: () => ({ ...newTide(), water: Y[0], x: 198, last: 0 }),
+    draw(c, st, t) {
+      const k = 1 - Math.exp(-6 * (t - st.last)); st.last = t;
+      st.water += (Y[st.level] - st.water) * k;
+      st.x += ((st.aboard ? 360 : st.level === 2 && !st.tied ? 462 : 198) - st.x) * k;
+      const bob = Math.sin(t * 3) * 2, y = Math.min(st.water - 6 + bob, 291), x = st.x;
+      c.fillStyle = vgrad(c, 0, 310, ['#68bddb', '#ffe697', '#f4906c']); c.fillRect(0, 0, 740, 464);
+      circ(c, 403, 70, 43); fs(c, '#fff0af', 0);
+      cloud(c, 152, 66, .65); cloud(c, 530, 42, .4);
+      for (let i = 0; i < 18; i++) {
+        ell(c, i * 52, 255, 105, 55 + 96 * hash(i)); fs(c, '#619a91', 0);
+      }
+      c.save(); c.translate(662, 164); c.scale(.52, .52); coveLighthouse(c, 0, 0, t, true); c.restore();
+      rr(c, -9, 291, 756, 54, 18); fs(c, '#e1a661', 2);
+      for (const [px, py, w] of [[514, 161, 250], [541, 152, 245], [306, 229, 80], [327, 222, 41]]) {
+        rr(c, px, py, w, 208, 16); fs(c, '#725766', 3);
+        rr(c, px, py, w, 22, 12); fs(c, '#b48378', 2);
+        for (let j = 0; j < 7; j++) { circ(c, px + 8 + hash(j) * (w - 18), py + 21 + hash(j + 3) * 15, 3); fs(c, '#f3deb0', 1); }
+      }
+      for (const px of [20, 96]) { rr(c, px, 119, 16, 208, 4); fs(c, '#925138', 3); }
+      rr(c,-16,137,146,17,3); fs(c,'#bc7651',3);
+      for (const [i, h] of Y.entries()) {
+        c.save(); c.setLineDash([8, 8]); c.beginPath(); c.moveTo(116, h); c.lineTo(726,h); c.strokeStyle = '#ffffffaa'; c.lineWidth = 2; c.stroke(); c.restore();
+        if (i === 3) hubPzText(c,'HIGH WATER',241,h-15,16);
+      }
+      if (st.tied) {
+        c.beginPath(); c.moveTo(104, 241); c.quadraticCurveTo(117, 300, x-57, y-20); c.strokeStyle = '#522f30'; c.lineWidth = 6; c.stroke();
+        for (let j = 0; j < 3; j++) { rr(c,90,234+j*6,28,6,3); fs(c,'#ffcd71',1); }
+      }
+      const water = st.water;
+      c.fillStyle = vgrad(c, water, 342, ['#28c5c7db', '#145080ed']); c.fillRect(0, water, 740, 343-water);
+      for (let j=0; j<65; j++) { c.fillStyle = '#ffffff65'; c.fillRect(hash(j)*740 + Math.cos(t*2+j)*6, water+hash(j+2)*(341-water), 16, 2); }
+      c.fillStyle = '#d6fffe'; c.fillRect(0,water,740,3);
+      c.save(); c.translate(st.aboard ? x : 564,st.aboard ? y-11 : 152); c.scale(.63,.63);
+      drawAvatar(c, fullLook(COVE_LOOK.muckle), { t, facing: -1, mood: st.aboard ? 'happy' : 'wow', noShadow:true }); c.restore();
+      c.save(); c.translate(x,y); c.rotate(Math.sin(t*2)*.025);
+      c.beginPath(); c.moveTo(-65,-23); c.quadraticCurveTo(0,-14,65,-23); c.lineTo(44,6); c.lineTo(-44,6); c.closePath(); fs(c,'#fd8b3e',3);
+      rr(c,-64,-26,128,8,4); fs(c,'#ffe2a2',2); drawLifeRing(c,0,-9,12); c.restore();
+      if (st.level === 3) {
+        c.save(); c.translate(194, water+bob-7); hubBoatArt(c,'#e64a3a',1); c.restore();
+      } else { c.save(); c.translate(320+Math.cos(t)*39, 47+4*bob); drawGull(c,t); c.restore(); }
+      rr(c, 14, 14, 215, 38, 18); fs(c,'#183752',2);
+      hubPzText(c, ['Low tide','First bell','Second bell','High tide'][st.level],121,33,20);
+      c.fillStyle='#1a3450'; c.fillRect(0,342,740,128); hubPzText(c,st.message,370,369,17);
+      ['Ebb  −', 'Flood  +', st.tied ? 'Untie skiff' : st.aboard ? 'Safe aboard' : 'Cast line'].forEach((label,i)=>pzButton(c,20+i*238,398,222,48,label,i===2&&!st.aboard));
+    },
+    click(x,y,st) {
+      for (let i=0; i<3; i++) if (inRect(x,y,20+i*238,398,222,48)) {
+        ringTide(st, ['ebb','flood','rope'][i]);
+        if (i===2) sfx('scrape'); else coveRing(i===0 ? 0 : st.level+1);
+      }
+    },
+    check: st => st.level === 3,
+    onSolve(st) {
+      setF('cove_skiff'); setF('cove_tide'); setF('cove_boss_won');
+      badge('cove_b_crab'); if (!st.nearMiss) badge('cove_b_dry');
+      cutscene([
+        { say: [['Nell Starling', 'Look! Snapjaw’s got something in its claw.'],
+          [null, 'One enormous rubber boot. In the skiff, a barefoot man is laughing so hard he can’t steer.'],
+          ['Mortimer Muckle', 'You could’ve just rung the bells and gone home.'],
+          ['me', 'And let you miss the pie contest?']] },
+        { scene: 'cove_square', spawn: { x: 1660, y: 460 } },
+      ]);
+    },
+  };
+}
+
 function coveTideComes() {
   sfx('bong'); shake(8, 1.2); flash('#bfe9ff', 0.9);
   setTimeout(() => { coveRing(0, 0.3); }, 500); setTimeout(() => { coveRing(3, 0.3); }, 900); setTimeout(() => { coveRing(0, 0.3); sfx('splash'); }, 1300);
@@ -3233,7 +3322,7 @@ function coveTideComes() {
       () => { const n = SCENES.cove_works.actors.find((a) => a.name === 'Nell Starling'); if (n) { n.x = 100; n.walkTo = 300; n.walkSpeed = 300; } },
       { wait: 0.8 },
       ['Nell Starling', 'PARTNER! MUCKLE!', { mood: 'wow' }],
-      ['Nell Starling', 'Nobody dug him out! He’s still stuck on the seabed, and the tide’s coming in, and there’s a GIANT CLOCKWORK CRAB down there, and it’s GOT HIM!'],
+      ['Nell Starling', 'Snapjaw’s got him! The skiff’s washed off the pier!'],
       ['me', 'Tock!'],
       ['Nell Starling', 'Use Granny Maud’s grapple! Zip down the cliff! GO, GO, GO!'],
       () => cutscene([{ scene: 'cove_flood', spawn: { x: 700, y: 560 } }]),
@@ -5286,8 +5375,8 @@ Object.assign(BADGES, {
   cove_b_sleuth: { name: 'Sharp Sleuth', desc: 'Showed the culprit every right clue without a single wrong guess.' },   // (badge text is on show from the start: no names)
   cove_b_moon: { name: 'Moon Reader', desc: 'Read the moon and opened Granny Maud’s tide trunk.' },
   cove_b_roof: { name: 'Roof Runner', desc: 'Outran the tick-crabs over the rooftops of Tidewhistle.' },
-  cove_b_crab: { name: 'Crab Cracker', desc: 'Unwound Snapjaw, a clockwork crab the size of a cottage.' },
-  cove_b_dry: { name: 'Dry Socks', desc: 'Beat Snapjaw without the tide sweeping you away once.' },
+  cove_b_crab: { name: 'Crab Cracker', desc: 'Outsmarted Snapjaw, a clockwork crab the size of a cottage.' },
+  cove_b_dry: { name: 'Dry Socks', desc: 'Rescued Muckle without a close call with the tide.' },
   cove_b_tock: { name: 'Clock Watcher', desc: 'Found what Mister Tock dropped on the clock face.', secret: true },
 });
 SAGA.cove_file1 = { n: 2, island: 'cove', title: 'Work Order No. 1: Tidewhistle', style: 'paper',
@@ -6114,7 +6203,8 @@ function coveHookScene() {
       ['me', 'Did you see the man on the clock face? He had a CLOCK for a face!'],
       [Q, 'A clock for a… I was looking at the BELL, sky-sailor, like any sensible harbormaster.'],
       [Q, 'Rudy! Did you see a clock-faced man?'],
-      ['Dockhand Rudy', 'I was practicing a knot.'],
+      ['Dockhand Rudy', 'I was tying the skiff to the pier. Tie it down low, I thought. Easy to reach at low tide.'],
+      [Q, 'Meanwhile the festival ferry’s outside the reef with forty hungry passengers and one pie.'],
       [Q, 'Sea air. Does funny things to a brain. Mine’s been funny since 1983.']] },
     { do: () => { coveQuayleTalk(true); } },
   ], () => {});
@@ -6382,7 +6472,7 @@ function coveFestival() {
   cutscene([
     { card: ['Epilogue', 'The Tide Festival'] },
     { say: [['Mayor Puddleby', 'Citizens of Tidewhistle! The tide is HOME! The boats are FLOATING! And the pie contest is ON!', { mood: 'happy' }],
-      ['Mayor Puddleby', 'And it’s all thanks to {name}, who found the clues, caught the culprit, outran a swarm of clockwork crabs, and unwound a crab the size of my house!'],
+      ['Mayor Puddleby', F('cove_skiff') ? 'One passenger came in ahead of the ferry. Mortimer Muckle, wearing a single wet sock. Give our rescuer a cheer!' : 'And it’s all thanks to {name}, who found the clues, caught the culprit, outran a swarm of clockwork crabs, and unwound a crab the size of my house!'],
       ['Mayor Puddleby', 'By the power vested in me by this extremely large hat, I name you HONORARY TIDE WARDEN of Tidewhistle Cove!'],
       () => { confetti(90); sfx('fanfare'); },
       ['Mortimer Muckle', 'Ahem. People of Tidewhistle. I am… sorry. I stopped the clock for money. That was low. Lower than low tide.', { mood: 'sad' }],
@@ -6440,6 +6530,7 @@ function coveGoalV3() {
   if (F('cove_fest')) return 'Look inside Old Thunder, up in the Clockworks.';
   if (F('cove_boss_won')) return 'Join the Tide Festival in Clocktower Square.';
   if (coveTide()) return scene && scene.id === 'cove_flood' ? 'Save Muckle from Snapjaw before the tide is in!' : 'Snapjaw has Muckle! Quayle’s dinghy is at the dock.';
+  if (F('cove_chimed')) return 'Use the Tide Bells again. Untie the skiff before the second bell.';
   if (coveClockRunning()) return 'Ring the Tide-Ringing Tune on the Tide Bells.';
   if (F('cove_chase_won')) return 'Fit the Minnow Gear back in the gear train.';
   if (F('cove_minnow_stolen')) return 'Chase Tock out through the smashed clock face!';
@@ -6482,8 +6573,8 @@ function coveQuestsV3() {
   if (F('cove_ask_thunder')) q.push({ name: 'Earn Granny Maud’s grapple', done: hasPower('cove_grapple'), hint: F('cove_gus_kit') ? 'The trunk is in the boathouse under the lighthouse. Granny Maud’s chart on the wall explains what the lock wants.' : 'Ask Old Barnaby at the lighthouse.' });
   if (F('cove_hoisted')) q.push({ name: 'Fix the gear train', done: F('cove_gears_set'), hint: COVE_GEARS.every(has) || F('cove_gears_set') ? 'Top of the clocktower. Each gear must just touch its neighbours: too big and it jams, too small and it spins on nothing.' : 'You need all three gears. The Great Tide Gear is still on the deck of the wreck, out on the seabed.' });
   if (F('cove_minnow_stolen')) q.push({ name: 'Get the Minnow Gear back from Tock', done: F('cove_refit'), hint: F('cove_chase_won') ? 'Fit it back into the gear train.' : 'Chase him over the rooftops!' });
-  if (F('cove_gears_set')) q.push({ name: 'Ring the tide back in', done: coveTide(), hint: has('cove_flyer') ? 'The tune is on the Festival Flyer in your Backpack. (The seabed floods afterwards!)' : 'The tune is on the festival poster by the town hall, and the Mayor hands out flyers. (The seabed floods afterwards!)' });
-  if (coveTide()) q.push({ name: 'Rescue Muckle from Snapjaw', done: F('cove_boss_won'), hint: 'Out on the seabed, before the tide comes in! If you are back in town, Harbormaster Quayle will row you out from the dock.' });
+  if (F('cove_gears_set')) q.push({ name: 'Ring the tide back in', done: coveTide(), hint: has('cove_flyer') ? 'The tune is on the Festival Flyer in your Backpack. The seabed reopens after the festival.' : 'The festival poster and the Mayor’s flyers have the tune.' });
+  if (F('cove_chimed') || coveTide()) q.push({ name: 'Get Muckle home', done: F('cove_boss_won'), hint: !coveTide() ? 'The knot has to be above water when you untie it.' : 'Out on the seabed, before the tide comes in! If you are back in town, Harbormaster Quayle will row you out from the dock.' });
   if (F('cove_fest')) q.push({ name: 'Why is Old Thunder ticking?', done: F('cove_siphon'), hint: 'Look inside the bell, up in the Clockworks.' });
   q.push(
     { name: 'Side quest: a shell for a Duchess', done: F('cove_pinch_home'), hint: F('cove_pinch_met') ? 'Something big, round, and hollow. With a spout?' : 'Someone grumpy lives by the shipwreck.' },
@@ -6502,7 +6593,7 @@ function coveQuestsV3() {
     { name: 'Quayle’s Tide Table', done: F('cove_tidetable'), hint: 'Harbormaster Quayle has three tide riddles for a real Tide Warden.' },
   ];
   I.secrets = 9; I.length = 'About 45 minutes';
-  I.tag = 'The clock stopped. The bell fell. A man with a clock for a face is watching.';
+  I.tag = 'The sea vanished at noon. Someone left muddy boot prints inside a locked tower.';
   I.intro = 'In Tidewhistle Cove, the great clocktower rings the tide in and out. Three days ago it stopped dead at noon, the sea rolled away, and every boat is stuck in the mud. And this morning, someone was seen on the clock face…';
   I.comicIntro = () => coveComicIntro().slice(0, 1);
 })();
@@ -6526,7 +6617,8 @@ function coveMastTaunt() {
       ['me', galeSeen() > 0 ? 'Brass coins with a swirl on them. The GALE. I should have known.' : 'Who ARE you?'],
       ['Mister Tock', galeSeen() > 0 ? 'Mister Tock, at your service.' : 'Mister Tock, of the Gale, at your service.'],
       ['Mister Tock', 'Go on. Fix your little clock, hero. Ring your little bells.'],
-      ['Mister Tock', 'I’ll be… around.']] },
+      ['Mortimer Muckle', 'Wait! I can’t get off this rock. The high-water mark’s above my head!'],
+      ['Mister Tock', 'Should have sold taller boots.']] },
     { do: () => { coveMastFly = true; coveFly(tk, [[3215, 310], [3240, 240], [2900, 80], [2300, -120], [1600, -300]], 2.6, () => { coveMastFly = false; }); sfx('whoosh'); } },
     { wait: 2.0 },
     { cam: null },

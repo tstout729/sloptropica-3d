@@ -8,7 +8,7 @@
 // ============================================================
 const HOLLOW_HEIRS = ['cove', 'moss', 'frost', 'comet', 'hollow', 'volt', 'colossus', 'tangle'];
 ISLANDS.hollow = {
-  name: 'Hollowmoor Manor', tag: 'A crooked mansion, a sneezing phantom and a ghost who needs a friend.', order: 5,
+  name: 'Hollowmoor Manor', tag: 'The ghost on TV is a fake. The one hiding from the cameras needs your help.', order: 5,
   get start() { return F('hollow_met_ivy') ? 'hollow_gate' : 'hollow_dock'; },
   get spawn() { return F('hollow_met_ivy') ? { x: 170, y: 460 } : { x: 250, y: 460 }; },
   map: { x: 95, y: 250 }, stampColor: '#8a6ad8', secrets: 6, music: 'hollow',
@@ -17,6 +17,15 @@ ISLANDS.hollow = {
   locked: () => !S || !Array.isArray(S.stamps) || S.stamps.filter((s) => HOLLOW_HEIRS.includes(s)).length < 1,
   lockedHint: 'Earn any island stamp and the fog will part.',
   goal: () => hollowGoal(),
+  objective: () => {
+    if (F('hollow_boss_done')) return hollowGoal();
+    if (F('hollow_finale')) return scene?.id !== 'hollow_tower' ? 'Get the Star Key back from Dash.' :
+      ['Take control of the light.', 'Clear the fog from the set.', F('hollow_director') ? 'Expose Dash. Keep Elspeth off TV.' : 'Turn the Phantom against Dash.'][hollowBossP()] || 'Recover the Star Key.';
+    if (F('hollow_power') || F('hollow_trap')) return hollowGoal();
+    if (F('hollow_casebook')) return 'Find out who’s faking a haunting (' + Math.min(3, hollowClueCount() - 1) + '/3 clues).';
+    return 'Find the family behind the haunting.';
+  },
+  encore: () => hollowCameraPuzzle(),
   quests: () => hollowQuests(),
   bonus: () => hollowBonus(),
   rewardCoins: 175, rewardOutfit: 'hollow_keeper',
@@ -216,7 +225,7 @@ function hollowCaseNote() {
   lines.push(F('hollow_exposed') ? 'Mr. Crumbsworth, the butler: NOT GUILTY. He’s calm because he plays chess with a real ghost every night. As you do.' : 'Mr. Crumbsworth, the butler: suspiciously calm. Appears behind people without a sound. Drips candle wax everywhere.');
   lines.push(F('hollow_boss_done') ? 'Dash Dazzleby: GUILTY. Gale agent, TV host, sneezer.' : 'Dash Dazzleby, TV ghost hunter: arrived a week ago “to investigate”. Very sparkly shoes.');
   lines.push(F('hollow_met_dash') ? 'His crew, Bramble and Brine: Bramble keeps saying “woof”. Brine keeps telling people to stop looking at his crate.' : '');
-  lines.push(`*Ivy’s Brave List* (latest): ${['47. Talked to a stranger at night.', '48. Did NOT scream at a portrait. (Screamed a little.)', '49. Shook hands with a ghost. Hand went through. Still counts.', '50. Told a TV star he was a fraud. On TELEVISION.'][Math.min(3, hollowAct())]}`);
+  lines.push(F('hollow_broadcast') && F('hollow_starwell_lit') ? '*Ivy’s Brave List* (latest): 52. Hugged Great-great-granny. Like holding a snowflake.' : `*Ivy’s Brave List* (latest): ${['47. Talked to a stranger at night.', '48. Did NOT scream at a portrait. (Screamed a little.)', '49. Shook hands with a ghost. Hand went through. Still counts.', '50. Told a TV star he was a fraud. On TELEVISION.'][Math.min(3, hollowAct())]}`);
   return { title: 'Ivy’s Case Book', style: 'book', text: lines.filter(Boolean).join('\n') };
 }
 
@@ -231,6 +240,7 @@ function hollowGoal() {
   if (!F('hollow_exposed')) return 'Spring the trap in the Séance Parlour';
   if (!F('hollow_power')) return 'Listen to Lady Elspeth';
   if (F('hollow_boss_done')) return F('hollow_starwell_lit') ? 'Go back to the Starwell and finish the ceremony' : 'Rekindle the Starwell under the manor';
+  if (F('hollow_director') && hollowBossP() === 2) return 'Use the Stage Glass in the tower to take over the broadcast.';
   if (F('hollow_finale')) return 'Get into the bell tower and stop Dash';
   if (hollowHeirlooms() < 3) return `Recover the hidden heirlooms (${hollowHeirlooms()}/3)`;
   return 'Bring the heirlooms to Ivy in the hall';
@@ -246,7 +256,7 @@ function hollowQuests() {
     q.push({ name: 'The Glass Rose', done: has('hollow_rose') || F('hollow_rose_placed'), hint: 'In the glasshouse. Moonflowers only open for moonlight; bounce it with the mirrors.' });
     q.push({ name: 'The Moon Brooch', done: has('hollow_brooch') || F('hollow_brooch_placed'), hint: 'At the heart of the hedge maze. “Left at the lion, right at the rose, under the owl wherever it goes.”' });
     q.push({ name: 'The Silver Bell Clapper', done: has('hollow_clapper') || F('hollow_clapper_placed'), hint: 'In the crypt, with the Hollowmoor who rang the noon bell. Read the tombs.' });
-    q.push({ name: 'Stop the Phantom for good', done: F('hollow_boss_done'), hint: F('hollow_finale') ? 'Dash barricaded the bell tower door in the gallery. Furniture can’t stop a ghost.' : 'Bring all three heirlooms to Ivy.' });
+    q.push({ name: 'Stop the Phantom for good', done: F('hollow_boss_done'), hint: F('hollow_director') && hollowBossP() === 2 ? 'The library book shows the right angle. Pan your close-up until only Dash and the glass are framed.' : F('hollow_finale') ? 'Dash barricaded the bell tower door in the gallery. Furniture can’t stop a ghost.' : 'Bring all three heirlooms to Ivy.' });
     q.push({ name: 'Rekindle the Starwell', done: F('hollow_starwell_lit'), hint: 'The Starwell is at the bottom of the secret passages, past a ghostly seal.' });
   }
   if (F('hollow_met_ivy')) q.push({ name: 'Side quest: Coax Cook Bunbury out of her boat', done: F('hollow_cook_home'), hint: F('hollow_boss_done') ? 'Tell her the Phantom is caught.' : 'She won’t leave the dock until the Phantom is gone.' });
@@ -649,7 +659,31 @@ function hollowElspeth3d(K, a) {
   });
   return (t) => { g.position.y = -14 - Math.sin(t * 1.8 + a.x) * 7; g.rotation.y = Math.sin(t * 0.7) * 0.25; };
 }
-function hollowElspeth2D(c, t) { c.globalAlpha = 0.75; c.translate(0, -16 - Math.sin(t * 1.8) * 6); c.beginPath(); c.moveTo(-30, 0); c.quadraticCurveTo(-20, -90, 0, -100); c.quadraticCurveTo(20, -90, 30, 0); c.closePath(); fs(c, '#cfefff'); circ(c, 0, -122, 20); fs(c, '#e8f8ff'); circ(c, 0, -150, 11); fs(c, '#e8f8ff'); c.globalAlpha = 1; }
+function hollowElspeth2D(c, t) {
+  c.save(); c.translate(0, -11 - Math.sin(t * 1.8) * 5);
+  c.globalAlpha = 0.88;
+  const edge = '#45608c', ice = '#e4fcff';
+  c.beginPath(); c.moveTo(-31, -8); c.quadraticCurveTo(-20, -99, -8, -96);
+  c.lineTo(8, -96); c.quadraticCurveTo(20, -99, 31, -8);
+  for (let i = 0; i < 4; i++) c.quadraticCurveTo(23 - i * 15.5, 3 + Math.sin(t * 3 + i) * 2, 15.5 - i * 15.5, -8);
+  c.closePath(); fs(c, vgrad(c, -92, 0, ['#77aad5', '#b9e9ff', '#dbf8ff']), 2, edge);
+  for (const k of [-1, 1]) {
+    ell(c, k * 15, -73, 8, 21); fs(c, '#a6dbff', 1.7, edge);
+    circ(c, k * 14, -56, 5); fs(c, ice, 1.7, edge);
+    ell(c, k * 7, -90, 8, 7); fs(c, ice, 1.7, edge);
+  }
+  star(c, 0, -80, 7, 3); fs(c, '#ffe28b', 1.5, edge);
+  circ(c, -4, -144, 11); fs(c, ice, 2, edge);
+  circ(c, 0, -119, 24); fs(c, ice, 2, edge);
+  ell(c, 1, -113, 20, 17); fs(c, '#bfe0f4', 1.5, edge);
+  for (const k of [-1, 1]) {
+    circ(c, k * 9, -114, 8); fs(c, ice, 1.7, edge);
+    ell(c, k * 9 + 2, -114, 2.5, 4); fs(c, '#343e65', 0);
+    ell(c, k * 14, -106, 3.5, 2); fs(c, '#f19fb9', 0);
+  }
+  c.beginPath(); c.moveTo(-4, -105); c.quadraticCurveTo(0, -101, 4, -105); c.lineWidth = 1.8; c.strokeStyle = edge; c.stroke();
+  c.restore();
+}
 // the Phantom Hound (Bramble in a costume — mind the zip)
 function hollowHound3d(K, h) {
   const fur = M3.std('#9a98b8', { rough: 1, tex: 'fabric', glow: 0.18, emissive: '#5a5a80' }), furD = M3.std('#76749a', { rough: 1, tex: 'fabric', glow: 0.12, emissive: '#4a4a70' });
@@ -2033,8 +2067,8 @@ function hollowFinaleStart() {
     { say: [['Ivy Hollowmoor', 'The Glass Rose! The Moon Brooch! The Bell Clapper! You found them ALL!', { mood: 'happy' }], ['Ivy Hollowmoor', 'Now we just need the Star Key back from that sneezing—']] },
     { do: () => { shake(5, 0.6); sfx('zap'); flash('#cfffd0', 0.5); } },
     { say: [[null, 'Every lamp in the hall flickers. A loudspeaker squeals somewhere high above.'], ['Dash Dazzleby', 'Good EVENING, Squad! Coming to you LIVE from the bell tower of Hollowmoor Manor!'], ['Dash Dazzleby', 'Tonight, at last, I capture the Phantom… on camera… with the help of my brave intern! Who is going to bring me three little heirlooms. Right now.'], ['Dash Dazzleby', 'Or the Star Key goes for a long, long fall out of a very tall window. Stay spooky! ★']] },
-    { say: [['Ivy Hollowmoor', 'He’s in the TOWER! The door is upstairs in the gallery, but—', { mood: 'angry' }], ['Mr. Crumbsworth', '—but it appears to be barricaded, Miss. With the good furniture. I am trying very hard to remain calm about the good furniture.'], ['Lady Elspeth', 'Furniture is no match for a ghost, dear. Walk through it.'], ['me', 'Time to unmask the Phantom.']] },
-    { card: ['Chapter 4', 'The Phantom Unmasked'] },
+    { say: [['Ivy Hollowmoor', 'He’s in the TOWER! The door is upstairs in the gallery, but—', { mood: 'angry' }], ['Mr. Crumbsworth', '—but it appears to be barricaded, Miss. With the good furniture. I am trying very hard to remain calm about the good furniture.'], ['Lady Elspeth', 'Furniture is no match for a ghost, dear. Walk through it.'], ['Lady Elspeth', 'One thing. It’s been ninety years since anyone saw my face. May I choose who gets to see it next?'], ['me', 'You have my word. You stay off camera.'], ['Ivy Hollowmoor', 'I can get into his van with your intern pass. I’ll switch the broadcast to rehearsal until you’re ready.']] },
+    { card: ['Chapter 4', 'Don’t Film the Ghost'] },
   ], () => { setF('hollow_finale'); });
 }
 
@@ -2074,7 +2108,7 @@ hollowScene({
     { name: 'Magic Lantern', x: 170, y: 190, w: 90, h: 90, cond: () => hollowBossP() === 0 && F('hollow_boss_started'), talk: () => hollowBossLantern() },
     { name: 'Brine', x: 540, y: 460, look: HOLLOW_LOOK.brine, scale: 0.85, voice: 1.5, cond: () => hollowBossP() === 1, talk: () => say([['Brine', 'MORE FOG! Fog, fog, fog! You can’t catch what you can’t SEE!']]) },
     { name: 'Cistern Valve', x: 1740, y: 180, w: 80, h: 90, cond: () => hollowBossP() === 1, talk: () => hollowBossValve() },
-    { name: 'Stage Glass', x: 860, y: 460, w: 110, h: 170, cond: () => hollowBossP() === 2, puzzle: () => hollowGlassPuzzle() },
+    { name: 'Stage Glass', x: 860, y: 460, w: 110, h: 170, cond: () => hollowBossP() === 2, puzzle: () => F('hollow_director') ? hollowCameraPuzzle() : hollowGlassPuzzle() },
     { name: 'Lady Elspeth', x: 470, y: 460, w: 70, h: 170, hint: 'Talk: Lady Elspeth', voice: 0.9, cond: () => F('hollow_boss_started') && !F('hollow_boss_done'), model3d: hollowElspeth3d, draw: hollowElspeth2D, bubbleY: 270, talk: () => hollowBossHint() },
     { name: 'Bramble', x: 920, y: 460, look: HOLLOW_LOOK.bramble, scale: 1.2, voice: 0.6, cond: () => !!HO.bramble, talk: () => say([['Bramble', 'Can I stop being a dog now?']]) },
     { name: 'The Great Bell', x: 1150, y: 246, w: 170, h: 160, cond: () => F('hollow_boss_done'), talk: () => say([['Dash Dazzleby', rnd(['(muffled) Hello? Is this thing on? Can someone tell my fans I’m fine? I’m FINE.', '(muffled) It’s very dark in here. And it smells like a hundred years of bats.', '(muffled) ACHOO! …There’s an echo. ACHOO! …Great.'])]]) },
@@ -2085,7 +2119,7 @@ hollowScene({
     if (hollowBossP() >= 3 && !F('hollow_boss_done')) { S.flags.hollow_boss = 2; S.flags.hollow_glass = false; }
     if (F('hollow_finale') && !F('hollow_boss_done')) {
       if (!F('hollow_boss_started')) setTimeout(() => { if (scene && scene.id === 'hollow_tower' && !cutActive()) hollowBossIntro(); }, 400);
-      else bossBar({ name: HOLLOW_BOSS_NAME, max: 3, hp: 3 - hollowBossP(), col: '#9be36a' });
+      else if (!F('hollow_director')) bossBar({ name: HOLLOW_BOSS_NAME, max: 3, hp: 3 - hollowBossP(), col: '#9be36a' });
     }
   },
   onExit() { bossBar(null); projectiles = []; },
@@ -2171,6 +2205,7 @@ hollowScene({
 function hollowBossIntro() {
   cutscene([
     { cam: 1150, t: 1.0 },
+    { say: [['Ivy Hollowmoor', '*in your earpiece* The viewers are getting a commercial for cheese. We’ve got the camera!']] },
     { say: [['Dash Dazzleby', 'And HERE they are, Squad! My brave little intern! Give them a wave!', { mood: 'happy' }], ['Dash Dazzleby', 'Now. Hand over the Rose, the Brooch and the Clapper, and I’ll give you a shout-out. Big one. Maybe even your NAME.'], ['me', 'No deal, Phantom.'], ['Dash Dazzleby', 'Phantom? ME? I’m a GHOST HUNTER. Says so on my van.']] },
     { say: [['me', 'Your Phantom SNEEZED. So do you. All the time.'],
       ...(F('hollow_c_prints') ? [['me', 'It left star-soled footprints. They lead straight to your van.']] : []),
@@ -2180,7 +2215,7 @@ function hollowBossIntro() {
       ...(galeSeen() > 0 ? [['me', 'The Gale. AGAIN. I should have known.'], ['Dash Dazzleby', 'Oh, you’ve met my colleagues! Then you know how this ends, intern. The Gale always gets its gust.', { mood: 'smug' }]] : [])] },
     { say: [['Dash Dazzleby', 'Places, everyone! Brine — the LANTERN! Let’s give the Squad a show!'], ['Lady Elspeth', 'His lantern is up on that loft, dear, behind a grille of ghost-iron. Ghost Step will get you through. Turn that lantern on HIM.']] },
     { cam: null },
-  ], () => { setF('hollow_boss_started'); setF('hollow_boss', 0); bossBar({ name: HOLLOW_BOSS_NAME, max: 3, hp: 3, col: '#9be36a' }); HO.boss.shotT = 1.5; HO.boss.hurt = 0; });
+  ], () => { setF('hollow_boss_started'); setF('hollow_director'); setF('hollow_boss', 0); HO.boss.shotT = 1.5; HO.boss.hurt = 0; });
 }
 function hollowBossHint() {
   const ph = hollowBossP();
@@ -2192,7 +2227,7 @@ function hollowBossLantern() {
     { say: [[null, 'You grab the magic lantern by its hot brass chimney and swing it round — away from you… straight at the ON AIR balcony.']] },
     { do: () => { shake(6, 0.5); sfx('zap'); HO.reflect = 0.35; } },
     { cam: 1150, t: 1.0 },
-    { say: [[null, 'The painted Phantom splashes across Dash’s face and his camera lens. On the monitor, the whole Squad sees it: a slide. A painted slide. Number 13.'], ['Dash Dazzleby', 'CUT! CUT! That was a… a behind-the-scenes special! Viewers, look away! Look at my HAIR!', { mood: 'wow' }]] },
+    { say: [[null, 'The painted Phantom splashes across Dash’s face and his camera lens. On the rehearsal monitor you spot a number in the corner. It’s painted slide 13!'], ['Dash Dazzleby', 'CUT! CUT! Nobody sees that slide on my show! They’ll work out I’m making the ghosts myself!', { mood: 'wow' }]] },
     { do: () => { HO.reflect = 0; setF('hollow_boss', 1); bossHit(1); } },
     { say: [['Dash Dazzleby', 'Brine! FOG! Fill this tower so thick nobody can see a THING!'], ['Brine', 'Fog, coming UP!', { mood: 'angry' }]] },
     { cam: null },
@@ -2209,7 +2244,7 @@ function hollowBossValve() {
     { say: [[null, 'SPLOOSH! A hundred years of rainwater pours straight into the fog machine. It coughs. It splutters. It goes “pfffft.”'], ['Brine', 'I’m DAMP! I’m going to be damp for DAYS!', { mood: 'angry' }]] },
     { do: () => { HO.water = 0; setF('hollow_boss', 2); bossHit(1); } },
     { cam: 1150, t: 0.6 },
-    { say: [['Dash Dazzleby', 'Fine. FINE. Bramble! Release… the HOUND!'], ['The Phantom Hound', 'Woof. Sorry. WOOF.'], ['Lady Elspeth', 'Now, dear — the Stage Glass in the middle. Turn his own trick on him.']] },
+    { say: [['Dash Dazzleby', 'Fine. FINE. Bramble! Release… the HOUND!'], ['The Phantom Hound', 'Woof. Sorry. WOOF.'], ['Lady Elspeth', 'The Stage Glass in the middle, dear. Remember what happens at forty-five degrees?'], ...(F('hollow_director') ? [['Ivy Hollowmoor', '*in your ear* Get Dash and his projector in one shot. Leave Elspeth out. I’ll cut back from the cheese when you give me the word.']] : [])] },
     { cam: null },
   ], () => { HO.boss.shotT = 2; });
 }
@@ -2253,9 +2288,100 @@ function hollowGlassPuzzle() {
     onSolve() { hollowBossFinale(); },
   };
 }
+// The yellow frame is the broadcast itself. Stage left is private even if the mirror
+// picks it up. The crew can rehearse indefinitely without actually going on air.
+function hollowCameraPuzzle() {
+  const angles = [15, 30, 45, 60, 75];
+  const frame = st => {
+    const x = 268 + st.pan * 36, half = st.close ? 181 : 327;
+    const left = clamp(x - half, 16, 704 - half * 2);
+    return [left, left + half * 2];
+  };
+  const buttons = [[16, 80, '←'], [104, 80, '→'], [192, 145, 'Close-up'], [345, 173, 'Turn glass'], [526, 178, 'Go live']];
+  function stage(c, st, t) {
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = vgrad(c, 12, 276, ['#261e45', '#605183', '#31203c']); c.fillRect(0, 0, 720, 282);
+    for (let x = 25; x < 720; x += 75) {
+      rr(c, x, 36, 56, 159, 28); fs(c, '#2f355f', 4);
+      circ(c, x + 26, 74, 3); fs(c, '#def3ff', 1);
+      c.fillStyle = '#17152a'; c.fillRect(x + 25, 34, 6, 164); c.fillRect(x, 109, 56, 6);
+    }
+    for (const x of [16, 174, 558, 665]) {
+      c.fillStyle = '#8b294d'; c.fillRect(x, 0, 38, 240); c.fillStyle = '#c34a55'; c.fillRect(x + 8, 0, 7, 240);
+      rr(c, x - 3, 166, 44, 12, 6); fs(c, '#f3b755', 2);
+    }
+    rr(c, 0, 232, 720, 52, 5); fs(c, '#5a3b47', 3);
+    c.save(); c.translate(121, 228); c.scale(1.13, 1); hollowElspeth2D(c, t); c.restore();
+    panelPerson(c, HOLLOW_LOOK.dash, 293, 229, 1.18, { facing: -1, mood: st.ok ? 'wow' : 'smug' });
+    rr(c, 380, 44, 152, 184, 13); fs(c, '#be8549', 5);
+    rr(c, 388, 52, 136, 168, 9); fs(c, '#486281', 3);
+    c.save(); c.beginPath(); c.rect(388, 52, 136, 168); c.clip();
+    c.translate(456, 134);
+    if (st.angle === 0) { c.translate(0, 92); hollowElspeth2D(c, t); }
+    if (st.angle === 1) { c.scale(-1, 1); panelPerson(c, HOLLOW_LOOK.dash, 0, 99, 1.22, { facing: -1 }); }
+    if (st.angle === 2) {
+      c.fillStyle = '#ffe68b'; c.beginPath(); c.moveTo(0, 8); c.lineTo(-90, -52); c.lineTo(90, -52); c.fill();
+      c.save(); c.translate(-45, -83); c.scale(1.4, 1.4); ITEMS.hollow_slide.icon(c); c.restore();
+      rr(c, -37, 1, 74, 51, 7); fs(c, '#905035', 3); circ(c, 0, 25, 16); fs(c, '#ffe68b', 2);
+      c.fillStyle = '#fff4c6'; c.textAlign = 'center'; c.font = '900 16px Nunito, sans-serif'; c.fillText('SLIDE 13', 0, 71);
+    }
+    if (st.angle === 3) { c.rotate(-0.17); rr(c, -62, -48, 124, 96, 5); fs(c, '#f7dfb4', 3); c.font = '900 23px Nunito, sans-serif'; c.fillStyle = '#a93649'; c.fillText('CUT!', 0, 7); }
+    if (st.angle === 4) { circ(c, 0, -41, 19); fs(c, '#d2983f', 4); rr(c, -37, -40, 74, 84, 33); fs(c, '#ffbe5c', 3); circ(c, 0, 53, 14); fs(c, '#9b6536', 3); rr(c, -50, 32, 100, 19, 9); fs(c, '#e6a739', 3); }
+    c.restore();
+    c.fillStyle = '#d7fcff35'; c.beginPath(); c.moveTo(388, 155); c.lineTo(458, 52); c.lineTo(483, 52); c.lineTo(388, 189); c.fill();
+    c.save(); c.translate(594, 122); c.scale(1.15, 1.15); hollowGhostIcon(c); c.restore();
+    c.font = '800 16px Nunito, sans-serif'; c.fillStyle = '#fff2c7'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('Elspeth', 121, 253); c.fillText('Dash', 293, 253); c.fillText('Glass  ' + angles[st.angle] + '°', 456, 253);
+  }
+  return {
+    title: 'Spook Squad • Director’s chair', w: 720, h: 414, solveDelay: 1850,
+    hint: 'Frame Dash and the reflected projector together. Keep Lady Elspeth out of the yellow frame, even in reflections.',
+    init: () => ({ pan: 0, close: false, angle: 0, ok: false, msg: 'Rehearsal • The yellow frame is what viewers will see.' }),
+    draw(c, st, t) {
+      c.fillStyle = '#161525'; c.fillRect(0, 0, 720, 414);
+      const [left, right] = frame(st);
+      c.save(); c.beginPath(); c.rect(16, 12, 688, 264); c.clip();
+      if (st.ok) {
+        c.translate(360 - (left + right) / 2, 0);
+        c.beginPath(); c.rect(left, 12, right - left, 264); c.clip();
+      }
+      stage(c, st, t);
+      c.restore();
+      if (!st.ok) {
+        c.fillStyle = '#070712ab'; c.fillRect(16, 12, left - 16, 264); c.fillRect(right, 12, 704 - right, 264);
+        c.strokeStyle = '#ffdb58'; c.lineWidth = 4; c.strokeRect(left, 14, right - left, 260);
+      }
+      rr(c, 27, 23, 108, 30, 7); fs(c, st.ok ? '#b32943' : '#242037', 2);
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff6e3'; c.font = '800 16px Nunito, sans-serif'; c.fillText(st.ok ? '● ON AIR' : 'PREVIEW', 81, 38);
+      c.font = '800 18px Nunito, sans-serif'; c.fillText(st.msg, 360, 306, 675);
+      buttons.forEach(([x, w, label], i) => pzButton(c, x, 336, w, 60, i === 2 && st.close ? 'Go wide' : label, i === 4, '#f2e8ff'));
+    },
+    click(x, y, st) {
+      const k = buttons.findIndex(([left, w]) => inRect(x, y, left, 336, w, 60));
+      if (k < 0) return;
+      sfx('click');
+      if (k <= 1) { st.pan = clamp(st.pan + (k === 0 ? -1 : 1), -1, 7); st.close = true; }
+      if (k === 2) st.close = !st.close;
+      if (k === 3) st.angle = (st.angle + 1) % angles.length;
+      if (k !== 4) { st.msg = ['Elspeth is reflected in the glass.', 'Dash has found a second good side.', 'There’s the slide and the projector!', 'A cue card! Whose idea was that?', 'The bell. Better keep that rope handy.'][st.angle]; return; }
+      const [left, right] = frame(st);
+      if (left < 166) st.msg = 'Ivy cut the feed. Elspeth is still in the shot!';
+      else if (left > 220 || right < 363) st.msg = 'Move the frame. Viewers need to see all of Dash.';
+      else if (right < 532) st.msg = 'Part of the stage glass is missing from the shot.';
+      else if (st.angle === 0) st.msg = 'Wait! That’s Elspeth’s reflection. Turn the glass.';
+      else if (st.angle !== 2) st.msg = 'The glass needs to show how Dash makes his Phantom.';
+      else { st.ok = true; st.msg = 'Live • The only ghost on TV is a painted slide.'; }
+      if (!st.ok) sfx('wrong');
+    },
+    check: st => st.ok,
+    onSolve() { setF('hollow_broadcast'); setF('hollow_glass'); hollowBossFinale(); },
+  };
+}
+
 function hollowBossFinale() {
   projectiles = [];
   cutscene([
+    ...(F('hollow_broadcast') ? [{ say: [['Ivy Hollowmoor', '*on air* To everyone watching at home… look in the glass. See that number?'], ['Dash Dazzleby', 'Thirteen. I painted that one myself. Now, where’s my GOOD camera?'], [null, 'The red light blinks. Dash slowly turns to face it.'], ['Dash Dazzleby', '…How long have we been back from the cheese?']] }] : []),
     { do: () => { HO.reflect = 0.05; setF('hollow_boss', 3); } },
     { cam: 1150, t: 0.6 },
     { do: () => { HO.reflect = 1; sfx('zap'); shake(4, 0.6); } },
@@ -2377,7 +2503,13 @@ function hollowRekindle() {
     { do: () => { const t0 = T; const f = () => { HO.flare = Math.min(1, (T - t0) / 1.4); if (HO.flare < 1 && scene && scene.id === 'hollow_starwell') setTimeout(f, 30); }; f(); } },
     { wait: 1.6 },
     { do: () => { flash('#ffffff', 1); sfx('bong'); confetti(80); } },
-    { photo: 'Starlight, star bright' },
+    ...(F('hollow_broadcast') ? [
+      { cam: 838, t: 0.6 },
+      { say: [['Lady Elspeth', 'You kept your promise. Now I’m ready for one picture. Ivy, would you stand with me? Just for the family album.'], ['Ivy Hollowmoor', 'Number 52 on my Brave List. Hug a ghost. Come here, Great-great-granny.']] },
+      { walk: 'Ivy Hollowmoor', to: 1040, speed: 290 },
+      { photo: 'A private portrait for Elspeth' },
+      { say: [['Mr. Crumbsworth', 'Perfect, milady. Even the ancestors smiled.']] },
+    ] : [{ photo: 'Starlight, star bright' }]),
     { say: [[null, 'WHOOOSH! A pillar of starlight erupts from the well, up through the passages, up through the manor, up through the tower, and into the sky.'], [null, 'Across the island, the fog rolls away like a blanket pulled off a bed. In the village, every lamp flickers on at once. Somewhere, Mopsy Tull climbs out of her barrel.'], ['Ivy Hollowmoor', 'WE DID IT!', { mood: 'happy' }], ['Mr. Crumbsworth', 'Splendid. Simply splendid. I may need to sit down.']] },
     { wait: 0.4 },
     { do: () => { HO.siphon = 1; sfx('zap'); shake(5, 0.8); } },

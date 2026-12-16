@@ -5251,6 +5251,21 @@ function mossNextFirefly3() {
   if (!F('moss_ff_pond')) return 'Croakmire Pond';
   return 'the Moonwell, past the temple';
 }
+function mossObjective() {
+  if (!F('moss_v3') || F('moss_epilogue')) return mossGoal3();
+  if (mossLit()) return 'What fell from the Gale kite?';
+  if (!F('moss_hook')) return 'Keep the thorns away from Zip!';
+  if (!F('moss_met_wick')) return 'Who keeps the Moon Lantern?';
+  if (mossFF() < 4) return `Bring the Moon-fireflies together • ${mossFF()}/5`;
+  if (!F('moss_rite')) return 'Find Old Wick beneath the village.';
+  if (mossFF() < 5) return 'Find the last firefly beyond the thorns.';
+  if (!F('moss_boss_done')) return 'Find the shadow on Moonwatch Summit.';
+  if (!F('moss_gloom_happy')) return 'Could the shadow need your help?';
+  if (!F('moss_reveal')) return 'Find out who gave Gloomble that hammer.';
+  if (!F('moss_rapids_done')) return 'Catch the cart before the falls!';
+  if (!F('moss_mboss_done')) return mossMBActive() ? 'Shut down the Gloom Engine!' : 'Help Gloomble guide the Moonmoth.';
+  return 'Bring the Moon Lantern back to life.';
+}
 function mossGoal3() {
   if (!F('moss_v3')) { if (mossLit()) return 'Glowmoss Hollow shines! Ask Tansy about the new story.'; return 'Land on the Hollow to begin the new story.'; }
   if (F('moss_epilogue') && mossLit()) return S.stamps.includes('moss') ? 'Glowmoss Hollow shines! Try the bonus quests (Journal).' : 'Glowmoss Hollow shines again!';
@@ -5283,7 +5298,7 @@ function mossGoal3() {
   }
   if (!F('moss_reveal')) return mossEvid() >= 3 ? 'Tell Gloomble who the “nice man” is.' : mossEvid() ? `Search the hidden workshop for clues (${mossEvid()}/3).` : 'Follow Gloomble down the root tunnel in his burrow.';
   if (!F('moss_rapids_done')) return 'Ride the raft! Get the firefly jar back!';
-  if (!F('moss_mboss_done')) return 'Stop Buffo’s Gloom Engine on the summit!';
+  if (!F('moss_mboss_done')) return mossMBActive() ? 'Flash Moonglow at the engine’s weak points. Ask Gloomble for a clue.' : 'Talk to Gloomble beside the Moon Lantern on Moonwatch Summit.';
   if (!F('moss_glass_in')) {
     if (has('moss_mended')) return 'Fit the mended Moonglass into the Moon Lantern.';
     if (has('moss_sap')) return 'Combine the Cracked Moonglass with the Amber Sap.';
@@ -5312,7 +5327,7 @@ function mossQuests3() {
   if (F('moss_thorns')) q.push({ name: 'Face the shadow on Moonwatch Summit', done: F('moss_boss_done'), hint: 'Light the three old moss lamps.' });
   if (F('moss_boss_done')) q.push({ name: 'Help Gloomble', done: F('moss_gloom_happy'), hint: 'Something dark to look through, and something strong to tie it on.' });
   if (F('moss_gloom_happy')) q.push({ name: 'Search the hidden workshop for clues', done: F('moss_reveal'), hint: mossEvid() >= 3 ? 'Three clues! Tell Gloomble who they point to.' : `Gloomble’s tunnel is behind his bed. Three things down there look wrong. (${mossEvid()} of 3 found.)` });
-  if (F('moss_reveal')) q.push({ name: 'Stop the Gloom Engine', done: F('moss_mboss_done'), hint: 'Moonglow (Q) works on anything shadowy.' });
+  if (F('moss_reveal')) q.push({ name: 'Guide the Moonmoth past the Gloom Engine', done: F('moss_mboss_done'), hint: mossMBActive() ? 'Ask Gloomble what he sees in the shadow.' : 'Gloomble knows two ways to help her on Moonwatch Summit. You can also use the lantern to pick a plan.' });
   if (F('moss_mboss_done')) q.push({ name: 'Relight the Moon Lantern', done: mossLit(), hint: 'Glass first, then fireflies.' });
   if (mossLit()) q.push({ name: 'What did the kite leave behind?', done: F('moss_epilogue'), hint: S.collected.moss_filep1 ? 'Talk to Old Wick by the Moon Lantern.' : 'A page fluttered down by the Moon Lantern, up on Moonwatch Summit.' });
   if (F('moss_met_tansy')) q.push({ name: 'Side quest: Sparkbert the runaway', done: F('moss_sparkbert_home'), hint: 'Tansy’s pet firefly flew toward the spider caves.' });
@@ -5321,9 +5336,9 @@ function mossQuests3() {
   return q;
 }
 Object.assign(ISLANDS.moss, {
-  goal: mossGoal3, quests: mossQuests3, map: { x: 270, y: 165 }, length: 'About 40 minutes',
-  tag: 'The Moon Lantern just went out. Something in the dark is smiling.',
-  intro: 'Glowmoss Hollow glows by the light of the Moon Lantern on Moonwatch Summit, and its glow calls the great silver Moonmoth home. Tonight, as your Kitefish comes in to land, that light is flickering…',
+  goal: mossGoal3, objective: mossObjective, encore: () => mossBeaconPuzzle(), quests: mossQuests3, map: { x: 270, y: 165 }, length: 'About 40 minutes',
+  tag: 'Five lost fireflies. A silver moth. Who lit a second moon?',
+  intro: 'Once a year a silver moth flies upriver to wake the Hollow. Tonight the Moon Lantern that guides her goes dark. Down by the reeds a dozen little moons blink on, one after another. Which one will she follow?',
   bonus: () => [
     { name: 'Sparkbert’s flash code', done: F('moss_pet_got'), hint: F('moss_sparkbert_home') ? 'Real fireflies talk in flashes. Tansy says Sparkbert wants a word with you.' : 'First bring Sparkbert home to Tansy. He flew toward the spider caves.' },
     { name: 'Thornwater perfect run: no splash, no bump', done: F('moss_bonus_raft'), hint: 'Gloomble’s raft waits at the dock in Buffo’s Hideaway.' },
@@ -5433,7 +5448,9 @@ function mossHookCatch() {
     { say: [
       ['Tansy Glimmer', 'You CAUGHT it! With MY net! That was the best catch I have ever seen, and I have seen ONE catch!', { mood: 'happy' }],
       ['Tansy Glimmer', 'I’m Tansy Glimmer, firefly wrangler. Apprentice firefly wrangler. And that’s Zip, the fastest of the five Moon-fireflies who live in the lantern.'],
-      ['Tansy Glimmer', 'If Zip fell out, the lantern must be CRACKED. All five will be lost out here in the dark!', { mood: 'sad' }],
+      ['Tansy Glimmer', 'If Zip fell out, the lantern must be cracked! Look at him calling downriver. Short, long, short.'],
+      [null, 'A little yellow lamp by the bank blinks short, long, short. Zip hides under your collar.'],
+      ['Tansy Glimmer', 'That’s odd. A real firefly would answer him the other way round. Long, short, long.'],
       { choices: [
         ['Who looks after the lantern?', [['Tansy Glimmer', 'Old Wick, the Lanternkeeper! His workshop is at the very top of Hollowbough Village. Through the trees that way. Then up. Then up some more.']]],
         ['What happens if the glow goes out?', [['Tansy Glimmer', 'The lantern’s light calls the great Moonmoth home. Her wings wake the glowmoss. No light, no Moonmoth… and the whole jungle falls asleep for a hundred years.', { mood: 'sad' }]]],
@@ -5512,7 +5529,8 @@ function mossBuffoTalk() {
     say([
       ['Buffo Brassbuckle', 'Shine on, sunshine! Mind the cart, she’s freshly buffed. You can see your face in her! Go on, look! …Lovely face.', { mood: 'happy' }],
       ['Buffo Brassbuckle', 'Buffo Brassbuckle, travelling lantern-polisher! No lantern too lofty, no wick too wonky!'],
-      ['Buffo Brassbuckle', 'Terrible news about the Moon Lantern. TERRIBLE. Cracked, I hear! And me only here a week. What luck! Bad luck. I mean BAD luck.', { mood: 'sad' }],
+      [null, 'A row of tiny lamps on the cart blinks in time with Zip. One has a little door lined with teeth.'],
+      ['Buffo Brassbuckle', 'Moth collection! I mean, moth PROTECTION. A lamp with a lid keeps all sorts of trouble out.', { mood: 'wow' }],
       { choices: [
         ['What’s the symbol on your cart?', [['Buffo Brassbuckle', 'That? My signature! A “B”, for Buffo.'], ['me', 'It looks more like a swirl of wind in a ring.'], ['Buffo Brassbuckle', 'It’s a very… CURLY B. Artistic! Next question!', { mood: 'wow' }], () => setF('moss_odd_swirl')]],
         ['What’s that smell?', [['Buffo Brassbuckle', 'My Secret-Recipe Polish! It smells like… flowers. Sea flowers. Engine… flowers.'], ['Buffo Brassbuckle', 'Don’t drink it. Or sniff it too much. Or think about it.'], () => setF('moss_odd_smell')]],
@@ -6390,8 +6408,148 @@ const MOSS_EPI = { flare: 0, siphon: 0, kite: 0, kx: -600, ky: 60, sx: 850, sy: 
 const mossMBActive = () => F('moss_mboss_on') && !F('moss_mboss_done') && !MOSS_MB.over && !!STORY.boss;
 function mossMBReset() { Object.assign(MOSS_MB, { t: 0, over: false, smog: [1, 1, 1], spot: 0, spotT: 0, eye: 0, eyeT: 0, spikes: [], sweep: -1, sweepT: 3, blobT: 2.5, ouch: 0, hurtWas: 0, beam: null, phase: 1, call: 0 }); }
 function mossLampOn(i) { if (!F('moss_lamp' + i)) return false; if (F('moss_mboss_on') && !F('moss_mboss_done') && MOSS_MB.smog[i]) return false; return true; }
+// At the summit a second way past the engine. One bit per beacon, from left to right.
+// Each pull reverses every shutter on its cord. The paired cords can always be undone.
+const MOSS_BENDS = [
+  { name: 'Fern Bend', call: '010', replies: ['010', '101', '001'], cords: [1, 2, 4], lit: 7 },
+  { name: 'The Narrows', call: '110', replies: ['011', '110', '001'], cords: [5, 6, 2], lit: 7 },
+  { name: 'Moonwatch', call: '1001', replies: ['0110', '1001', '0100'], cords: [3, 6, 7], lit: 3 },
+];
+function mossBeaconPuzzle(start = 0, checkpoint, sparkbert = false) {
+  const bx = (i) => 132 + i * 236;
+  function move(st, i) {
+    if (st.done) return;
+    const bend = MOSS_BENDS[st.bend];
+    if (i < 3) {
+      st.lit ^= bend.cords[i];
+      st.msg = 'Leave only the living light uncovered.';
+      sfx('lever'); return;
+    }
+    if (!st.lit) { st.msg = 'Pitch black. She needs one light to follow.'; sfx('bong'); return; }
+    if (st.lit & (st.lit - 1)) { st.msg = 'More than one light! She’s circling.'; sfx('bong'); return; }
+    const pick = [1, 2, 4].indexOf(st.lit);
+    const echo = [...bend.call].findIndex((v, j) => v === bend.replies[pick][j]);
+    if (echo >= 0) {
+      st.misses++;
+      st.msg = 'Beat ' + (echo + 1) + ' copies Zip. That’s a trap!';
+      sfx('wrong'); return;
+    }
+    if (st.bend === MOSS_BENDS.length - 1) {
+      st.msg = 'Silver wings above the summit!'; st.done = true; return;
+    }
+    st.bend++; st.lit = MOSS_BENDS[st.bend].lit; st.misses = 0; sfx('magic');
+    st.msg = st.bend === 1 ? 'She’s through! Some cords move two shutters.' : 'Last bend. Buffo tied all three together!';
+    if (checkpoint) checkpoint(st.bend);
+  }
+  return {
+    title: 'Moonmoth Passage', w: 736, h: 434, solveDelay: 1100,
+    hint: 'Fireflies answer each short flash with a long one and each long with a short. Pull the cords to cover the fakes. Numbers 1–3 pull, Space guides.',
+    init: () => ({ bend: start, lit: MOSS_BENDS[start].lit, misses: 0, done: false, msg: 'Leave only the living light uncovered.' }),
+    draw(c, st, t) {
+      const bend = MOSS_BENDS[st.bend];
+      function label(s, x, y, size, col = '#fff7df', max = 440) {
+        c.font = '800 ' + size + 'px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillStyle = col; c.fillText(s, x, y, max);
+      }
+      function code(str, x, y, ink) {
+        [...str].forEach((v, j) => {
+          const cx = x + (j - (str.length - 1) / 2) * 35;
+          if (v === '0') circ(c, cx, y, 6); else rr(c, cx - 14, y - 5, 28, 10, 5);
+          c.fillStyle = ink; c.fill();
+          if (Math.floor(t * 1.6) % (str.length + 1) === j) {
+            rr(c, cx - 11, y + 9, 22, 2, 1); c.fill();
+          }
+        });
+      }
+      c.fillStyle = vgrad(c, 0, 434, ['#171739', '#514288', '#277488', '#102644']); c.fillRect(0, 0, 736, 434);
+      for (let i = 0; i < 72; i++) {
+        const x = hash(i * 2) * 736, y = hash(i * 2 + 1) * 202;
+        c.fillStyle = 'rgba(228,244,255,.75)'; circ(c, x, y, 1 + 0.7 * Math.sin(2 * t + i)); c.fill();
+      }
+      for (let i = 0; i < 27; i++) {
+        const x = i * 30, y = 131 + 33 * hash(i);
+        c.fillStyle = '#183153'; ell(c, x, y + 39, 29, 64, .3); c.fill();
+        c.fillStyle = '#102540'; ell(c, x, y + 61, 25, 55, -.4); c.fill();
+      }
+      c.fillStyle = vgrad(c, 197, 355, ['#216679', '#103354', '#0b233b']); c.fillRect(0, 197, 736, 237);
+      for (let i = 0; i < 80; i++) {
+        c.fillStyle = 'rgba(159,226,233,.24)';
+        c.fillRect(hash(i) * 736 + Math.sin(t * 2 + i) * 5, 201 + hash(i + 1) * 145, 30 * hash(i + 7), 1.8);
+      }
+      label('BEND ' + (st.bend + 1) + ' / 3', 103, 26, 16, '#afe6ea');
+      label(bend.name, 103, 51, 19);
+      rr(c, 202, 13, 332, 58, 28); fs(c, '#181631', 2, '#918ad6');
+      c.save(); c.translate(239, 44); mossDrawMoonfly(c, t, 0, 1.25); c.restore();
+      label('Zip calls', 311, 44, 19); code(bend.call, 444, 43, '#e5ff87');
+      c.save(); c.translate(633, 50 + Math.sin(t * 2) * 5); mossDrawMoonmoth(c, t, .37); c.restore();
+      label('Each reply must swap every short and long flash.', 368, 94, 18);
+      bend.replies.forEach((reply, i) => {
+        const x = bx(i), lit = !!(st.lit & (1 << i)), letter = 'ABC'[i];
+        if (lit) {
+          mossGlow(c, x, 178, 94, '#c6ffa8', .85);
+          for (let n = 0; n < 9; n++) {
+            const w = 44 - 3 * n + 9 * Math.sin(n + t * 3);
+            c.fillStyle = 'rgba(220,250,169,.4)'; c.fillRect(x - w / 2, 201 + n * 4, w, 2);
+          }
+        }
+        rr(c, x - 5, 186, 10, 25, 3); fs(c, '#704055', 2);
+        rr(c, x - 30, 137, 60, 59, 15); fs(c, lit ? '#fffbbc' : '#353457', 3);
+        if (!lit) for (let j = 0; j < 4; j++) { rr(c, x - 28, 141 + 13 * j, 56, 12, 4); fs(c, '#584b6d', 2); }
+        circ(c, x, 128, 8); fs(c, '#f5ce83', 2);
+        rr(c, x - 35, 129, 70, 13, 6); fs(c, '#efab54', 3);
+        rr(c, x - 31, 189, 62, 10, 4); fs(c, '#efab54', 2);
+        label(letter, x, 166, 27, lit ? '#1e3550' : '#fff7ea');
+        if (sparkbert && st.misses && [...reply].every((v, j) => v !== bend.call[j])) {
+          c.save(); c.translate(x + 60, 157 + 6 * Math.sin(t * 3)); mossDrawMoonfly(c, t, 1, 1.2); c.restore();
+        }
+        rr(c, x - 90, 214, 180, 57, 15); fs(c, '#13172f', 2, lit ? '#dffd96' : '#756795');
+        code(reply, x, 231, '#fffce1'); label(lit ? 'SHINING' : 'COVERED', x, 255, 14, lit ? '#e5ff96' : '#c5bfda');
+        const names = ['A', 'B', 'C'].filter((_, n) => bend.cords[i] & (1 << n));
+        pzButton(c, x - 102, 289, 204, 52, 'Pull ' + names.join(' + '), false, '#c6e5f5');
+      });
+      rr(c, 13, 355, 710, 66, 16); fs(c, '#13172f', 2, '#514875');
+      c.save(); c.translate(53, 413); mossDrawGloomble(c, t, { s: .52, goggles: true, happy: st.done }); c.restore();
+      label(st.msg, 298, 390, 18, '#fffcea', 414);
+      pzButton(c, 518, 364, 196, 48, st.done ? 'Home!' : 'Guide her', true);
+    },
+    click(x, y, st) {
+      for (let i = 0; i < 3; i++) if (inRect(x, y, bx(i) - 102, 289, 204, 52)) move(st, i);
+      if (inRect(x, y, 518, 364, 196, 48)) move(st, 3);
+    },
+    key(code, st) {
+      const i = ['Digit1', 'Digit2', 'Digit3', 'Space'].indexOf(code);
+      if (i >= 0) move(st, i);
+    },
+    check: (st) => st.done,
+  };
+}
+function mossEngineChoice() {
+  let fight = false;
+  say([
+    ['Gloomble ', 'Look downriver. One live light at each bend. Two hungry fakes. We can close their shutters from here.'],
+    ...(F('moss_sparkbert_home') ? [['Gloomble ', 'Sparkbert’s back! If we pick a fake, he’ll fly over to his friends.']] : []),
+    ['Gloomble ', 'Get her past all three bends and she can fold the whole machine up with one beat of her wings.'],
+    { choices: [
+      [F('moss_bend') ? 'Back to the shutters!' : 'Guide her through the dark.', []],
+      ['I’ll fight the engine with Moonglow.', [() => { fight = true; }, ['Gloomble ', 'Then stand by each lamp and flash it with Moonglow! I’ll watch for cracks.']]],
+    ] },
+  ], () => {
+    if (fight) {
+      bossBar({ name: 'The Gloom Engine', max: 9, col: '#9b7bff' });
+      if (hasPower('moss_glow') && S.power !== 'moss_glow') { S.power = 'moss_glow'; updatePowerBtn(); toast('Moonglow equipped!'); }
+      MOSS_MB.t = 0;
+    } else {
+      const def = mossBeaconPuzzle(getF('moss_bend', 0), (bend) => setF('moss_bend', bend), F('moss_sparkbert_home'));
+      def.onSolve = () => { setF('moss_quiet'); mossEngineDown(); };
+      openPuzzle(def);
+    }
+  });
+}
+
+const mossNeedsPlan = () => F('moss_mboss_on') && !F('moss_mboss_done') && !mossMBActive() && !cutActive();
 function mossEngineIntro() {
   mossMBReset(); projectiles = [];
+  if (F('moss_mboss_on')) { setMusic('moss_boss'); mossEngineChoice(); return; }
   cutscene([
     { wait: 0.5 },
     { say: [[null, 'You burst out of a root tunnel onto Moonwatch Summit. The ground shakes. Behind the lantern arch, something huge unfolds out of the dark: pipes, bellows, a smokestack… and one enormous glass eye.']] },
@@ -6399,13 +6557,12 @@ function mossEngineIntro() {
     { cam: 1240, t: 1.0 },
     { say: [
       ['Buffo Brassbuckle ', 'Behold! The GLOOM ENGINE! She drinks light and burps out shadow!', { mood: 'smug' }],
-      ['Buffo Brassbuckle ', 'One puff and your little moss lamps go out. A few more, and the whole Hollow stays dark for good!'],
-      [null, 'FWOOMPH! The engine coughs out a black cloud. It rolls over the three moss lamps and smothers them.'],
-      ['Gloomble ', '{name}! The lamps are choking on shadow! Stand by each lamp and FLASH your Moonglow (Q)!', { mood: 'wow' }],
+      [null, 'Black smoke rolls over the lamps. Far below, a string of bright little mouths opens along the river.'],
+      ['Buffo Brassbuckle ', 'When the moth comes, she’ll fly straight into my jar. A silver moth under glass! Name your price, sunshine!'],
+      ['Gloomble ', 'Take your hand off the light, {name}. I want to show you something I can ONLY see in the dark.'],
     ] },
     { cam: null },
-    { do: () => { bossBar({ name: 'The Gloom Engine', max: 9, col: '#9b7bff' }); if (hasPower('moss_glow') && S.power !== 'moss_glow') { S.power = 'moss_glow'; updatePowerBtn(); toast('Moonglow equipped!'); } MOSS_MB.t = 0; } },
-  ]);
+  ], mossEngineChoice);
 }
 function mossEnginePhase(n) {
   MOSS_MB.phase = n; projectiles = []; MOSS_MB.spikes = []; MOSS_MB.sweep = -1;
@@ -6477,7 +6634,7 @@ function mossEngineDown() {
     { do: () => { bossBar(null); shake(14, 1.6); sfx('crack'); flash('#ffffff', 1); MOSS_MB.boom = T; } },
     { wait: 1.3 },
     { say: [
-      [null, 'The Gloom Engine’s eye swells with moonlight… wobbles… and goes off like a giant sneeze. FWOOMPH! Every scrap of shadow it ever swallowed bursts out as harmless black glitter.'],
+      [null, F('moss_quiet') ? 'Two silver wings fill the sky. One beat. Buffo’s glass eye pops like a bubble, and a hundred little brass jaws snap shut on empty air.' : 'The Gloom Engine’s eye swells with moonlight… wobbles… and goes off like a giant sneeze. FWOOMPH! Every scrap of shadow it ever swallowed bursts out as harmless black glitter.'],
       ['Buffo Brassbuckle ', 'My ENGINE! My beautiful— ACHOO! I’m covered in my own polish!', { mood: 'angry' }],
       [null, 'Gloomble pounces and ties Buffo up with Auntie Eightknit’s leftover moonsilk. Neatly. With a bow.'],
       ['Gloomble ', 'That’s for the hammer. And for the cocoa. Which was NOT very good.', { mood: 'angry' }],
@@ -6497,10 +6654,10 @@ function mossFinale3() {
     () => { setF('moss_moth'); mossMoth.t = 0; sfx('whistle'); },
     { wait: 3.8 },
     [null, 'Out of the night sky, on wings like silver sails, comes the great Moonmoth. She circles the lantern once, twice… and settles above the summit.'],
-    ['The Moonmoth', 'Hollow. I followed your light home.'],
-    ['The Moonmoth', 'And you, small shadow. You let it shine. That is the bravest thing a creature of the dark can do.'],
-    ['Gloomble ', 'I… I’m sorry I broke it. I believed a bad friend.', { mood: 'sad' }],
-    ['The Moonmoth', 'Then be a good one. Help guard it. Every lantern needs someone who understands the dark.'],
+    ['The Moonmoth', F('moss_quiet') ? 'Someone left a path for me. A path of little pools of dark, exactly where I needed them.' : 'Hollow. I followed your light home.'],
+    ['The Moonmoth', 'And you, small shadow. What do you need?'],
+    ['Gloomble ', 'Could one bend stay dark? I miss seeing my stars.'],
+    ['The Moonmoth', 'Then Fern Bend is yours. Will you guard it? Every lantern needs someone who understands the dark.'],
     ['Old Wick', 'An assistant Lanternkeeper! With goggles! I’ve always wanted one of those.', { mood: 'happy' }],
     ['Gloomble ', 'Me? A keeper? …I would like that very, very much.', { mood: 'happy' }],
     () => snapPhoto('The moth-er of all moments', 'moss_photo_moth'),
@@ -6516,14 +6673,10 @@ function mossEpilogue() {
     { say: [
       [null, '…and the light BENDS. It pours into something tucked up inside the lantern’s crown: a brass gadget with a glass belly. It gulps the flare down, and its belly glows moon-silver.'],
       ['me', again ? 'A Siphon. ANOTHER one!' : F('moss_tube') ? 'The Siphon from the speaking tube!' : 'What IS that thing?'],
-      ['me', 'Buffo wasn’t polishing the lantern at all. He was hiding THAT inside it!'],
-      ['Buffo Brassbuckle  ', 'Ha! Hahaha! Oh, sunshine. Did you really think the DARK was the plan?', { mood: 'smug' }],
-      ['Buffo Brassbuckle  ', 'Dark was just the setup! The darker the night, the bigger the flare when some hero relights the lantern.'],
-      ['Buffo Brassbuckle  ', 'And my Siphon just drank every drop.'],
-      ...(again ? [['me', 'I fixed it, and it drank. AGAIN.'], ['Buffo Brassbuckle  ', 'Oh, you’ve met the others? Then you know: nobody relights a lantern like a hero.']]
-        : [['me', 'You WANTED me to light it?!'], ['Buffo Brassbuckle  ', 'Wanted it? I was COUNTING on it!']]),
-      ['Buffo Brassbuckle  ', 'And you relit it BEAUTIFULLY.'],
-      ['Buffo Brassbuckle  ', 'The Captain thanks you for all your hard work.', { mood: 'happy' }],
+      ['me', 'Buffo never polished anything. That’s what he put inside the crown!'],
+      ['Buffo Brassbuckle  ', 'The moth was for my collection. The flare, though? That belongs to the Captain. Every drop.', { mood: 'smug' }],
+      ['Gloomble ', 'Then how come I can see your face?'],
+      [null, 'A little firefly has landed on Buffo’s nose. Short, long, short. Something in the trees answers.'],
     ] },
     { do: () => { MOSS_EPI.kite = 1; MOSS_EPI.kx = -500; sfx('whoosh'); } },
     { until: () => MOSS_EPI.kx > 640 },
@@ -6544,11 +6697,13 @@ function mossEpilogueEnd() {
   const again = galeSeen() > 0;
   say([
     ['Old Wick', 'The Gale… I thought they were just an old sailor’s story.', { mood: 'sad' }],
-    ...(again ? [['me', 'They’re real. And it’s the same trick on every island.'], ['me', 'I mend the wonder, and a Siphon drinks the flare.']]
+    ...(again ? [['me', 'Another work order. Another stolen flare. And the same brass ring on every page.']]
       : [['me', 'They wanted the lantern lit. They wanted me to MEND it!'], ['me', 'What does the Gale want with bottled moonlight?']]),
     ['Old Wick', 'Look at the clouds over Driftwind Harbor. They’re moving AGAINST the wind. And in the middle of them… is that a shape? Like a crown, made of storm?'],
     ['Old Wick', again ? 'Then somebody had better get there before they fill the last one. Keep your eyes open.' : 'Whatever the Gale is building, it runs on stolen light. Keep your eyes open.', { mood: 'sad' }],
-    ['Old Wick', 'But tonight the Hollow shines, and that’s because of you. Kneel down, would you? Mind the paint.'],
+    [null, 'One by one, the shutters at Fern Bend close. There are hundreds of stars in the water.'],
+    ['Gloomble ', 'Oh. There you are.', { mood: 'happy' }],
+    ['Old Wick', 'Our first Keeper of the Dark. And for you, {name}… kneel down, would you? Mind the paint.'],
     [null, 'Old Wick taps you on each shoulder with a paintbrush.'],
     ['Old Wick', 'I name you Honorary Lanternkeeper of Glowmoss Hollow. Here: my spare Lanternkeeper’s cloak. It’s yours now.', { mood: 'happy' }],
     () => { MOSS_EPI.ending = false; setF('moss_epilogue'); if (S.stamps.includes('moss')) { toast('Story complete! Your stamp was already yours.'); addCoins(50); } else awardStamp('moss'); },
@@ -6570,7 +6725,7 @@ function mossEpilogueEnd() {
     return wkt.call(this);
   };
   const gl = act('Gloomble '), glt = gl.talk;
-  gl.talk = function () { if (mossMBActive()) { say([['Gloomble ', MOSS_MB.phase === 2 ? `The crack is ${MOSS_MB_SPOTS[MOSS_MB.spot][2].toLowerCase()} Flash it!` : MOSS_MB.phase === 3 ? 'Wait for the big eye to open, then flash it from the rock ledge!' : 'Flash the smothered lamps! Stand right next to them!']]); return; } return glt.call(this); };
+  gl.talk = function () { if (mossNeedsPlan()) return mossEngineChoice(); if (mossMBActive()) { say([['Gloomble ', MOSS_MB.phase === 2 ? `The crack is ${MOSS_MB_SPOTS[MOSS_MB.spot][2].toLowerCase()} Flash it!` : MOSS_MB.phase === 3 ? 'Wait for the big eye to open, then flash it from the rock ledge!' : 'Flash the smothered lamps! Stand right next to them!']]); return; } return glt.call(this); };
   const ml = act('Moon Lantern');
   ml.use = function (id) {
     if (id === 'moss_mended') {
@@ -6589,7 +6744,7 @@ function mossEpilogueEnd() {
     return false;
   };
   const mlt = ml.talk;
-  ml.talk = function () { if (!mossLit() && F('moss_mboss_done')) { say([[null, F('moss_glass_in') ? 'The mended Moonglass sits snug in the lantern frame, waiting for its fireflies.' : 'The Moon Lantern hangs empty in its stone arch.'], ['me', F('moss_glass_in') ? 'Now the fireflies. (Use the Firefly Jar on the lantern.)' : has('moss_mended') ? 'Time to fit the mended Moonglass. (Use it on the lantern.)' : has('moss_sap') ? 'I should combine the glass with the amber sap first.' : 'I still need to mend the Moonglass. Grandmother Gnarl’s amber sap!']]); return; } return mlt.call(this); };
+  ml.talk = function () { if (mossNeedsPlan()) return mossEngineChoice(); if (!mossLit() && F('moss_mboss_done')) { say([[null, F('moss_glass_in') ? 'The mended Moonglass sits snug in the lantern frame, waiting for its fireflies.' : 'The Moon Lantern hangs empty in its stone arch.'], ['me', F('moss_glass_in') ? 'Now the fireflies. (Use the Firefly Jar on the lantern.)' : has('moss_mended') ? 'Time to fit the mended Moonglass. (Use it on the lantern.)' : has('moss_sap') ? 'I should combine the glass with the amber sap first.' : 'I still need to mend the Moonglass. Grandmother Gnarl’s amber sap!']]); return; } return mlt.call(this); };
   // the moss lamps: smothered by the engine's shadow during the fight
   MOSS_LAMPS.forEach((l, i) => {
     const a = act(l.name), t0 = a.talk;

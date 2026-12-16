@@ -23,7 +23,7 @@ const CROWN_PW = {
 const CROWN_PW_IDS = Object.keys(CROWN_PW);
 
 ISLANDS.crown = {
-  name: 'The Stormcrown', tag: 'The Gale’s flying fortress. The last flight.', order: 99,
+  name: 'The Stormcrown', tag: 'Vex puts a price on the wind at dawn. Old Pim has one last length of rope.', order: 99,
   get start() { return !F('crown_launched') ? 'crown_pier' : !F('crown_boarded') ? 'crown_updraft' : F('crown_done') || F('crown_escaped') ? 'crown_party' : F('crown_boss_won') ? 'crown_collapse' : F('crown_atrium_met') ? 'crown_atrium' : F('crown_hold_clear') ? 'crown_barracks' : 'crown_hold'; },
   get spawn() { const s = this.start; return s === 'crown_updraft' ? { x: 700, y: 3140 } : s === 'crown_collapse' ? { x: 160, y: 460 } : s === 'crown_party' ? { x: 700, y: 460 } : s === 'crown_atrium' ? { x: 1000, y: 460 } : s === 'crown_hold' ? { x: 180, y: 460 } : s === 'crown_barracks' ? { x: 120, y: 460 } : { x: 320, y: 460 }; },
   map: { x: 602, y: 254, lx: 52 }, stampColor: '#5b6fe0', secrets: 6, music: 'crown',
@@ -195,6 +195,7 @@ function crownSigils() { return ['crown_sigil1', 'crown_sigil2', 'crown_sigil3']
 function crownKiteParts() { return (F('crown_canvas_on') ? 1 : 0) + (F('crown_line_on') ? 1 : 0); }
 function crownBraziers() { return [1, 2, 3].filter((i) => F('crown_brz' + i)).length; }
 function crownGoal() {
+  if (F('crown_tow_pending')) return 'Talk to Captain Wren at the harbor to take the tow-line.';
   if (!F('crown_intro')) return 'Look up. Something is in the storm.';
   if (!F('crown_met_wren')) return 'Check on Captain Wren and the Kitefish.';
   if (!F('crown_launched')) {
@@ -213,7 +214,7 @@ function crownGoal() {
   if (!F('crown_pressure')) return 'Open the lift valves from HIGH to LOW pressure.';
   if (!F('crown_boss_won')) {
     const B = crownS.boss;
-    if (B && scene && scene.id === 'crown_storm') return B.phase === 1 ? 'Tilt the sails a little so her gusts fly up.' : B.phase === 2 ? 'Clip a rod’s cable, then stand by it for the strike.' : B.phase === 3 ? 'Shut the three Siphon feeds. Swap powers as you go.' : 'Show her the truth.';
+    if (B && scene && scene.id === 'crown_storm') return B.phase === 1 ? 'Tilt the sails a little so her gusts fly up.' : B.phase === 2 ? 'Clip a rod’s cable, then stand by it for the strike.' : B.phase === 3 ? 'Shut the open Siphon feeds. Swap powers as you go.' : 'Show her the truth.';
     return 'Ride the Crown Lift to the Storm Deck. Face Vex.';
   }
   if (!F('crown_escaped')) return 'Run! Get off the collapsing Stormcrown!';
@@ -233,6 +234,7 @@ function crownQuests() {
   }
   if (F('crown_pressure')) q.push({ name: 'Stop Captain Vex', done: F('crown_boss_won'), hint: 'Use the deck itself: tilt the sails, ground the lightning, cut the Siphon feeds. You can swap powers at any time, even mid-fight: Journal → Powers & pets, or click the signs on the deck.' });
   if (F('crown_boss_won')) q.push({ name: 'Escape the Stormcrown', done: F('crown_escaped'), hint: 'Keep running right. Jump the gaps. Leap for the Kitefish!' });
+  if (F('crown_tow_pending') || F('crown_held_fast')) q.push({ name: 'Take the other end', done: F('crown_held_fast'), hint: 'Talk to Wren. Ease through positive gusts, haul on negative ones.' });
   if (F('crown_escaped')) q.push({ name: 'Come home', done: F('crown_done'), hint: 'The whole harbor is waiting.' });
   q.push({ name: 'Bramble & Brine', done: F('crown_bb_free'), hint: 'They were fired and locked up in the brig.' });
   return q;
@@ -657,6 +659,7 @@ function crownPimTalk() {
       ['Corvina Kestrel? The rider on the statue?', [['Old Pim', 'The best Kitefish rider this harbor ever had. Fearless. Funny. Terrible at knots, so she invented her own.'], ['Old Pim', 'She was lost in the Great Squall. That statue up on Kestrel Hill is her.'], ['Old Pim', 'I was the dockhand boy on the other end of this line.']]],
       ['Why keep an old rope?', [['Old Pim', 'It was her tow-line. Half of it, anyway. The half that came home.', { mood: 'sad' }], ['Old Pim', 'Silly old man. I suppose I thought the other half might come home too, one day.']]],
     ] },
+    ['Old Pim', 'Two little tugs meant “I’m safe.” We had a whole language, her and me.'],
     ['Old Pim', 'Here. Take it. See that frayed end? It snapped in the squall, pulled apart strand by strand. Never could bring myself to trim it.'],
     () => give('crown_line'),
     ['Old Pim', 'Bring it home, eh?'],
@@ -1940,7 +1943,7 @@ function crownBossHurt(fx) { const B = crownS.boss; if (P.hurtT > 0) return; if 
 function crownBossDamage() {
   const B = crownS.boss; const hp = bossHit(1);
   if (hp === 6 && B.phase === 1) { B.phase = 2; B.atk = 3.5; projectiles = []; crownLater(() => say([['Captain Vex', 'You turned my own wind against my own vanes. Using a SAIL. How very... harbor of you.', { mood: 'angry' }], ['Captain Vex', 'Let’s see how you like lightning.'], [null, 'Lightning rods stand on the deck, their ground cables dangling. A grounded rod pulls lightning toward itself. Clip the cables, then stand near a rod when she calls a strike!'], [null, 'The third rod is up on the high platform. Swing up from the hook ring with Anchor Grapple, or leap up with Super Bound.'], [null, 'You can switch powers at any time, even now: open your Journal and choose Powers & pets, or click the HOOK sign.']]), 300); }
-  else if (hp === 3 && B.phase === 2) { B.phase = 3; B.atk = 2.5; B.strike = null; crownLater(() => say([['Captain Vex', 'Enough! The Gauntlet drinks straight from the Windwell. You can’t stop the whole sky!', { mood: 'angry' }], [null, 'Three Siphon feeds pipe stolen wind into her Gauntlet. Close all three valves!'], [null, 'One is behind the grille: Ghost Step. One is high above her dais: Anchor Grapple. One is past the fan: Slow Tick.'], [null, 'Switch powers in your Journal, or click the grille, the HOOK sign or the FAN sign for a quick swap.']]), 300); }
+  else if (hp === 3 && B.phase === 2) { crownOpenValves(B); }
   else if (hp <= 0) { B.phase = 4; projectiles = []; B.strike = null; if (!crownS.rematch) setF('crown_vex_down', (B.hits || 0) === 0 ? 2 : 1); crownLater(() => crownReveal(), 700); }
   return hp;
 }
@@ -2242,8 +2245,9 @@ function crownLastLeap() {
     ...(crownS.trial ? [{ do: () => { crownS.trial = false; goScene('crown_party', { x: 700, y: 460 }); } }] : [
       { say: [[null, 'Behind you, the Stormcrown groans out over the open sea. Its vanes slow. Its glow softens from storm-blue to gold. Gently, so gently, it settles onto the water like a giant tired bird.'],
         ['Captain Wren', 'She did it. Vex steered it clear of the harbor.'],
-        ['Captain Wren', 'Right! Everyone hold on. We’re going home.']] },
-      { do: () => { setF('crown_escaped'); stopChase(); goScene('crown_party', { x: 700, y: 460 }); } },
+        ['Juno', 'Her cape’s snagged in the wind! She’s going out to sea!'],
+        ['me', 'Get me to the dock. I’ve got the other end of her line.']] },
+      { do: () => { setF('crown_escaped'); setF('crown_tow_pending'); stopChase(); goScene('crown_party', { x: 700, y: 460 }); } },
     ]),
   ]);
 }
@@ -2332,6 +2336,51 @@ const CROWN_GUESTS = {
   colossus: ['Kip', 'The Warden felt the wind come home. He SMILED. I made a card of it. It’s my shiniest one.'],
   tangle: ['Ottilie', 'Every clock in Tanglewatch chimed at once when the wind came home. I knew it would, dear.'],
 };
+// The night ferry can carry one message upstream. The reply comes through
+// the very pipe Vex opens in the last phase, even after a save and reload.
+const CROWN_RETURN = {
+  cove: [1, 'We tied a boot to the clapper. Listen for that little squeak.', 'BONG. Squeak. A single rubber boot sails out of the pipe and wedges in the valve.'],
+  moss: [0, 'I put out the lamps. You’ll know why when you see the first little light.', 'A moonmoth slips between the bars. A thousand more follow. The valve closes under the weight of their wings.'],
+  frost: [2, 'Nimbus has a very local cold front ready. About six inches across.', 'One tiny snowcloud sails out. The wheel ices over. In the sudden quiet, someone sneezes.'],
+  comet: [1, 'I’ve issued a ticket for a parcel. One way. Absolutely no refunds.', 'A mail sack thumps onto the valve and drags the handle down. Stamped on the canvas in red ink, RETURN TO SENDER.'],
+  hollow: [0, 'Lady Elspeth says she can do one last haunting. No cameras, please.', 'A white glove passes through the bars, turns the valve and gives a little wave.'],
+  volt: [2, 'I have a jar of green stuff. I asked him nicely. He said yes.', 'A green hand oozes through the pipe and stops the fan. “GLOOP FIX DRAFT!”'],
+  colossus: [0, 'He says he’ll only use one finger. I’ve asked him to use the little one.', 'A single low note shakes the grille. The wheel turns by itself. Somewhere very far away a giant giggles.'],
+  tangle: [2, 'I wound the second hand backwards. Give it a minute. Or take one.', 'For one minute the fan spins backwards, drawing the wind straight out of the pipe. The wheel clicks shut.'],
+};
+const CROWN_VALVES = ['west grille', 'upper hook', 'east fan'];
+function crownReturnMail() {
+  const sent = getF('crown_signal_sent');
+  if (sent && CROWN_RETURN[sent]) return '<p class="goal">' + esc(CROWN_GUESTS[sent][0] + ' turned the ' + CROWN_VALVES[CROWN_RETURN[sent][0]] + ' against Vex. A little of the stolen wind went home early.') + '</p>';
+  if (!F('hub_rescue') || F('crown_boss_won') || F('crown_vex_down') || S.stamps.includes('crown') || crownS.boss?.phase >= 3) return '';
+  const islands = S.stamps.filter(id => CROWN_RETURN[id]);
+  if (!islands.length) return '<p>Earn an island stamp and the pilots can carry a message for you.</p>';
+  const pick = getF('hub_return');
+  return `<p class="eyebrow">One letter upstream</p>
+    <p class="goal">Quill penciled in the routes of the stolen wind. The ferry can smuggle one letter upstream. Ask a friend to reverse one of Vex’s valves when she opens it. You can change your mind until then.</p>
+    <div class="encores">${islands.map(id => `<button class="btn" aria-pressed="${id === pick}" data-signal="${id}"><span>${esc(ISLANDS[id].name)}</span>${id === pick ? '✓ ' : ''}${esc(CROWN_GUESTS[id][0])} · ${CROWN_VALVES[CROWN_RETURN[id][0]]}</button>`).join('')}</div>
+    ${islands.includes(pick) ? `<p class="goal">“${esc(CROWN_RETURN[pick][1])}” — ${esc(CROWN_GUESTS[pick][0])}</p>` : ''}`;
+}
+
+function crownOpenValves(B) {
+  B.phase = 3; B.atk = 2.5; B.strike = null;
+  const pick = getF('crown_signal_sent') || getF('hub_return');
+  const reply = !crownS.rematch && F('hub_rescue') && S.stamps.includes(pick) && CROWN_RETURN[pick];
+  const lines = [['Captain Vex', 'Enough! The Gauntlet drinks straight from the Windwell. You can’t stop the whole sky!', { mood: 'angry' }]];
+  if (reply) {
+    const [i, , payoff] = reply;
+    B.feeds[i] = true;
+    bossHit(1);
+    setF('crown_signal_sent', pick);
+    lines.push([null, payoff], ['me', 'That’s ' + CROWN_GUESTS[pick][0] + '! The ' + CROWN_VALVES[i] + ' is shut. Look at the wind running back down the pipe!'],
+      ['Captain Vex', 'The night ferry. Quill swore he’d seen to that.']);
+  }
+  const signs = ['Grille · Ghost Step', 'Upper valve · Anchor Grapple', 'Fan · Slow Tick'];
+  lines.push([null, 'Shut the open feeds to cut the wind to her Gauntlet!'], [null, signs.filter((_, i) => !B.feeds[i]).join('   /   ')],
+    [null, 'Switch powers in your Journal or tap a sign on deck for a quick swap.']);
+  crownLater(() => { if (crownS.boss === B && B.phase === 3) say(lines); }, 300);
+}
+
 function crownFriendFor(id) {
   const I = ISLANDS[id], G = CROWN_GUESTS[id]; if (!I || !G) return null;
   for (const sid of Object.keys(SCENES)) {
@@ -2359,9 +2408,97 @@ const CROWN_PLAQUE_NEW = '*CORVINA KESTREL*\nSky-rider. Wind-keeper. Rope-twiste
 // The whole homecoming is one cut scene, and nothing is saved while a cut scene runs. Its last step sets crown_done and gives
 // the stamp, so the ending, the title, the last Gale File and the stamp are saved together or not at all. Until crown_done
 // is saved, entering the party (or talking to Wren) plays it again.
+// At the last leap the chase ends. Save the rescue separately so a player
+// who leaves the winch never has to run the collapsing ring again.
+ISLANDS.crown.encore = crownTowPuzzle;
+ISLANDS.crown.objective = () => {
+  if (F('crown_tow_pending')) return 'Help Wren tow Corvina home.';
+  if (F('crown_boss_won') || !F('crown_met_wren')) return crownGoal();
+  if (!F('crown_launched')) return 'Build a kite that can climb the storm.';
+  if (!F('crown_atrium_met')) return 'Reach the heart of the fortress.';
+  if (!F('crown_gate_open')) return 'Break the seal on the lift · ' + crownSigils() + '/3';
+  if (!F('crown_pressure')) return 'Find a way to power the lift.';
+  return 'Stop Vex from putting a price on the wind.';
+};
+function crownTowPuzzle() {
+  const support = F('hub_rescue') ? 2 : 0;
+  const signed = n => n > 0 ? '+' + n : String(n);
+  return {
+    title: 'The other end of the line', w: 740, h: 470, solveDelay: 1500,
+    hint: 'Add the wave and your move to the tension. Stay within 1–5. Haul gains a length, easing gives one back.',
+    init: () => ({ ...newTow(support), x: 488, last: 0 }),
+    draw(c, st, t) {
+      const done = st.beat === towWinds.length, wind = towWinds[st.beat] || 0;
+      st.x += ((done ? 246 : 488 - 54 * st.length) - st.x) * (1 - Math.exp(-5 * (t - st.last))); st.last = t;
+      crownStormBg(c, 740, 470, t, done);
+      for (let i = 0; i < 75; i++) {
+        const a = hash(i)*740, y = hash(i+43)*187;
+        c.fillStyle = '#ffe3a994'; c.fillRect(a,y,2,2);
+      }
+      crownFort2D(c, 391, 142, .46, t, true);
+      const x = Math.min(632, st.x), y = 186 + Math.sin(t * 3) * (done ? 2 : 7);
+      c.fillStyle = vgrad(c,191,268,['#338eae','#142e57']); c.fillRect(0,191,740,80);
+      for (let i = 0; i < 110; i++) {
+        c.fillStyle = '#9bedf497'; c.fillRect(750-((i*79+t*60)%795), 193+hash(i)*68, 12+hash(i+1)*22, 2);
+      }
+      c.save(); c.translate(80,224); c.scale(.88,.88); drawKitefish(c,t,.8); c.restore();
+      c.save(); c.translate(97,166); c.scale(.55,.55); drawAvatar(c,S.look,{t,facing:1,noShadow:true}); c.restore();
+      c.save(); c.translate(x,y); c.rotate(Math.sin(t*2)*.08);
+      c.beginPath(); c.moveTo(-91, -25); c.quadraticCurveTo(-72,-104,0,-78); c.quadraticCurveTo(72,-104,91,-25); c.lineTo(0,13); c.closePath(); fs(c,'#703aa1',3);
+      c.beginPath(); c.moveTo(-91,-25); c.lineTo(0,8); c.lineTo(91,-25); c.strokeStyle='#ffc457'; c.lineWidth=4; c.stroke();
+      c.scale(.7,.7); drawAvatar(c, fullLook(CROWN_LOOK.vex), {t,facing:-1,noShadow:true,mood:done ? 'happy':'wow'}); c.restore();
+      c.beginPath(); c.moveTo(152,176); c.quadraticCurveTo((x + 152)/2, 180+(6-st.strain)*19,x-12,y-11);
+      c.strokeStyle=INK; c.lineWidth=8; c.stroke(); c.strokeStyle='#ffdb8c'; c.lineWidth=4; c.stroke();
+      rr(c,15,14,710,58,16); fs(c,'#10162d',2);
+      hubPzText(c,'SWELLS',75,43,17);
+      towWinds.forEach((w,i) => {
+        const u = 153+i*45;
+        circ(c,u,43,20); fs(c,i===st.beat ? '#ffce4b' : i<st.beat ? '#238973' : '#343858',2);
+        hubPzText(c,i<st.beat ? '✓' : signed(w),u,43,17);
+      });
+      hubPzText(c, support ? 'Pilot assists   ' + st.assists : 'Kitefish crew',613,43,18,'#ffe6aa');
+      rr(c,0,263,740,207,0); fs(c,'#101e38',0);
+      hubPzText(c,'Tension  '+st.strain,85,295,20);
+      for(let j=1;j<=5;j++){ rr(c,148+j*34,284,28,22,5); fs(c,j<=st.strain ? '#5fdac0' : '#284860',2); }
+      hubPzText(c, done?'Safe!':'Swell  '+signed(wind),436,295,21,'#ffda73');
+      hubPzText(c,'Gain  '+st.length+' / 2',622,295,20);
+      hubPzText(c,st.message,370,340,18,'#fff4d8');
+      towCommands.forEach((label,i)=>{
+        const u=20+i*238, next=st.strain+wind+(i-1)*2;
+        pzButton(c,u,376,222,48,label+'   '+signed((i-1)*2),false);
+        hubPzText(c, done?'✓':'Tension → '+next,u+111,447,16,next>5||next<1?'#ff9c86':'#97edcf');
+      });
+    },
+    click(x,y,st) {
+      for(let i=0;i<3;i++) if(inRect(x,y,20+i*238,376,222,48)){
+        const before=st.beat; towTurn(st,i-1); sfx(st.beat===before?'bong':'lever');
+      }
+    },
+    check: st => st.beat === towWinds.length,
+    onSolve() {
+      setF('crown_tow_pending',false); setF('crown_held_fast');
+      say([['Captain Vex','When that line came over the water, I thought I was back in the squall.'],
+        ['me','I paid it out. Just enough to ride the wave.'],
+        ['Captain Vex','Two tugs for “safe”. Do you think Pim remembers?'],
+        [null,'Before you answer, two small tugs travel back along the line.']], crownPartyCutscene);
+    },
+  };
+}
+function crownTakeLine() {
+  if (mode !== 'play' || dlg || modalOpen() || cutActive()) return;
+  say([['Captain Wren','She got the fortress down. Now her glider’s stuck out there. Look at the sail!'],
+    ['Old Pim','Same squall. Same stretch of water. Come on, old hands.'],
+    ...(F('hub_rescue') ? [['Captain Wren','Three red lights in the channel you found! The ferry pilots have our spare line. They can catch two mistakes.']] : []),
+    ['Old Pim','Haul in the lulls. Let the line run a little in the hard gusts. We need two lengths to reach the dock.']],
+    () => openPuzzle(crownTowPuzzle()));
+}
+
 function crownPartyCutscene() {
+  if (F('crown_tow_pending')) return crownTakeLine();
   if (F('crown_done') || cutActive()) return;
-  const fr = (SCENES.crown_party.actors || []).filter((a) => a.crownFriend).slice(0, 3);
+  const friends = (SCENES.crown_party.actors || []).filter(a => a.crownFriend);
+  const ally = friends.find(a => a.crownFriend === getF('crown_signal_sent'));
+  const fr = ally ? [ally, ...friends.filter(a => a !== ally).slice(0, 2)] : friends.slice(0, 3);
   cutscene([
     { do: () => { confetti(160); sfx('fanfare'); } },
     { cam: 900, t: 0.8 },
@@ -2371,15 +2508,15 @@ function crownPartyCutscene() {
     { do: () => { setF('crown_vex_party'); crownS.vexLand = 1; const v = storyActor('Corvina'); if (v) v.y = 60; }, sfx: 'whoosh' },
     { until: () => !crownS.vexLand },
     { cam: 1100, t: 0.6 },
-    { say: [[null, 'A figure glides down out of the sunset on a kite-wing cape and lands, very carefully, beside the statue. The whole harbor goes quiet.'],
+    { say: [[null, 'The line draws a kite-wing cape over the rail. Corvina lands, very carefully, beside the statue. The whole harbor goes quiet.'],
       ['Corvina', 'Driftwind Harbor. I... am not good at this part.', { mood: 'sad' }],
       ['Corvina', 'I took your wind. I took everyone’s wind. I made a whole fortress out of being angry. I’m sorry.'],
-      ['Corvina', 'The Stormcrown is parked in your bay. I’ll spend as long as it takes putting things right. Island by island. Gust by gust.'],
+      ['Corvina', 'The Stormcrown can lift fifty boats in a gale. We’ll turn it into a rescue station. First watch is mine.'],
       ['Corvina', 'And the swirl comes off every flag. It was my rider’s mark. It goes back on a kite, where it belongs.'],
       ['Brine', 'She’s VERY sorry. She practised in the mirror.'], ['Corvina', 'Thank you, Brine.'],
       ['Old Pim', 'Welcome home, Corvina.', { mood: 'happy' }],
       ['Corvina', 'Thank you for holding the line, Pim. All those years.', { mood: 'happy' }],
-      ['Old Pim', 'That’s what lines are for.']] },
+      ['Old Pim', F('crown_held_fast') ? 'Two tugs. Funny what the hands remember.' : 'That’s what lines are for.']] },
     { cam: 1200, t: 0.6 },
     { say: [['Captain Wren', 'Now then. The statue. Gully, if you would.'], [null, 'Gully tugs a rope. The old plaque, “LOST TO THE GREAT SQUALL”, clatters off. A shiny new one gleams underneath.']] },
     { do: () => { setF('crown_plaque'); burst(1200, 300, ['#ffd25a', '#fff6e0'], 30); }, sfx: 'secret', flash: '#fff6e0' },
@@ -2420,6 +2557,7 @@ SCENES.crown_party = {
   baseActors: [
     { name: 'Captain Wren', x: 980, y: 460, get look() { return crownL('wren'); }, voice: 0.8, talk() {
       const line = ['Captain Wren', rnd(['Keeper of the Eight Winds! Has a ring to it. I came up with it in the bath.', 'Who’s a brave fish? She is. Who’s a brave hero? You are.', 'The Kitefish wants a new fin. A STRIPY one. She has opinions now.'])];
+      if (F('crown_tow_pending')) return crownTakeLine();
       if (!F('crown_done')) { if (F('crown_escaped')) say([['Captain Wren', 'There you are! Come on. Let’s finish the welcome properly.']], crownPartyCutscene); else say([line]); return; }
       say([line, { choices: [['Fly the whole Stormcrown story again', [['Captain Wren', 'Again? From the storm-kite? Ha! Tamsin will be thrilled. Your stamp, badges and secrets stay yours.'], { choices: [['Yes, from the start!', [() => crownReplay()]], ['Maybe later', []]] }]], ['Just saying hi', []]] }]); } },
     { name: 'Old Pim', x: 1100, y: 460, get look() { return crownL('pim'); }, voice: 0.7, talk() { say([['Old Pim', rnd(['Thirty years. And she still ties a terrible knot.', 'Mind the well, it’s hungry. Mind the happiness, it’s catching.', 'Thank you, {name}. You brought her home.'])]]); } },

@@ -9,16 +9,28 @@
 // Globals: colo* / COLO_* / colo3* (3D kit). Flags: colo_*. Scenes: colo_*.
 // ============================================================
 ISLANDS.colossus = {
-  name: 'Colossus Cay', tag: 'A sleeping giant wakes. Something stole its heart.', order: 7,
+  name: 'Colossus Cay', tag: 'Front-row seats to tomorrow’s rampage. Who printed the tickets?', order: 7,
   // landing: the village once the island is saved; the finale scene it was left in after the Warden is called (see coloFinaleAt); else the harbor
   get start() { const at = coloFinaleAt(); return F('colo_done') ? 'colo_village' : at ? at.scene : F('colo_heart_home') ? 'colo_village' : 'colo_harbor'; },
   get spawn() { const at = coloFinaleAt(); return F('colo_done') ? { x: 1300, y: 460 } : at ? at.spawn : F('colo_heart_home') ? { x: 1100, y: 460 } : { x: 380, y: 460 }; },
   map: { x: 850, y: 255 }, stampColor: '#e8a93a', secrets: 11, music: 'colossus',
   length: 'About 35–45 minutes',
-  intro: 'A postcard from Lark’s Legendary Tours offered you a summer job on Colossus Cay, the island of temples, olive groves and giant stone guardians that have slept for three hundred years. Every legend guaranteed! Pack sunscreen.',
+  intro: 'A postcard from Lark’s Legendary Tours offered you a summer job on Colossus Cay, the island of temples, olive groves and giant stone guardians that have slept for three hundred years. Your ticket includes a seat at tomorrow’s historic rampage. How could a tour guide know the time and place?',
   locked: () => !S || (S.stamps || []).filter((s) => ['cove', 'moss', 'frost', 'comet', 'hollow', 'volt', 'colossus', 'tangle'].includes(s)).length < 3,
   lockedHint: 'Earn any 3 island stamps to chart this island.',
   goal: () => coloGoal(),
+  encore: coloCausewayPuzzle,
+  objective() {
+    if (coloDone() || !F('colo_hook') || F('colo_chase')) return coloGoal();
+    if (!F('colo_kip_free')) return 'Rescue Kip’s cart from the fallen pillar.';
+    if (!F('colo_village_talk')) return 'Warn the people of Laurel Village.';
+    if (!F('colo_twist')) return 'Why does the Warden follow the tour flag?';
+    if (!F('colo_trials_open')) return 'Bring the news to the Oracle.';
+    if (!F('colo_power')) return 'Earn the thunder of Kelavo · ' + coloTrialsDone() + '/3 trials';
+    if (!F('colo_climbed')) return 'Find a way onto the Warden’s shoulders.';
+    if (F('colo_boss')) return 'Catch Tavia before the steps collapse!';
+    return 'Save the village from Tavia’s tour.';
+  },
   quests: () => coloQuests(),
   bonus: () => coloBonus(),
   rewardCoins: 180, rewardOutfit: 'colo_laurel',
@@ -119,7 +131,7 @@ function coloGoal() {
   if (!F('colo_called')) return 'Thunder Clap at the overlook to call the Warden.';
   if (!F('colo_heart_home') && scene && scene.island === 'colossus' && !COLO_FINALE.includes(scene.id)) return 'Thunder Clap at the temple overlook to rejoin the Warden.';
   if (!F('colo_climbed')) return 'Climb the Warden up to his shoulders!';
-  if (!F('colo_boss')) return 'Stop Tavia on the Warden’s shoulders!';
+  if (!F('colo_boss')) return COLO.boss?.phase ? 'Stop Tavia on the Warden’s shoulders!' : 'Use the bell rack beside the Warden’s left ear.';
   if (!F('colo_chase')) return 'Chase Tavia down the Thousand Steps!';
   if (!F('colo_heart_home')) return 'Put the heart-stone back in the Warden’s chest.';
   return 'Join the celebration in Laurel Village.';
@@ -142,7 +154,7 @@ function coloQuests() {
   }
   if (coloTrialsDone() === 3) q.push({ name: 'Earn the Thunder Clap', done: F('colo_power'), hint: 'The Storm Stair behind the Oracle. Put your three tokens on Kelavo’s Drum.' });
   if (F('colo_power')) q.push({ name: 'Climb the Bronze Warden', done: F('colo_climbed'), hint: 'Clap at the temple overlook (clap there again if you ever leave him). Clap away cracked plates and dizzy drones on the way up.' });
-  if (F('colo_climbed')) q.push({ name: 'Win back the heart-stone', done: F('colo_heart_home'), hint: F('colo_chase') ? 'The Warden is kneeling at the foot of the Thousand Steps. Use the Heart-Stone on his chest.' : F('colo_boss') ? 'Run down the Thousand Steps after Tavia. Jump the gaps!' : 'Break her fans, stun all three drones at once, then smash her cracked barricade.' });
+  if (F('colo_climbed')) q.push({ name: 'Win back the heart-stone', done: F('colo_heart_home'), hint: F('colo_chase') ? 'The Warden is kneeling at the foot of the Thousand Steps. Use the Heart-Stone on his chest.' : F('colo_boss') ? 'Run down the Thousand Steps after Tavia. Jump the gaps!' : COLO.boss?.phase ? 'Break her fans, stun all three drones at once, then smash her cracked barricade.' : 'At the bell rack, the sea bells must outweigh the town bells. Or challenge Tavia directly.' });
   // side quests
   if (F('colo_village_talk')) q.push({ name: 'Granny Calla’s missing honey cakes', done: F('colo_cakes'), hint: 'Someone with a tour flag was seen near the stall at dawn. Check the tour tent… once it’s open.' });
   if (F('colo_twist')) q.push({ name: 'Search Tavia’s tour tent', done: F('colo_tent_seen'), hint: 'The striped tent at the harbor. Read everything.' });
@@ -159,9 +171,9 @@ function coloBonus() {
 // ---------------- items ----------------
 function coloIconBase(c, col) { c.fillStyle = 'rgba(0,0,0,.14)'; ell(c, 32, 56, 22, 5); c.fill(); }
 ITEMS.colo_oar = { name: 'Long Oar', desc: 'A fisher’s oar, longer than you are. A lever waiting to happen.', icon(c) { coloIconBase(c); c.save(); c.translate(32, 32); c.rotate(-0.7); rr(c, -4, -30, 8, 46, 3); fs(c, '#c08a52'); c.beginPath(); c.ellipse(0, 24, 9, 16, 0, 0, TAU); fs(c, '#d9a46a'); c.restore(); } };
-ITEMS.colo_card = { name: 'Colossus Card', desc: 'Kip’s rarest trading card: TAMBERON, the Bronze Warden.', read: { title: 'Colossus Card #1 — TAMBERON', style: 'poster', text: '*TAMBERON, the Bronze Warden.* Height: nine houses. Weight: “Don’t ask.”\nPOWER: Guarding! Sleeping! More guarding!\n*Heart:* the Sunstone, set glowing in his chest by Kelavo the Drummer. As long as it glows, he sleeps.\nFUN FACT: He has slept for 300 years. Do NOT poke.' },
+ITEMS.colo_card = { name: 'Colossus Card', desc: 'Kip’s rarest trading card: TAMBERON, the Bronze Warden.', read: { title: 'Colossus Card #1 — TAMBERON', style: 'poster', text: '*TAMBERON, the Bronze Warden.* Height: nine houses. Weight: “Don’t ask.”\nPOWER: Guarding! Sleeping! More guarding!\n*Heart:* the Sunstone, set glowing in his chest by Kelavo the Drummer. As long as it glows, he sleeps.\nFUN FACT: Tam follows bells. The old sea road had four. Each footfall lifted a bridge out of the waves.' },
   icon(c, t) { coloIconBase(c); rr(c, 14, 6, 36, 50, 5); fs(c, '#fff3d6'); rr(c, 18, 10, 28, 30, 3); fs(c, '#7cc0ee', 1.5); c.fillStyle = '#b5803e'; rr(c, 25, 18, 14, 22, 4); c.fill(); circ(c, 32, 15, 6); c.fill(); c.fillStyle = '#ffd25a'; circ(c, 32, 27, 3 + Math.sin(t * 4) * 0.6); c.fill(); c.fillStyle = '#e8524a'; c.fillRect(18, 44, 28, 6); } };
-ITEMS.colo_stub = { name: 'Ticket Stub', desc: 'Found by the Warden’s empty cradle.', read: { title: 'A torn ticket stub', style: 'letter', text: '*LARK’S LEGENDARY TOURS* — “Every Myth, Guaranteed!”\nMOONLIGHT TOUR: Valley of the Sleepers.\nDate: last night. Time: 2 a.m.\nGuests: 0. Guide: 1.\n(Who takes a tour at 2 a.m. with no guests?)' },
+ITEMS.colo_stub = { name: 'Ticket Stub', desc: 'Found by the Warden’s empty cradle.', read: { title: 'A torn ticket stub', style: 'letter', text: '*LARK’S LEGENDARY TOURS* — “Every Myth, Guaranteed!”\nMOONLIGHT TOUR: Valley of the Sleepers.\nDate: last night. Time: 2 a.m.\nGuests: 0. Guide: 1.\n(Who takes a tour at 2 a.m. with no guests?)\nOn the back, in tiny print: *RAMPAGE TOUR*. Stops at Kip’s cart, school, bakery and baths. Refunds only if your building survives.' },
   icon(c) { coloIconBase(c); c.save(); c.translate(32, 32); c.rotate(-0.15); rr(c, -24, -13, 48, 26, 3); fs(c, '#ffd25a'); c.setLineDash([3, 3]); c.strokeStyle = '#9a6a2a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(8, -12); c.lineTo(8, 12); c.stroke(); c.setLineDash([]); coloText(c, 'LARK', -8, 0, 10, '#7a4a1a'); c.restore(); } };
 ITEMS.colo_starmap = { name: 'Star Map of Pell', desc: 'The Shepherd’s Path: four star pictures in order. Sailors used it to remember the way home.', read: () => coloStarMapNote(),
   icon(c, t) { coloIconBase(c); rr(c, 8, 10, 48, 40, 4); fs(c, '#2a3a6a'); c.fillStyle = '#fff6c0'; for (const [x, y] of [[16, 20], [22, 30], [30, 24], [40, 36], [48, 18], [36, 16]]) { star(c, x, y, 3 + Math.sin(t * 3 + x) * 0.6, 1.2); c.fill(); } } };
@@ -238,7 +250,7 @@ BADGES.colo_lever = { name: 'Give Me a Lever', desc: 'Lifted a temple pillar wit
 BADGES.colo_trials = { name: 'Oracle-Approved', desc: 'Passed all three Oracle Trials of Colossus Cay.' };
 BADGES.colo_owl = { name: 'Owl Be Right', desc: 'Answered all three of Threeface’s riddles without a single wrong guess.' };
 BADGES.colo_knot = { name: 'Knot a Problem', desc: 'Untangled every neck of the five-necked Grumbletide.' };
-BADGES.colo_nohit = { name: 'Untouchable Tour', desc: 'Beat Tavia on the Warden’s shoulders without getting hit.' };
+BADGES.colo_nohit = { name: 'Untouchable Tour', desc: 'Foiled Tavia’s tour without getting hit.' };
 BADGES.colo_friend = { name: 'Hello, Old Friend', desc: 'Woke the sleeping Warden with a gentle clap, just to say hi.', secret: true };
 
 // ---------------- the Gale Files ----------------
@@ -613,8 +625,8 @@ function coloHarborHook() {
     { walk: 'Tavia Lark', to: 720, speed: 300 },
     { say: [['Tavia Lark', 'Whoa whoa WHOA! Everybody okay? Nobody squished? Legend-tastic!', { mood: 'happy' }],
       ['Tavia Lark', 'You must be my new assistant! Tavia Lark, of Lark’s Legendary Tours. “Every Myth, Guaranteed!”'],
-      ['me', 'Your postcard said “a relaxing summer job”.'],
-      ['Tavia Lark', 'And it WILL be relaxing. Right after the giant.']] },
+      ['me', 'Your postcard says “Tomorrow, see the giant flatten the bakery.” The bakery’s still standing.'],
+      ['Tavia Lark', 'Oh! You got the first printing. We’ve added a school and two baths. Excellent views from the roof.']] },
     { do: () => { COLO.hook.look = true; } }, { cam: 1250, t: 1.6 },
     { say: [[null, 'The giant’s glowing eyes sweep slowly across the harbor… and stop. Right on Tavia.']] },
     { cam: 820, t: 0.6 },
@@ -707,6 +719,16 @@ SCENES.colo_harbor = {
     K.hills({ x1: 1500, x2: 6000, y: 520, z: -1500, h: 60, amp: 70, freq: 7, seed: 9, col: '#b9a35e' });
     colo3HillTown(K, 2500, 360, -1900, 14, 3);
     for (let i = 0; i < 8; i++) colo3Cypress(K, 1500 + i * 260 + M3.hsh(i) * 80, 380 - M3.hsh(i * 3) * 50, -1450, 150 + M3.hsh(i) * 60);
+    // The old sea road now stays above water on a return visit.
+    if (F('colo_bellwalk')) for (let i = 0; i < 4; i++) {
+      const cx = -245 + i * 290;
+      K.box({ x: cx, y: 385, z: -1250, w: 294, h: 24, d: 86, col: CC.marble, tex: 'stone', r: 4 });
+      K.box({ x: cx - 140, y: 530, z: -1250, w: 32, h: 157, d: 95, col: CC.marbleSh, tex: 'stone' });
+      for (let j = -5; j <= 5; j++) {
+        const a = j * 0.256;
+        K.box({ x: cx + 134 * Math.sin(a), y: 524 - 121 * Math.cos(a), z: -1250, w: 37, h: 28, d: 92, col: j ? CC.marble : CC.gold, rz: -a, r: 2 });
+      }
+    }
     // quay edge stones and bollards
     K.box({ x: 1590, y: 474, w: 1620, h: 18, d: 30, z: 128, col: CC.marbleSh, tex: 'stone', tile: 60 });
     // (bollards stand on the planks at the very front edge, the rope sags to the deck: nothing crosses anyone's legs)
@@ -804,6 +826,7 @@ function coloArchonTalk() {
 function coloTaviaVillageTalk() {
   say([['Tavia Lark', 'Assistant! Isn’t this LEGEND-TASTIC? A real waking giant! Ticket sales are going to go through the roof. Possibly literally.', { mood: 'happy' }],
     { choices: [
+      ['How do you know where he’ll step?', [['Tavia Lark', 'Pure instinct. And four souvenir bells, placed at strategic… I mean, SCENIC locations.'], ['me', 'But why is there a bell over Kip’s cart?'], ['Tavia Lark', 'Lovely view of the wheels.']]],
       ['Ask about her backpack', [['me', 'What’s the shiny brass thing on your backpack?'], ['Tavia Lark', 'Snow globes! Souvenirs! Totally normal, very heavy, brass snow globes. Want one? No? Good, they’re not for sale.', { mood: 'smug' }]]],
       ['Ask about her flag', [['me', 'Your tour flag has a funny pole. It’s pointy at the end.'], ['Tavia Lark', 'That’s so the tour group can see it! And so I can… poke… litter. Into the bin. Tidy guide, tidy island!']]],
       ['Ask about the giant', [['Tavia Lark', 'He’s probably cranky. You’d be cranky too after a three-hundred-year nap. Go see the Oracle, she loves visitors. And naps.'], ['Tavia Lark', 'I’ll stay here. Far away from the stompy one. For… crowd control.']]],
@@ -861,8 +884,8 @@ function coloEpilogue() {
     { say: [[null, 'With a click it springs loose, sprouts tiny vanes, and zips away into the clouds on a thread of wind.'],
       ['me', again ? 'Another Siphon. I put the heart home, and it drank. Just like last time.' : 'That barb DRANK the flare! It lit up the moment I put the heart back.'],
       ['me', again ? 'Tavia never wanted to keep the heart-stone. Like the others, she needed me to FIX things.' : 'Tavia never wanted to keep the heart-stone. She wanted me to bring it HOME.'],
-      ['Doro', 'So that’s why she “tripped” on her own flag. She dropped it right at your feet!'],
-      ['Doro', 'And this fell out of her satchel at the bottom of the steps. It has a swirly emblem on it.']] },
+      ['Doro', F('colo_bellwalk') ? 'She gave you the bag on purpose. Kip found this tucked in its lining.' : 'So that’s why she “tripped” on her own flag. She dropped it right at your feet!'],
+      ['Doro', 'Her private itinerary. With a swirly emblem on it.']] },
     { do: () => sagaFile('colo_file1') }, { wait: 0.4 },
     { say: [['me', again ? '“Siphon No. 7.” They’re COUNTING them.' : '“The barb IS Siphon No. 7.” A Siphon. So that’s what it’s called.']] },
     { cam: null, t: 0.4 },
@@ -870,6 +893,9 @@ function coloEpilogue() {
       ['Oracle Velloa', '“Over the harbor, a crown of storms gathers. Every flare you were tricked into making has fed it.”', { mood: 'wow' }],
       ['Oracle Velloa', '…Also I foresee a sandwich. But mostly the storm crown.'],
       ['me', again ? 'Every island I save feeds that storm. The harbor has to hear this.' : 'A crown of storms, over the harbor? I have to warn them.']] },
+    ...(F('colo_bellwalk') ? [{ say: [['Kip', 'Look! A new postcard from Tavia. “Walk across my amazing brand-new bridge.”'],
+      ['me', 'Pass me a pen. I’m sending a correction.'],
+      [null, 'You cross out “my” and write “Tamberon’s”. Kip adds a little heart where the stamp should go.']] }] : []),
     () => { setF('colo_done'); awardStamp('colossus'); },
   ]);
 }
@@ -1031,6 +1057,8 @@ function coloOracleTalk() {
         ['Oracle Velloa', 'On the GIANT? Hah! Clever little flea.', { mood: 'wow' }],
         ['Oracle Velloa', 'Then someone must climb the Warden and bring his heart home. But he shakes off anyone who climbs him. Anyone he doesn’t trust.'],
         ['Doro', 'Except someone carrying Kelavo’s thunder! The old songs say the Warden kneels when he hears the Thunder Clap.'],
+        ['Oracle Velloa', 'If he follows those bells, he’ll walk straight into the village. But I remember four other bells. The old sea road.'],
+        ['Doro', 'A rack by his ear controls them. Same lever trick as moving Kip’s pillar. A little weight on a long arm goes a long way.'],
         ['Oracle Velloa', 'And the Thunder Clap is earned at the Storm Temple, by one who passes my three trials. Wits. Riddles. Courage.'],
         () => { give('colo_tablet'); give('colo_starmap'); setF('colo_trials_open'); },
         ['Doro', 'Here: the Trial Tablet, and my Star Map of Pell. You’ll need the stars in the labyrinth. And Thalo at the harbor knows the sea cave.'],
@@ -1143,7 +1171,7 @@ SCENES.colo_tent = {
   grounds: [[0, 1200, 460]],
   exits: { left: { to: 'colo_harbor', spawn: { x: 1960, y: 460 } } },
   actors: [
-    { name: 'Itinerary Board', x: 300, y: 460, w: 140, h: 200, read: { title: 'Lark’s Legendary Tours: This Week', style: 'poster', text: 'MON: Sunset Olive Walk (cancelled, no guests)\nTUE: Temple Steps Stroll (cancelled, no guests)\nWED: *MOONLIGHT TOUR, Valley of the Sleepers, 2 a.m.* (staff only!!)\nTHU: “Hero arrives.” Be CHEERFUL.\nFRI: ??? (giant)' }, draw(c) { rr(c, -60, -190, 120, 120, 4); fs(c, '#e9d6a8'); } },
+    { name: 'Itinerary Board', x: 300, y: 460, w: 140, h: 200, read: { title: 'Lark’s Legendary Tours: This Week', style: 'poster', text: 'MON: Sunset Olive Walk (cancelled, no guests)\nTUE: Temple Steps Stroll (cancelled, no guests)\nWED: *MOONLIGHT TOUR, Valley of the Sleepers, 2 a.m.* (staff only!!)\nTHU: “Hero arrives.” Be CHEERFUL.\nFRI: RAMPAGE TOUR. Issue refunds for any unflattened buildings.\n*Check the sea bells!* Town bells must pull harder at all four crossings. Hide those blasted owl weights.' }, draw(c) { rr(c, -60, -190, 120, 120, 4); fs(c, '#e9d6a8'); } },
     { name: 'Harpoon Rack', x: 560, y: 460, w: 120, h: 200, read: { title: 'An empty rack', style: 'paper', text: 'A rack shaped for one long pole. A label: “SPARE TOUR FLAG.”\nPinned beside it, a drawing of a flag pole whose tip unscrews into a brass harpoon head with a glass belly.\nScribbled underneath: “Barb stays IN. Line pulls the stone OUT. Tock, you’re a genius. — T.”' }, draw(c) { rr(c, -10, -180, 20, 180, 4); fs(c, '#8a6a4a'); } },
     { name: 'Postcard Pile', x: 800, y: 460, w: 100, h: 90, read: { title: 'A pile of unsent postcards', style: 'letter', text: 'Forty postcards, all crossed out, all saying the same thing:\n“Dear Hero, SUMMER JOB on Colossus Cay! Relaxing! Every legend guaranteed!”\nThe crossed-out names include a pirate, a weather wizard and “anyone tall”. Only one card was actually sent.\nTo you. With a note on the copy: “Picked the most cheerful one. Cheerful heroes don’t ask questions.”' }, draw(c) { rr(c, -40, -70, 80, 30, 4); fs(c, '#fff3d6'); } },
     { name: 'Basket of Honey Cakes', x: 990, y: 460, w: 90, h: 70, cond: () => !has('colo_cakes') && !F('colo_cakes'), talk() { say([[null, 'A basket with Granny Calla’s name stitched on it. Six cakes are missing. The crumbs lead to Tavia’s pillow.'], ['me', 'I’ll take these back to Granny.'], () => give('colo_cakes')]); }, draw(c) { rr(c, -35, -40, 70, 40, 10); fs(c, '#c98a3a'); } },
@@ -2081,8 +2109,143 @@ SCENES.colo_giant = {
 };
 
 // ============================================================
-// 13. ON THE WARDEN'S SHOULDERS — the showdown with Tavia (3 phases)
+// 13. ON THE WARDEN'S SHOULDERS — bell road or action challenge
 // ============================================================
+// Tavia's souvenir bells compete with the four bells on the sea road.
+// Each real lever reuses the moment rule from the Balance Gate. There is
+// one safe assignment of the four owls. No part of the puzzle needs sound.
+function coloCausewayPuzzle() {
+  const arms = [2, 3, 3, 4], town = [4, 2, 9, 5], places = ['Kip’s cart', 'the school', 'the bakery', 'the baths'];
+  const pull = (st, i) => st.owls[i] * arms[i], safe = (st, i) => pull(st, i) > town[i];
+  const X = (i) => 147 + 155 * i;
+  const next = (st) => 'Step ' + (st.steps + 1) + ' heads for ' + (safe(st, st.steps) ? 'a stone. Ring when ready.' : places[st.steps] + '! Change the weights.');
+  function choose(st, i) {
+    if (st.steps === 4) return;
+    if (i === 4) {
+      st.sel = -1;
+      const k = st.steps;
+      if (!safe(st, k)) {
+        st.msg = pull(st, k) === town[k] ? 'A tie! Neither bell can swing. Give the sea bell more pull.' : 'Too close to ' + places[k] + '! A heavier owl could pull the sea bell down.';
+        sfx('wrong'); return;
+      }
+      st.steps++; st.move = st.time; sfx('bong');
+      st.msg = st.steps === 4 ? 'The old bridge rises. Four rooftops still have roofs!' : next(st);
+      return;
+    }
+    if (st.sel === i) { st.sel = -1; st.msg = next(st); return; }
+    if (st.sel < 0) {
+      st.sel = i; st.msg = 'Swap owl ' + st.owls[i] + ' with another. A longer arm gives it more pull.'; sfx('tick'); return;
+    }
+    const k = st.sel;
+    [st.owls[k], st.owls[i]] = [st.owls[i], st.owls[k]];
+    st.steps = Math.min(st.steps, i, k);
+    st.move = -10; st.sel = -1; st.msg = next(st); sfx('lever');
+  }
+  return {
+    title: 'The bells of the sea road', w: 720, h: 444, solveDelay: 1450,
+    hint: 'Swap owls by tapping or pressing 1–4. Weight × arm length must beat each town bell. Space rings. Swapping an earlier step rewinds it.',
+    init: () => ({ owls: [1, 2, 3, 4], steps: 0, sel: -1, time: 0, move: -10, msg: 'Keep all four steps on stone. Tam follows the bell with more pull.' }),
+    click(x, y, st) {
+      for (let i = 0; i < 4; i++) if (inRect(x, y, X(i) - 70, 66, 140, 304)) return choose(st, i);
+      if (inRect(x, y, 506, 375, 200, 58)) choose(st, 4);
+    },
+    key(code, st) {
+      if (/^Digit[1-4]$/.test(code)) choose(st, Number(code.slice(-1)) - 1);
+      if (code === 'Enter' || code === 'Space') choose(st, 4);
+    },
+    check: (st) => st.steps === 4,
+    draw(c, st, t) {
+      st.time = t;
+      panelBg(c, 720, 444, ['#62bbdf', '#ffe6b1', '#fd9072']);
+      circ(c, 516, 67, 50); fs(c, '#fff2c5', 6, '#ffdc90');
+      for (let k = 0; k < 16; k++) {
+        const x = k * 53 - 50, y = 103 + 22 * Math.sin(k * 2.8);
+        c.fillStyle = '#5d9399'; circ(c, x, y + 40, 78); c.fill();
+        c.fillStyle = '#91ad82'; circ(c, x, y + 40, 65); c.fill();
+      }
+      c.fillStyle = vgrad(c, 138, 280, ['#58c5c6', '#2367a0']); c.fillRect(0, 138, 720, 160);
+      for (let k = 0; k < 65; k++) {
+        c.fillStyle = 'rgba(255,255,255,.34)'; c.fillRect((k * 137 + t * 13) % 760 - 32, 139 + k * 47 % 141, k % 2 ? 38 : 19, 2);
+      }
+      c.fillStyle = '#2e2340'; c.fillRect(0, 0, 720, 43); c.fillRect(0, 284, 720, 160);
+      coloText(c, 'TOWN  /  red bells', 105, 22, 17, '#ffb69b');
+      coloText(c, 'SEA ROAD  /  blue bells', 367, 22, 17, '#96f5ef');
+      coloText(c, 'STONES   ' + st.steps + ' / 4', 621, 22, 17, '#fff3cf');
+      const bridge = Math.max(0, Math.min(1, (t - st.move) * 2));
+      for (let i = 0; i < 4; i++) {
+        const x = X(i), wet = safe(st, i), col = wet ? '#94f3e1' : '#ff9c87';
+        const lift = i < st.steps ? (i === st.steps - 1 ? bridge : 1) : 0;
+        if (lift > 0) {
+          c.save(); c.beginPath(); c.rect(0, 44, 720, 238); c.clip();
+          rr(c, x - 156, 277 - lift * 52, 156, 69, 6); fs(c, '#ddbd86', 2);
+          c.fillStyle = '#29597e'; c.beginPath(); c.arc(x - 78, 327 - lift * 46, 41, Math.PI, 2 * Math.PI); c.fill(); c.restore();
+        }
+        for (let k = -1; k <= 1; k++) {
+          const left = x + k * 36 - 19, top = 73 + (k + i) % 3 * 8;
+          rr(c, left, top, 38, 136 - top, 3); fs(c, '#fff4da', 2);
+          c.beginPath(); c.arc(left + 19, top, 19, Math.PI, 2 * Math.PI); fs(c, k === 0 ? '#c04e3e' : '#3078ad', 2);
+          c.fillStyle = '#7b4a42'; c.fillRect(left + 8, top + 8, 9, 11); c.fillRect(left + 24, top + 8, 6, 11);
+        }
+        rr(c, x - 65, 128, 130, 14, 6); fs(c, '#d5af72');
+        rr(c, x - 54, 224, 108, 47, 11); fs(c, '#9b7355'); ell(c, x, 226, 55, 16); fs(c, '#f3dbac');
+        const targetY = wet ? 226 : 119;
+        c.strokeStyle = col; c.lineWidth = 5; c.setLineDash([7, 5]); c.beginPath();
+        c.moveTo(i ? X(i - 1) + 16 : 44, 226); c.lineTo(x - 25, targetY); c.stroke(); c.setLineDash([]);
+        if (i >= st.steps) {
+          const bell = (y, weight, paint, selected) => {
+            c.save(); c.translate(x, y); if (selected && i === st.steps) c.rotate(0.1 * Math.sin(5 * t));
+            circ(c, 0, -24, 6); fs(c, '#efbd54'); circ(c, 0, 15, 8); fs(c, '#8b522e');
+            c.beginPath(); c.moveTo(-29, 15); c.lineTo(-21, 5); c.bezierCurveTo(-21, -34, 21, -34, 21, 5); c.lineTo(29, 15); c.closePath(); fs(c, paint, 3, selected ? '#fffbea' : INK);
+            coloText(c, String(weight), 0, -1, 19, '#fffdf1'); c.restore();
+          };
+          bell(113, town[i], '#ac372e', !wet); bell(221, pull(st, i), '#126380', wet);
+        }
+        rr(c, x - 68, 289, 136, 76, 11); fs(c, st.sel === i ? '#ffcf60' : '#ffe9bf', 3, st.sel === i ? '#fff' : '#6b4a40');
+        c.save(); c.translate(x - 39, 337); c.scale(0.72, 0.72); coloOwlWeight(c, 0, 0, st.owls[i]); c.restore();
+        coloText(c, 'arm ' + arms[i], x + 20, 308, 15, '#704637');
+        coloText(c, st.owls[i] + ' × ' + arms[i] + ' = ' + pull(st, i), x + 18, 333, 17);
+        coloText(c, wet ? 'STONE' : pull(st, i) === town[i] ? 'TIE' : 'TOWN', x + 17, 353, 13, wet ? '#096052' : '#a33434');
+      }
+      const a = st.steps - 1, from = a <= 0 ? 38 : X(a - 1);
+      const gx = st.steps ? from + (X(a) - from) * bridge : 38, hop = Math.sin(Math.PI * bridge);
+      ell(c, gx, 228, 32, 8); c.fillStyle = 'rgba(43,29,57,.35)'; c.fill();
+      c.save(); c.translate(gx, 227 - 31 * hop); c.rotate(-0.16 * hop); coloPanelGiant(c, 0, 0, 0.59, '#ffdc6b', false); c.restore();
+      if (hop > 0.05) for (let k = 0; k < 8; k++) { circ(c, gx - 22 - k * 6, 223 - 24 * hop * Math.sin(k), 3); c.fillStyle = '#c7ffff'; c.fill(); }
+      c.fillStyle = '#2e2340'; c.fillRect(0, 369, 720, 75);
+      c.fillStyle = '#fff6e0'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = '800 17px Nunito, sans-serif';
+      wrapText(c, st.msg, 470).forEach((line, i) => c.fillText(line, 19, 393 + i * 21));
+      pzButton(c, 506, 375, 200, 58, st.steps === 4 ? 'Home!' : 'Ring bell ' + (st.steps + 1), st.steps < 4 && safe(st, st.steps));
+    },
+    onSolve() {
+      COLO.boss.phase = 4; COLO.boss.barricade = false; setMusic('colossus_tense');
+      cutscene([
+        { do: () => { shake(8, 0.6); COLO.camPullTo = 1.9; }, sfx: 'thud', wait: 0.8 },
+        { say: [['Tavia Lark', 'That’s the old sea road! You’re a mile off the printed itinerary!'],
+          [null, 'With each footfall a new arch rises from the waves. Below you, Kip pushes his cart across the bridge.'],
+          ['me', 'First crossing in three hundred years. I’d buy a ticket for that.'],
+          ['Tavia Lark', '…I could sell a SEASON PASS. Hold my bag.']] },
+        { do: () => { give('colo_heart'); sparkle(P.x, P.y - 70, '#ffdb4c', 20); }, sfx: 'get', wait: 0.5 },
+        { say: [['me', 'The heart!'], ['Tavia Lark', 'Oh dear. How very careless of me.'],
+          [null, 'A skiff sweeps Tavia away. She’s already printing new postcards. Tam lowers you gently to the foot of the steps.']] },
+        { photo: 'The long way home' },
+        () => { setF('colo_bellwalk'); setF('colo_boss'); setF('colo_chase'); badge('colo_nohit'); goScene('colo_steps', { x: 4180, y: 780 }); },
+      ]);
+    },
+  };
+}
+function coloBellOffer() {
+  if (F('colo_boss') || COLO.boss?.phase || cutActive() || modalOpen() || dlg) return;
+  let race = false;
+  say([{ choices: [
+    ['Lead Tam over the sea road. (Bell puzzle)', []],
+    ['Take the satchel and run. (Action)', [() => { race = true; }]],
+  ] }], () => {
+    if (!race) return openPuzzle(coloCausewayPuzzle());
+    COLO.boss.phase = 1; bossBar({ name: 'Tavia Lark, Gale Agent', max: 3, col: '#62c6c9' });
+    coloCheckpoint(160, 420); toast('Walk into the wind and Thunder Clap (Q) near both gust fans!');
+  });
+}
+
 function coloBossReset() {
   COLO.boss = { phase: 0, fans: [{ x: 1010, y: 420, hp: 1 }, { x: 800, y: 230, hp: 1 }], barricade: true, fireT: 2, hit: false, droneT: 0 };
   hazards = hazards.filter((h) => !h.bossDrone); projectiles = [];
@@ -2097,10 +2260,11 @@ function coloBossStart() {
       ['me', 'Give back the heart-stone, Tavia.'],
       ['Tavia Lark', 'Can’t. It’s not for me, it’s for my boss, the Captain. She has a… collection. Of flares. Long story.'],
       ...(again ? [['me', 'Not that long. I’ve met her Siphons.'], ['Tavia Lark', 'Ooh, you’ve met my colleagues! Then you know the Gale ALWAYS gets its flare.', { mood: 'happy' }]] : []),
-      ['Tavia Lark', 'Anyway! Welcome to the Shoulder Tour! On your left: a very long drop. On your right: my GUST FANS!']] },
+      ['Tavia Lark', 'In a moment the bells will ring. Have your cameras ready. The bakery goes third!'],
+      ['me', 'The old sea bells. If I can make them pull harder than her bells…'],
+      ['Tavia Lark', 'Step away from those owls, assistant. Unless you fancy a race through my gust fans?']] },
     { do: () => { COLO.camPullTo = 1; } },
-    () => { COLO.boss.phase = 1; bossBar({ name: 'Tavia Lark, Gale Agent', max: 3, col: '#62c6c9' }); coloCheckpoint(160, 420); toast('Walk into the wind and Thunder Clap (Q) near both gust fans!'); },
-  ]);
+  ], coloBellOffer);
 }
 function coloBossFanBreak(i) {
   const B = COLO.boss; if (!B || B.phase !== 1 || !B.fans[i].hp) return false;
@@ -2164,13 +2328,24 @@ SCENES.colo_shoulders = {
   plats: [{ x: 720, y: 230, w: 160, s: 'brass', model3d: coloBronzePlat }, { x: 640, y: 360, w: 90, s: 'brass', model3d: coloBronzePlat }],
   walls: [{ x1: 1180, x2: 1220, top: 270, cond: () => !!(COLO.boss && COLO.boss.barricade && COLO.boss.phase >= 1) }],
   actors: [
-    { name: 'Tavia Lark', x: 1350, y: 420, look: COLO_LOOK.tavia, voice: 1.2, cond: () => !F('colo_boss') && !(COLO.boss && COLO.boss.phase >= 4 && COLO.sneeze && T - COLO.sneeze > 0.6), talk() { say([['Tavia Lark', ['No refunds!', 'Stay with the flag! …No, wait, DON’T.', 'Do you know how hard it is to find good help?'][Math.floor(T) % 3], { mood: 'smug' }]]); } },
+    { name: 'Sea Bell Rack', x: 258, y: 420, w: 110, h: 140, hint: 'Choose a way to stop the tour', cond: () => !F('colo_boss') && !COLO.boss?.phase, talk: coloBellOffer,
+      model3d(K) {
+        for (const x of [-55, 55]) K.cyl({ x, y: 0, z: -48, h: 125, r: 5, col: CC.bronze, metal: 0.8 });
+        K.box({ x: 0, y: -119, z: -48, w: 137, h: 10, d: 24, col: CC.gold, metal: 0.8, r: 4 });
+        for (const x of [-30, 30]) {
+          K.lathe({ x, y: -66, z: -48, pts: [[0, -50], [10, -50], [16, -40], [20, -15], [26, 0], [0, 0]], col: x < 0 ? '#f05a43' : '#41a6cf', glow: 0.3, metal: 0.5 });
+          K.sphere({ x, y: -64, z: -48, r: 7, col: CC.gold, metal: 0.7 });
+        }
+        K.glow({ x: 0, y: -100, z: -30, r: 90, col: '#ffe49a', pulse: 2, opacity: 0.5 });
+      },
+      draw(c) { for (const x of [-25, 25]) { rr(c, x - 22, -102, 44, 54, 12); fs(c, x < 0 ? '#ee614b' : '#41a6cf'); } } },
+    { name: 'Tavia Lark', x: 1350, y: 420, look: COLO_LOOK.tavia, voice: 1.2, cond: () => !F('colo_boss') && !(COLO.boss && COLO.boss.phase >= 4 && COLO.sneeze && T - COLO.sneeze > 0.6), talk() { if (!COLO.boss?.phase) return coloBellOffer(); say([['Tavia Lark', ['No refunds!', 'Stay with the flag! …No, wait, DON’T.', 'Do you know how hard it is to find good help?'][Math.floor(T) % 3], { mood: 'smug' }]]); } },
     { name: 'Gust Fan', x: 1010, y: 420, w: 80, h: 120, hint: 'A brass gust fan', cond: () => COLO.boss && COLO.boss.phase === 1 && COLO.boss.fans[0].hp > 0, talk() { say([['me', 'It’s blowing me back! Get close and Thunder Clap it (Q).']]); }, onPower(id) { return id === 'colo_clap' && coloBossFanBreak(0); }, powerRange: 340, draw(c) { circ(c, 0, -60, 40); fs(c, '#a98a52'); } },
     { name: 'High Gust Fan', x: 800, y: 330, w: 80, h: 110, hint: 'A brass gust fan', cond: () => COLO.boss && COLO.boss.phase === 1 && COLO.boss.fans[1].hp > 0, talk() { say([['me', 'Another fan, up on his helmet crest. A clap from right underneath should reach it.']]); }, onPower(id) { return id === 'colo_clap' && coloBossFanBreak(1); }, powerRange: 340, draw(c) { circ(c, 0, -60, 40); fs(c, '#a98a52'); } },
     { name: 'Cracked Barricade', x: 1200, y: 420, w: 70, h: 160, hint: 'A cracked bronze barricade', cond: () => COLO.boss && COLO.boss.phase === 3 && COLO.boss.barricade, talk() { say([['me', 'Cracked bronze. One good clap!']]); }, onPower(id) { return id === 'colo_clap' && coloBossBarricade(); }, powerRange: 360, draw(c) { rr(c, -20, -150, 40, 150, 4); fs(c, '#b5803e'); } },
   ],
   bg(c) { coloBg2D(c, this, { top: '#2f7ad8', mid: '#9ed2f2', bot: '#ffffff' }); },
-  onEnter() { setMusic('colossus_boss'); COLO.camPull = 1; COLO.camPullTo = 1; COLO.sneeze = 0; if (!F('colo_boss')) { coloBossReset(); setTimeout(() => { if (scene && scene.id === 'colo_shoulders' && !cutActive()) coloBossStart(); }, 600); } },
+  onEnter() { setMusic('colossus_boss'); COLO.camPull = 1; COLO.camPullTo = 1; COLO.sneeze = 0; if (!F('colo_boss')) { coloBossReset(); storyLater(0.6, () => { if (scene?.id === 'colo_shoulders' && !cutActive() && !dlg && !modalOpen() && !COLO.boss?.phase && !F('colo_boss')) coloBossStart(); }); } },
   onExit() { bossBar(null); hazards = []; projectiles = []; },
   update(dt) {
     if (coloFinaleFix('colo_shoulders')) return;
@@ -2572,7 +2747,7 @@ function coloComicIntro() {
   return [
     [
       { caption: 'A postcard arrives: “SUMMER JOB on Colossus Cay! Relaxing! Every legend guaranteed! — Lark’s Legendary Tours.”', draw(c, t, w, h) { panelBg(c, w, h, ['#ffe2a8', '#f6c07a']); c.save(); c.translate(w / 2, h / 2); c.rotate(-0.08); rr(c, -120, -70, 240, 140, 6); fs(c, '#fff8ea'); c.fillStyle = '#7cc0ee'; c.fillRect(-110, -60, 110, 120); coloPanelIsland(c, w, h, -55, 30, 0.45); c.strokeStyle = '#c8b8a0'; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(10, -40 + i * 20); c.lineTo(100, -40 + i * 20); c.stroke(); } rr(c, 70, -62, 34, 40, 2); fs(c, '#e8524a'); c.restore(); panelSfx(c, 'SUMMER JOB!', 220, 40, 22); } },
-      { caption: 'You fly the Kitefish south, toward a sun-gold island of temples and olive groves.', draw(c, t, w, h) { coloPanelSea(c, w, h, 0.66); coloPanelIsland(c, w, h, w * 0.62, h * 0.68, 0.9); panelPlayer(c, w * 0.22, h * 0.5 + Math.sin(t * 3) * 4, 0.9, { facing: 1, mood: 'happy' }); } },
+      { caption: 'On the back is a ticket for tomorrow’s Rampage Tour. Seat 4B, on the bakery roof.', draw(c, t, w, h) { coloPanelSea(c, w, h, 0.66); coloPanelIsland(c, w, h, w * 0.62, h * 0.68, 0.9); panelPlayer(c, w * 0.22, h * 0.5 + Math.sin(t * 3) * 4, 0.9, { facing: 1, mood: 'happy' }); } },
       { caption: 'Its hills are guarded by enormous stone giants. They have slept for three hundred years.', draw(c, t, w, h) { panelBg(c, w, h, ['#7cc0ee', '#ffe2a8']); c.fillStyle = '#c9b27a'; c.beginPath(); c.moveTo(0, h); c.quadraticCurveTo(w * 0.3, h * 0.45, w * 0.6, h * 0.7); c.quadraticCurveTo(w * 0.8, h * 0.6, w, h * 0.7); c.lineTo(w, h); c.fill(); c.fillStyle = '#d8cdb4'; c.beginPath(); c.ellipse(w * 0.3, h * 0.62, 70, 18, -0.1, 0, TAU); c.fill(); circ(c, w * 0.3 - 74, h * 0.6, 18); c.fill(); coloText(c, 'z z z', w * 0.36, h * 0.42, 18, '#5a4a3a'); } },
     ],
     [

@@ -429,3 +429,9 @@ function grassTuft(c, x, gy, col) {
 function stalactite(c, x, y, len, col) {
   c.beginPath(); c.moveTo(x - len * 0.25, y); c.lineTo(x, y + len); c.lineTo(x + len * 0.25, y); c.closePath(); fs(c, col, 2);
 }
+
+function drawLifeRing(c, x, y, r = 15) {
+  for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x, y, r, i * TAU / 4, (i + 1) * TAU / 4); c.arc(x, y, r * 0.55, (i + 1) * TAU / 4, i * TAU / 4, true); c.closePath(); c.fillStyle = i % 2 ? '#fff8ea' : '#e8524a'; c.fill(); }
+  circ(c, x, y, r); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); circ(c, x, y, r * 0.55); c.stroke();
+  c.strokeStyle = '#c9a26a'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, r * 0.78, 0.3, 1.2); c.stroke(); c.beginPath(); c.arc(x, y, r * 0.78, 3.4, 4.3); c.stroke();
+}
